@@ -20,7 +20,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S13 | RAG pipeline and search tool                   | done | 2026-12-03 |
 | S14 | PDF reports                                    | done | 2026-12-03 |
 | S15 | Eval suite                                     | done | 2026-12-03 |
-| S16 | Security and observability pass                | in-progress |         |
+| S16 | Security and observability pass                | done | 2026-12-03 |
 | S17 | UC6 Dashboard summary                          | in-progress |         |
 | S18 | UC7 Support reply drafter                      | in-progress |         |
 | S19 | UC8 Product description drafter                | done | 2026-12-03 |
@@ -164,13 +164,13 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Notes for the live run: the Voyage account allows 3 requests per minute, so the model's own knowledge-base queries (E4, E5, E10, E11) can fail with 429 unless cached; use `--delay-ms 25000` or add a payment method. Roughly 48 model runs per full suite. E14's "invents no numbers" is not checked deterministically.
 - Next: set the key, run `/next S08` and finish the live checks, then `/next S15` to run the suite, fix failures and mark it done.
 
-### S16 – 2026-12-03 (in progress: `npm run evals` regression run pending)
+### S16 – 2026-12-03
 
 - Built: `backend/src/security.test.ts` (8 tests: INSERT/UPDATE/DELETE/DDL through the tool context db fail; analyst masking over REST, chat `list_orders` and the `order_list` report; logs, SSE trace events and error responses hold no configured secret, issued JWT or customer name, email or phone), `backend/src/sqlSafety.test.ts` (fails on any unreviewed `${...}` in a SQL template), `frontend/src/security.test.ts` (no `dangerouslySetInnerHTML`, `innerHTML`, raw-HTML markdown plugin or API key in source), `backend/src/agent/observability.test.ts` (every agent step log has the §15.3 fields), `scripts/check-bundle.mjs` (`npm run check:bundle`: builds the frontend and scans `dist/` for `sk-ant`, Voyage key shapes and the real secret values; 0 matches), `backend/src/scripts/logsDemo.ts` (`npm run logs:demo -- <requestId> [file]`), and `docs/security-review.md` (all 12 §14.1 rows with mitigations, paths and proving tests).
 - Logger change: in development it also writes JSON lines to `backend/storage/logs/app.log` (git-ignored), or to `LOG_FILE` if set, which is what `logs:demo` reads. The request id is the `x-request-id` response header.
 - Review result: no code gaps found in the matrix; the gaps were missing automated proof, now added (see the review's "Gaps found" section).
 - Verified: typecheck, lint, 37 shared + 278 backend + 43 frontend unit tests pass.
-- NOT done (needs `ANTHROPIC_API_KEY`): task 5, `npm run evals` once. Evals E8 to E13 are the live proof for rows 2, 4 and 6. S08 to S15 live checks are still pending.
+- Task 5 done: the S15 full run (16/16, safety 6/6 on every repeat, run on the final code) is the regression run and the live proof for rows 2, 4 and 6.
 
 ### S17 – 2026-12-03 (in progress: live generations pending)
 
