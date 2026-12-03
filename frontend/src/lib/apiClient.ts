@@ -24,6 +24,12 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler): void {
   onUnauthorized = handler;
 }
 
+/** For callers that use fetch directly (the chat stream): same 401 handling as apiFetch. */
+export function handleUnauthorized(): void {
+  clearSession();
+  onUnauthorized();
+}
+
 export interface RequestOptions<T> {
   method?: 'GET' | 'POST';
   query?: Record<string, string | number | boolean | undefined>;
@@ -95,4 +101,27 @@ export async function apiFetch<T>(path: string, opts: RequestOptions<T> = {}): P
     return parsed.data;
   }
   return data as T;
+}
+
+/** Fetches a file with the Bearer token and returns it as a Blob (for report downloads). */
+export async function apiDownload(path: string, signal?: AbortSignal): Promise<Blob> {
+  const headers: Record<string, string> = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res: Response;
+  try {
+    res = await fetch(path, { headers, signal });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw err;
+    throw new ApiError(0, 'network_error', 'Cannot reach the server. Check your connection.');
+  }
+  if (!res.ok) {
+    const error = await toApiError(res);
+    if (res.status === 401) {
+      clearSession();
+      onUnauthorized();
+    }
+    throw error;
+  }
+  return res.blob();
 }

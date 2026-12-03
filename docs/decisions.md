@@ -159,3 +159,11 @@ The user chose to continue past S08 without `ANTHROPIC_API_KEY`, overriding the 
 ## D-S09-3 – Tool `execute` always returns a promise
 
 `defineTool` wraps the handler in `Promise.resolve().then(...)`, so input validation errors and synchronous throws reject like every other failure.
+
+## D-S11-1 – Trace event carries tool args and step cost
+
+The trace panel needs tool arguments and a per-step cost (FR-60), which the S08 `trace` event did not have. `traceEventSchema` gained optional `tools: [{ name, args, ok, ms }]` (PII-free `argsSummary`) and `costUsd`; `toolNames` stays for compatibility. The loop fills both. The panel's running cost is the larger of the sum of step costs and the `done` totals.
+
+## D-S11-2 – Chat stream uses `fetch` directly
+
+`useChatStream` calls `fetch('/api/chat')` itself (an SSE body cannot go through `apiFetch`) and reuses the 401 handling through `handleUnauthorized()`. `apiDownload()` in `apiClient.ts` fetches report files with the Bearer token as a Blob (S14 must keep `downloadUrl` an API path).

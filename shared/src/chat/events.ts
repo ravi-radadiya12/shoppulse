@@ -25,6 +25,11 @@ export const traceEventSchema = z.object({
   outputTokens: z.number().int().min(0),
   durationMs: z.number().min(0),
   toolNames: z.array(z.string()),
+  /** Optional detail for the trace panel (D-S11-1): PII-free argument summaries and step cost. */
+  tools: z
+    .array(z.object({ name: z.string(), args: z.string(), ok: z.boolean(), ms: z.number().min(0) }))
+    .optional(),
+  costUsd: z.number().min(0).optional(),
 });
 export const errorEventSchema = z.object({
   type: z.literal('error'),

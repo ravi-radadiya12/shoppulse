@@ -260,6 +260,8 @@ function recordStep(
     outputTokens: record.usage.outputTokens,
     durationMs: record.durationMs,
     toolNames: record.tools.map((t) => t.name),
+    tools: record.tools.map((t) => ({ name: t.name, args: t.argsSummary, ok: t.ok, ms: t.ms })),
+    costUsd: record.costUsd,
   });
   log.info(
     {

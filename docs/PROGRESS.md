@@ -15,7 +15,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S08 | Agent harness and first tool                   | in-progress |         |
 | S09 | Tools: sales, chart, low stock, table, compare | in-progress |         |
 | S10 | Tools: returns, orders, masking, prompt tuning | in-progress |         |
-| S11 | Chat UI                                        | todo        |         |
+| S11 | Chat UI                                        | done | 2026-12-03 |
 | S12 | Knowledge documents                            | todo        |         |
 | S13 | RAG pipeline and search tool                   | todo        |         |
 | S14 | PDF reports                                    | todo        |         |
@@ -112,3 +112,11 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Verified: typecheck, lint, 161 backend and 20 frontend unit tests pass.
 - NOT done (needs `ANTHROPIC_API_KEY`): live smoke and prompt tuning for E2, E8, E9, E12, E13, E14, E16, and the live check of the follow-up "show that as a table" (the system prompt already says to reuse the `result_id`; a fake-model route test covers the flow). S08 and S09 live smokes are still pending too. No system prompt changes were made.
 - Next: once the key is set, `/next S08`, then finish S09 and S10 live checks. Otherwise S11 (chat UI, code only) can proceed.
+
+### S11 – 2026-12-03 (code done; live e2e pending)
+
+- Built: `lib/sse.ts` (buffering parser, multi-line `data:`, schema validation, skips bad events), `hooks/chatReducer.ts` and `hooks/useChatStream.ts` (send, stop, retry, newChat, 401 handling via `handleUnauthorized`), and `components/chat/` (MessageList with scroll-lock and a polite `role=log`, MessageBubble with raw-HTML-free markdown and safe links, ToolStatus, ChartArtifact with table toggle, TableArtifact with the "Showing N of M rows" note, ReportArtifact using the new `apiDownload`, SourcesArtifact, SuggestedPrompts, Composer, TracePanel). `ChatPanel` is now real (Trace and New chat buttons; state survives closing the panel). `e2e/chat.spec.ts` is skipped unless `RUN_LIVE=1`.
+- Verified: typecheck, lint, 37 shared + 161 backend + 36 frontend unit tests, `vite build` and the 5 smoke e2e tests pass (the e2e run needs the backend running: a stale Vite on 5173 without a backend made them fail until I started one).
+- NOT done (needs the key): `RUN_LIVE=1` run of `e2e/chat.spec.ts`; the real stream has never been seen in the UI. Also still pending: S08, S09, S10 live checks.
+- Deviations: D-S11-1 (trace event extended). The 200 ms pending chip is rendered immediately on send (no timer).
+- Next: S12 (knowledge docs, no key needed), then add the key and run `/next S08` before S13.

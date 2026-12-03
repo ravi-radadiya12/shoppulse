@@ -60,3 +60,6 @@ react-router ^8.5.3, @tanstack/react-query ^5.108.4, recharts ^3.11.3, @testing-
 ## S08
 
 @anthropic-ai/sdk ^1.16.0 (backend).
+
+| react-markdown | ^10.1.0 | S11: chat markdown (raw HTML disabled) |
+| remark-gfm | ^4.0.1 | S11: tables in chat markdown |
