@@ -1,4 +1,3 @@
-
 # S19 – UC8: product description drafter (Could)
 
 **Depends on:** S18 (or the last completed of S16–S18) · **Needs from you:** none · Skippable: mark `skipped` in PROGRESS.md

@@ -1,4 +1,3 @@
-
 # S09 – Tools: sales summary, chart, low stock, table, period comparison
 
 **Depends on:** S08 · **Needs from you:** none

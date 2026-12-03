@@ -1,4 +1,3 @@
-
 # S11 – Chat UI: streaming, tool chips, artifacts, trace panel
 
 **Depends on:** S10 · **Needs from you:** none

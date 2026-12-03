@@ -1,37 +1,36 @@
-
 # Things only you can do
 
 Claude does everything else. When a session needs one of these items, it stops and names the section here. Tick items as you go.
 
 ## §1 Before S00: install tools and create the repo
 
-- [ ] Install **Node.js 24 LTS**, ideally via nvm: `nvm install 24 && nvm use 24`. Check with `node -v`. (Node 26 LTS also works.)
-- [ ] Install **Docker Desktop** and start it. Check that `docker info` works.
-- [ ] Install **Git**.
-- [ ] Install **Claude Code** following docs.claude.com → Claude Code → Quickstart, then sign in.
-- [ ] Create the project folder and set it up:
+- [x] Install **Node.js 24 LTS**, ideally via nvm: `nvm install 24 && nvm use 24`. Check with `node -v`. (Node 26 LTS also works.)
+- [x] Install **Docker Desktop** and start it. Check that `docker info` works.
+- [x] Install **Git**.
+- [x] Install **Claude Code** following docs.claude.com → Claude Code → Quickstart, then sign in.
+- [x] Create the project folder and set it up:
   ```bash
   mkdir shoppulse && cd shoppulse && git init
   ```
-- [ ] Paste all kit files into it. Save your two documents as:
+- [x] Paste all kit files into it. Save your two documents as:
   - `docs/requirements.md` (the Requirements Document)
   - `docs/implementation-plan.md` (the Implementation Plan)
-- [ ] Commit the kit:
+- [x] Commit the kit:
   ```bash
   git add -A && git commit -m "chore: build kit"
   ```
 
 ## §2 Before S00: create `.env`
 
-- [ ] `cp .env.example .env`
-- [ ] Generate 4 random values by running `openssl rand -hex 24` four times.
-- [ ] Paste them into `.env`:
+- [x] `cp .env.example .env`
+- [x] Generate 4 random values by running `openssl rand -hex 24` four times.
+- [x] Paste them into `.env`:
   - RANDOM_1 → `POSTGRES_PASSWORD`, and also inside `DATABASE_URL_OWNER`
   - RANDOM_2 → `APP_DB_PASSWORD`, and also inside `DATABASE_URL`
   - RANDOM_3 → `CHAT_READONLY_PASSWORD`, and also inside `DATABASE_URL_READONLY`
   - RANDOM_4 → `JWT_SECRET`
 - [ ] Choose demo passwords for `ADMIN_PASSWORD` and `ANALYST_PASSWORD`. You'll type these on stage, so keep them simple but not real ones you use elsewhere.
-- [ ] Set `DEMO_TODAY`. Any date is fine for now; you'll change it in §6.
+- [x] Set `DEMO_TODAY`. Any date is fine for now; you'll change it in §6.
 - [ ] Check that `git status` does NOT list `.env`.
 
 ## §3 Before S08: Claude API key
@@ -218,4 +217,3 @@ cat > docs/decisions.md <<'EOF_SHOPPULSE'
 | D19 | UC6–UC8 endpoints live under `/api/ai/*`: `dashboard-summary`, `support-reply`, `product-descriptions`.                                                              | Keeps them separate from chat.                                                                                                                               |
 | D20 | Claude commits automatically at the end of each session. It never pushes.                                                                                            | Hands-off workflow; you review via git log.                                                                                                                  |
 | D21 | `generate_pdf_report` reads data through the readonly pool but writes the `reports` metadata row with the app pool.                                                  | Report ownership needs a row. No store data is ever written.                                                                                                 |
-

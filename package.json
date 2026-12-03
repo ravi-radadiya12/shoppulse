@@ -1,0 +1,44 @@
+{
+  "name": "shoppulse",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "echo \"not implemented yet (S01)\"",
+    "db:reset": "docker compose down -v && docker compose up -d --wait && npm run db:migrate",
+    "db:seed": "echo \"not implemented yet (S03)\"",
+    "seed:verify": "echo \"not implemented yet (S03)\"",
+    "ingest": "echo \"not implemented yet (S13)\"",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "echo \"not implemented yet (S07)\"",
+    "evals": "echo \"not implemented yet (S15)\"",
+    "evals:retrieval": "echo \"not implemented yet (S15)\"",
+    "smoke:chat": "echo \"not implemented yet (S08)\"",
+    "env:check": "node scripts/check-env.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

@@ -1,4 +1,3 @@
-
 # S04 – Auth, middleware and API hardening
 
 **Depends on:** S03 · **Needs from you:** none

@@ -1,4 +1,3 @@
-
 # S18 – UC7: support reply drafter (Should)
 
 **Depends on:** S17 (or S16 if S17 skipped) · **Needs from you:** none · Skippable

@@ -1,4 +1,3 @@
-
 # S01 – Database schema, roles and connection pools
 
 **Depends on:** S00 · **Needs from you:** none

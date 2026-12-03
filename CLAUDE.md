@@ -1,4 +1,3 @@
-
 # ShopPulse – instructions for Claude
 
 ShopPulse is a demo e-commerce admin dashboard for a fictional apparel store, "Lumen & Loom" (prices in INR). It has an AI chat assistant with:

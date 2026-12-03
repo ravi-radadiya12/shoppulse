@@ -1,4 +1,3 @@
-
 # S07 – Dashboard and list pages, plus Playwright smoke tests
 
 **Depends on:** S06 · **Needs from you:** none

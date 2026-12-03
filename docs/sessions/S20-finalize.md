@@ -1,4 +1,3 @@
-
 # S20 – README, demo script, final verification, backup and live-coding branches
 
 **Depends on:** S16 (S17–S19 done or skipped) · **Needs from you:** TODO §6 afterwards

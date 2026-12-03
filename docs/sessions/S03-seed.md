@@ -1,4 +1,3 @@
-
 # S03 – Deterministic seed data with planted facts, and seed:verify
 
 **Depends on:** S02 · **Needs from you:** TODO §2 (demo passwords, DEMO_TODAY)

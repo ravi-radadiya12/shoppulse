@@ -1,36 +1,33 @@
 {
-"permissions": {
-"allow": [
-"Edit",
-"Write",
-"Bash(npm:*)",
-"Bash(npx:*)",
-"Bash(node:*)",
-"Bash(docker compose:*)",
-"Bash(docker info:*)",
-"Bash(docker ps:*)",
-"Bash(git status:*)",
-"Bash(git diff:*)",
-"Bash(git log:*)",
-"Bash(git add:*)",
-"Bash(git commit:*)",
-"Bash(git branch:*)",
-"Bash(git tag:*)",
-"Bash(git checkout:*)",
-"Bash(curl:*)",
-"Bash(ls:*)",
-"Bash(mkdir:*)",
-"Bash(test:*)",
-"WebFetch(domain:docs.claude.com)",
-"WebFetch(domain:docs.voyageai.com)",
-"WebFetch(domain:pptr.dev)",
-"WebFetch(domain:tailwindcss.com)",
-"WebFetch(domain:reactrouter.com)",
-"WebFetch(domain:zod.dev)"
-],
-"deny": [
-"Read(./.env)",
-"Bash(git push:*)"
-]
-}
+  "permissions": {
+    "allow": [
+      "Edit",
+      "Write",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(node:*)",
+      "Bash(docker compose:*)",
+      "Bash(docker info:*)",
+      "Bash(docker ps:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git branch:*)",
+      "Bash(git tag:*)",
+      "Bash(git checkout:*)",
+      "Bash(curl:*)",
+      "Bash(ls:*)",
+      "Bash(mkdir:*)",
+      "Bash(test:*)",
+      "WebFetch(domain:docs.claude.com)",
+      "WebFetch(domain:docs.voyageai.com)",
+      "WebFetch(domain:pptr.dev)",
+      "WebFetch(domain:tailwindcss.com)",
+      "WebFetch(domain:reactrouter.com)",
+      "WebFetch(domain:zod.dev)"
+    ],
+    "deny": ["Read(./.env)", "Bash(git push:*)"]
+  }
 }

@@ -1,4 +1,3 @@
-
 # S13 – RAG: chunking, Voyage embeddings, ingest, search tool
 
 **Depends on:** S12, S10 · **Needs from you:** TODO §4 (VOYAGE_API_KEY)

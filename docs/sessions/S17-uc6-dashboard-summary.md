@@ -1,4 +1,3 @@
-
 # S17 – UC6: AI dashboard summary card (Should)
 
 **Depends on:** S16 · **Needs from you:** none · Skippable

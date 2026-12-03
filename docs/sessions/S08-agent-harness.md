@@ -1,4 +1,3 @@
-
 # S08 – Agent harness: loop, streaming, state, guardrails, first tool
 
 **Depends on:** S07 · **Needs from you:** TODO §3 (ANTHROPIC_API_KEY)

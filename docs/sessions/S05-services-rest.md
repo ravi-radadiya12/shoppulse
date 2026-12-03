@@ -1,4 +1,3 @@
-
 # S05 – Services and REST endpoints
 
 **Depends on:** S04 · **Needs from you:** none

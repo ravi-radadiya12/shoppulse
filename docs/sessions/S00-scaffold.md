@@ -1,4 +1,3 @@
-
 # S00 – Scaffold the monorepo, tooling and Docker Postgres
 
 **Depends on:** none · **Needs from you:** TODO §1, §2

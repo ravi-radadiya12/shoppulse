@@ -1,0 +1,38 @@
+# Installed library versions (S00)
+
+Source: `npm view` / installed `node_modules` on 2026-12-03. No TUTORIAL.md "Libraries" table existed, so there was no "Expected major" to compare against (see decisions.md D-S00-1).
+
+| package | workspace | version | major |
+| --- | --- | --- | --- |
+| @eslint/js | root | 10.0.1 | 10 |
+| concurrently | root | 10.1.0 | 10 |
+| eslint | root | 10.16.0 | 10 |
+| eslint-config-prettier | root | 10.1.9 | 10 |
+| eslint-plugin-react-hooks | root | 7.1.1 | 7 |
+| eslint-plugin-react-refresh | root | 0.5.8 | 0 |
+| globals | root | 17.15.0 | 17 |
+| prettier | root | 3.10.2 | 3 |
+| typescript | root | 6.0.3 | 6 |
+| typescript-eslint | root | 8.74.0 | 8 |
+| zod | shared | 4.6.7 | 4 |
+| vitest | shared | 5.1.2 | 5 |
+| dotenv | backend | 18.0.10 | 18 |
+| express | backend | 5.3.0 | 5 |
+| pino | backend | 10.4.0 | 10 |
+| zod | backend | 4.6.7 | 4 |
+| @types/express | backend | 5.0.6 | 5 |
+| @types/node | backend | 24.19.4 | 24 |
+| @types/supertest | backend | 7.2.1 | 7 |
+| pino-pretty | backend | 13.2.0 | 13 |
+| supertest | backend | 7.3.2 | 7 |
+| tsx | backend | 4.23.15 | 4 |
+| vitest | backend | 5.1.2 | 5 |
+| react | frontend | 19.3.1 | 19 |
+| react-dom | frontend | 19.3.1 | 19 |
+| @tailwindcss/vite | frontend | 4.3.5 | 4 |
+| @types/react | frontend | 19.3.3 | 19 |
+| @types/react-dom | frontend | 19.3.0 | 19 |
+| @vitejs/plugin-react | frontend | 6.3.1 | 6 |
+| tailwindcss | frontend | 4.3.5 | 4 |
+| vite | frontend | 8.4.1 | 8 |
+| vitest | frontend | 5.1.2 | 5 |

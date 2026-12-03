@@ -1,4 +1,3 @@
-
 # S16 – Security and observability pass
 
 **Depends on:** S15 · **Needs from you:** none

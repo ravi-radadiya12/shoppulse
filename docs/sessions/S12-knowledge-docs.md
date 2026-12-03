@@ -1,4 +1,3 @@
-
 # S12 – Knowledge documents
 
 **Depends on:** S03 · **Needs from you:** none

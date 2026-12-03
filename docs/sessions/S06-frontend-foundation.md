@@ -1,4 +1,3 @@
-
 # S06 – Frontend foundation: auth, layout, API client, formatting, chart theme
 
 **Depends on:** S05 · **Needs from you:** none

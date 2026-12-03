@@ -1,4 +1,3 @@
-
 # S02 – Business definitions, date logic, limits and shared contracts
 
 **Depends on:** S01 · **Needs from you:** none

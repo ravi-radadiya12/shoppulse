@@ -1,0 +1,41 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
+import { z } from 'zod';
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+dotenv.config({ path: path.join(rootDir, '.env'), quiet: true });
+
+// S00–S01 vars are required. Later vars are optional until their session makes them required.
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(3001),
+  FRONTEND_ORIGIN: z.string().url().default('http://localhost:5173'),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  DEMO_TODAY: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  POSTGRES_USER: z.string().min(1),
+  POSTGRES_PASSWORD: z.string().min(1),
+  POSTGRES_DB: z.string().min(1),
+  POSTGRES_PORT: z.coerce.number().int().positive().default(5432),
+  APP_DB_PASSWORD: z.string().min(1),
+  CHAT_READONLY_PASSWORD: z.string().min(1),
+  DATABASE_URL_OWNER: z.string().min(1),
+  DATABASE_URL: z.string().min(1),
+  DATABASE_URL_READONLY: z.string().min(1),
+  // Optional until later sessions
+  JWT_SECRET: z.string().optional(),
+  ANTHROPIC_API_KEY: z.string().optional(),
+  CHAT_MODEL: z.string().default('claude-haiku-5-5'),
+  VOYAGE_API_KEY: z.string().optional(),
+  VOYAGE_MODEL: z.string().default('voyage-4'),
+  EMBEDDING_DIM: z.coerce.number().int().positive().default(1024),
+  RUN_LIVE: z.enum(['0', '1']).default('0'),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  return envSchema.parse(source);
+}
+
+export const config: Env = parseEnv(process.env);
