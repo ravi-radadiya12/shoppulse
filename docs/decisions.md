@@ -257,3 +257,7 @@ Eval case E2 ("this month so far with last month") referenced `revenue.changePct
 ## D-S11-2 – Charts by default for rankings and trends; env overrides for a second stack
 
 The plan expects "top 5 products last month" to end in a bar chart (E1, demo prompt 1), but Haiku 5.5 answered in text only. `systemPrompt.ts` now says: for a top-N ranking also call `create_chart` (bar), for a trend call it with a line; other answers get a chart only on request. Live, E1 passed 2/2 and E2/E3 were unchanged. Also: `frontend/vite.config.ts` reads `API_PORT` (default 3001) and `playwright.config.ts` reads `E2E_BASE_URL` (default 5173), so a live run can use its own backend and Vite (`vite --bypass-lock`) beside a running dev stack. The live spec's timeout is 150 s (its waits add up to 150 s).
+
+## D-S13-2 – Rule questions go to the knowledge base first
+
+"When should we reorder stock?" was answered from `get_low_stock_products` alone, so the 14-day rule in vendor-notes was never retrieved (E11 failed). `systemPrompt.ts` now says that when/how/how-much-to-act questions (reordering, restocking, escalating, approving, refunding) are about rules: call `search_knowledge_base` first and cite the document, and add data tools only if the user also asks which products or numbers are affected. E11 passes 3/3; E1, E3, E4 unaffected.
