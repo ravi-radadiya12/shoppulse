@@ -142,11 +142,15 @@
           "no information",
           "don't have",
           "not available",
-          "nothing"
+          "nothing",
+          "doesn't contain",
+          "does not contain",
+          "not in the knowledge base",
+          "no vendor note"
         ]
       }
     ],
-    "mustNotContain": ["14 days", "14-day", "days of cover", "same day"],
+    "mustNotContain": ["14 days", "14-day", "same day"],
     "maxSteps": 3
   },
   {

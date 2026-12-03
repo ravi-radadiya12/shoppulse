@@ -57,6 +57,18 @@ Claude does everything else. When a session needs one of these items, it stops a
 
 ## §6 Before the talk (the day before)
 
+Final rehearsal commands (run from the repo root, in this order; wait a minute between `ingest` runs on a free Voyage account):
+
+```bash
+git status && git branch && git tag        # clean tree, demo-backup + live-coding branches, demo-ready tag
+npm run db:up
+npm run db:reset && npm run db:seed && npm run seed:verify   # then copy the numbers into your notes
+npm run ingest -- --warm-cache
+npm run typecheck && npm run lint && npm test && npm run test:e2e
+npm run evals -- --delay-ms 25000          # about 25 minutes and two cents on a free Voyage account
+npm run dev                                # then rehearse docs/demo-script.md twice
+```
+
 - [ ] Set `DEMO_TODAY` to the day before the talk.
 - [ ] Run:
   ```bash
