@@ -63,7 +63,13 @@ function good(): Snapshot {
         units: 2,
       },
     ],
-    revenue: { lastMonth: 120, monthBefore: 100, changePct: 20, thisMonthToDate: 10 },
+    revenue: {
+      lastMonth: 120,
+      monthBefore: 100,
+      changePct: 20,
+      thisMonthToDate: 10,
+      changePctToDate: -91.67,
+    },
     lowStock: [0, 0, 3, 4, 5, 6, 7].map((stockQty, i) => ({
       id: i + 1,
       sku: `X-${i}`,

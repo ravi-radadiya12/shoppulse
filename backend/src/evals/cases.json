@@ -14,7 +14,7 @@
     "role": "admin",
     "message": "Compare revenue this month so far with last month.",
     "expectTools": ["compare_periods"],
-    "mustContain": ["$expected.revenue.changePct"],
+    "mustContain": ["$expected.revenue.changePctToDate"],
     "maxSteps": 3
   },
   {

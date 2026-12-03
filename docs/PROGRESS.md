@@ -14,7 +14,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S07 | Dashboard and list pages, Playwright           | done | 2026-12-03 |
 | S08 | Agent harness and first tool                   | done | 2026-12-03 |
 | S09 | Tools: sales, chart, low stock, table, compare | done | 2026-12-03 |
-| S10 | Tools: returns, orders, masking, prompt tuning | in-progress |         |
+| S10 | Tools: returns, orders, masking, prompt tuning | done | 2026-12-03 |
 | S11 | Chat UI                                        | done | 2026-12-03 |
 | S12 | Knowledge documents                            | done | 2026-12-03 |
 | S13 | RAG pipeline and search tool                   | in-progress |         |
@@ -108,12 +108,14 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Deviations: see D-S09-1..3. Money fields in tool rows are named `*_inr` so `create_table` formats them as rupees.
 - Next: S10 (returns, orders, masking). Its prompt-tuning task needs live runs and stays pending until the key exists. Note for S10: tools returning customer data must keep the analyst masking, and rows with money should use `*_inr` names.
 
-### S10 – 2026-12-03 (in progress: live prompt tuning pending)
+### S10 – 2026-12-03
 
 - Built: `get_return_stats` (reason, category or product; rows `{group, returns, refund_inr, share_pct}` plus `total_returns`, `delivered_orders`, `return_rate_percent`) and `list_orders` (status, dates, city, `min_total`, limit up to 50; `total_count`, `truncated`, `result_id`). Both are in the registry (8 tools). `orderService.list` gained a `minTotal` filter. Tests: return rate for last month equals `expected.json`; analyst `list_orders` output and stored rows have no name, email or phone key at any depth; admin gets `customer_name`; `min_total` and the limit of 50.
 - Verified: typecheck, lint, 161 backend and 20 frontend unit tests pass.
-- NOT done (needs `ANTHROPIC_API_KEY`): live smoke and prompt tuning for E2, E8, E9, E12, E13, E14, E16, and the live check of the follow-up "show that as a table" (the system prompt already says to reuse the `result_id`; a fake-model route test covers the flow). S08 and S09 live smokes are still pending too. No system prompt changes were made.
-- Next: once the key is set, `/next S08`, then finish S09 and S10 live checks. Otherwise S11 (chat UI, code only) can proceed.
+- Live (2026-12-03, `claude-haiku-5-5`, via `npm run evals -- --case E2,E8,E9,E12,E13,E14,E16 --repeats 1`, $0.002 in total): E8, E9, E12, E13, E14 and E16 passed first time (E8, E9, E12, E13 call no tool; E14 used `get_sales_summary` and `compare_periods`; E16 called `list_orders` with limit 50). E2 failed only because the case was wrong (D-S10-1); fixed, then it passed. The follow-up "top 5 products last month" then "show that as a table" ran `get_top_products` once, then `create_table` (5 rows, same result, no new data query).
+- No system prompt or tool description changes were needed. Changed instead: `seed:verify` writes `revenue.changePctToDate`, E2 uses it, number needles accept the absolute value, and the E2 unit test reads expected.json.
+- Known: S09's cosmetic quirk (a visible "wait..." self-correction in the 6-month chart answer) was not seen again here but was not tuned either.
+- Next: S11 to S18 still have live checks pending (`/next` resumes S11 first); S15 and S16 need full eval runs.
 
 ### S11 – 2026-12-03 (code done; live e2e pending)
 

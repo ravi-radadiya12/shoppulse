@@ -355,6 +355,7 @@ async function collect(): Promise<Snapshot> {
       monthBefore: prevRev.revenue,
       changePct: changePct(lastRev.revenue, prevRev.revenue),
       thisMonthToDate: mtd.revenue,
+      changePctToDate: changePct(mtd.revenue, lastRev.revenue),
     },
     lowStock: await lowStock(),
     returnRate: {

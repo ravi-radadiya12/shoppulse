@@ -68,7 +68,16 @@ export const DATA_TOOLS = Object.freeze([
 function numberVariants(n: number): string[] {
   if (Number.isInteger(n)) return [String(n)];
   const trim = (s: string) => s.replace(/\.?0+$/, '');
-  return [...new Set([trim(n.toFixed(2)), trim(n.toFixed(1))])];
+  // The absolute value is accepted too: answers write a drop as "−57.65%" (Unicode minus) or "fell 57.65%".
+  const abs = Math.abs(n);
+  return [
+    ...new Set([
+      trim(n.toFixed(2)),
+      trim(n.toFixed(1)),
+      trim(abs.toFixed(2)),
+      trim(abs.toFixed(1)),
+    ]),
+  ];
 }
 
 /** Walks `a.b[0].c[*].d`; `[*]` maps over an array. Throws if a part is missing. */

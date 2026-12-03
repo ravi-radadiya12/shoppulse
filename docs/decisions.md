@@ -249,3 +249,7 @@ Without `ANTHROPIC_API_KEY` the route returns the template summary (and logs a w
 - **Nothing stored.** The route reads through the read-only pool and writes nothing; a test compares row counts of six tables. Logs hold product id, attempt and cost, never draft text.
 - **Admin only,** shares the chat rate limiter. The drawer shows the button to admins only.
 
+
+## D-S10-1 – E2 compares to date, so `expected.json` gained `revenue.changePctToDate`
+
+Eval case E2 ("this month so far with last month") referenced `revenue.changePct`, which is last month versus the month before (+19.57%), not the figure the question asks for. The live run (DEMO_TODAY 2026-12-15) correctly answered −57.65% (₹8,54,792 against ₹20,18,222). `seed:verify` now also writes `revenue.changePctToDate`, E2 uses it, and number needles also accept the absolute value (answers write "−57.65%" with a Unicode minus). The system prompt and tool descriptions needed no change after the seven live prompts.

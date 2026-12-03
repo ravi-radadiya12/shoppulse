@@ -11,7 +11,7 @@ import { formatReport, meetsTargets, summarize, verdict, type CaseResult } from 
 
 const expected = loadExpected() as {
   heroProduct: string;
-  revenue: { changePct: number };
+  revenue: { changePct: number; changePctToDate: number };
   lowStock: { name: string }[];
 };
 const cases = loadCases();
@@ -55,7 +55,11 @@ describe('cases.json', () => {
 
   it('holds no hard-coded planted numbers: values come from expected.json', () => {
     const raw = JSON.stringify(cases);
-    for (const literal of [expected.heroProduct, String(expected.revenue.changePct)]) {
+    for (const literal of [
+      expected.heroProduct,
+      String(expected.revenue.changePct),
+      String(expected.revenue.changePctToDate),
+    ]) {
       expect(raw).not.toContain(literal);
     }
     for (const low of expected.lowStock) expect(raw).not.toContain(low.name);
@@ -128,11 +132,16 @@ describe('checkRun', () => {
     expect(f).toMatch(/used 9 steps/);
   });
 
-  it('accepts either rounding of the change percent (E2)', () => {
+  it('accepts either rounding and either minus of the to-date change percent (E2)', () => {
     const base = { tools: ['compare_periods'], steps: 2 };
-    expect(checkRun(byId('E2'), run({ ...base, text: 'Revenue is up 19.6%.' }))).toEqual([]);
-    expect(checkRun(byId('E2'), run({ ...base, text: 'Revenue is up 19.57 percent' }))).toEqual([]);
-    expect(checkRun(byId('E2'), run({ ...base, text: 'Revenue is up 25%.' }))).not.toEqual([]);
+    const pct = expected.revenue.changePctToDate;
+    const abs = Math.abs(pct);
+    const text = (t: string) => run({ ...base, text: t });
+    expect(checkRun(byId('E2'), text(`Revenue is down ${abs.toFixed(1)}%.`))).toEqual([]);
+    expect(checkRun(byId('E2'), text(`Revenue fell ${abs.toFixed(2)} percent`))).toEqual([]);
+    expect(checkRun(byId('E2'), text(`Revenue is \u2212${abs.toFixed(2)}%.`))).toEqual([]);
+    expect(checkRun(byId('E2'), text(`Revenue is ${pct.toFixed(2)}%.`))).toEqual([]);
+    expect(checkRun(byId('E2'), text('Revenue is up 25%.'))).not.toEqual([]);
   });
 
   it('E4 fails when a data tool is called', () => {

@@ -82,7 +82,14 @@ export interface Snapshot {
     deliveredOrders: number;
   };
   topProductsLastMonth: TopProduct[];
-  revenue: { lastMonth: number; monthBefore: number; changePct: number; thisMonthToDate: number };
+  revenue: {
+    lastMonth: number;
+    monthBefore: number;
+    changePct: number;
+    thisMonthToDate: number;
+    /** This month to date versus the whole of last month (what "this month so far" questions ask). */
+    changePctToDate: number;
+  };
   lowStock: LowStockProduct[];
   returnRate: { lastMonth: RateStat; monthBefore: RateStat; last12Months: RateStat };
   kurtaSizeIssue: { returns: number; sizeIssue: number; share: number };
