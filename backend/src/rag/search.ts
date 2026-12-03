@@ -25,6 +25,11 @@ export interface SearchArgs {
   topK?: number;
   /** Overrides `LIMITS.knowledgeMinScore` (used by the retrieval check to see raw scores). */
   minScore?: number;
+  /**
+   * Narrows the role's access to public documents (customer-facing use, UC7). It can only
+   * narrow: it never widens what the role may read.
+   */
+  publicOnly?: boolean;
 }
 
 export interface SearchDeps {
@@ -63,7 +68,7 @@ export async function search(
      WHERE access_level = ANY($2::text[])
      ORDER BY embedding <=> $1::vector
      LIMIT $3`,
-    [toVectorLiteral(vector), accessLevelsForRole(user.role), topK],
+    [toVectorLiteral(vector), args.publicOnly ? ['public'] : accessLevelsForRole(user.role), topK],
   );
   return rows
     .map((r) => ({

@@ -233,3 +233,11 @@ D19 is not in `decisions.md` (see D-S00-1). S17 followed requirements UC6, FR-40
 ## D-S17-3 – No API key means template, not an error
 
 Without `ANTHROPIC_API_KEY` the route returns the template summary (and logs a warning) instead of a 503. The dashboard works offline, and the e2e smoke test "every page loads without console errors" does not see a failed request. The card labels it "Auto-generated". With the key set the model path runs. `createApp({ ai: { summary: null } })` forces this mode in tests.
+
+## D-S18-1 – Support reply drafter
+
+- **Public documents only, even for admins.** The reply is customer-facing, so `search()` takes `publicOnly: true` (never widens the role's access). The tests prove it by querying with an internal chunk's own embedding.
+- **No relevant policy means no model call.** The route returns a fixed draft telling the agent to check manually, with empty sources. If the model finds the policy only partly covers the question, the prompt makes it start with "AGENT NOTE: ... check manually".
+- **Untrusted input.** The customer message and the policy text are each wrapped in a tag; a closing or opening tag inside them is broken with a look-alike character. The system prompt says both are data and to answer only the genuine question.
+- **Errors.** No `ANTHROPIC_API_KEY` gives 503 `ai_unavailable` (there is no honest template for a reply, unlike the summary). Model or Voyage failures give 502 `ai_error`. The route shares the chat rate limiter. Logs hold document names and cost only.
+- **Frontend.** The draft is an editable plain-text textarea (the agent may adjust it before Copy). `SUPPORT_MESSAGE_MAX_CHARS` in shared mirrors `LIMITS.supportMessageMaxChars`.

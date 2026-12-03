@@ -1,8 +1,11 @@
 import { Router, type RequestHandler } from 'express';
 import {
   dashboardSummaryRequestSchema,
+  supportReplyRequestSchema,
   type DashboardSummaryRequest,
   type DashboardSummaryResponse,
+  type SupportReplyRequest,
+  type SupportReplyResponse,
 } from '@shoppulse/shared';
 import {
   SummaryCache,
@@ -11,6 +14,8 @@ import {
   templateResponse,
   type SummaryDeps,
 } from '../ai/dashboardSummary.js';
+import { draftSupportReply, type SupportReplyDeps } from '../ai/supportReply.js';
+import { requireRole } from '../auth/middleware.js';
 import { createAnthropicModelClient } from '../agent/modelClient.js';
 import { config } from '../config.js';
 import { LIMITS } from '../config/limits.js';
@@ -24,11 +29,22 @@ export interface AiRouterOptions {
   /** Model and logger. `null` means no model: the route answers from the template. */
   summary?: SummaryDeps | null;
   cache?: SummaryCache;
+  /** UC7 model and search. `null` means no model: the route answers 503. */
+  support?: SupportReplyDeps | null;
   /** The chat route's per-user limiter, so both routes draw from one budget. */
   rateLimiter?: RequestHandler;
 }
 
 function defaultSummaryDeps(): SummaryDeps | undefined {
+  if (!config.ANTHROPIC_API_KEY) return undefined;
+  return {
+    model: createAnthropicModelClient(config.ANTHROPIC_API_KEY),
+    modelName: config.CHAT_MODEL,
+    log: logger,
+  };
+}
+
+function defaultSupportDeps(): SupportReplyDeps | undefined {
   if (!config.ANTHROPIC_API_KEY) return undefined;
   return {
     model: createAnthropicModelClient(config.ANTHROPIC_API_KEY),
@@ -107,6 +123,53 @@ export function aiRouter(db: Queryable = readonlyPool, options: AiRouterOptions 
             502,
             'The summary could not be generated. Please try again.',
           );
+        } finally {
+          clearTimeout(timer);
+        }
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  let support = options.support;
+  router.post(
+    '/support-reply',
+    requireRole('admin'),
+    validate({ body: supportReplyRequestSchema }),
+    options.rateLimiter ?? passThrough,
+    async (req, res, next) => {
+      try {
+        const user = req.user!;
+        const { customerMessage } = validated<SupportReplyRequest>(req, 'body');
+        if (support === undefined) support = defaultSupportDeps() ?? null;
+        if (!support) {
+          throw new AppError(
+            'ai_unavailable',
+            503,
+            'The support reply assistant is not configured on this server.',
+          );
+        }
+        const log = support.log.child({ requestId: req.id, userId: user.id, role: user.role });
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), LIMITS.supportTimeoutMs);
+        res.on('close', () => {
+          clearTimeout(timer);
+          if (!res.writableFinished) controller.abort();
+        });
+        try {
+          const out = await draftSupportReply(
+            db,
+            user,
+            { ...support, log },
+            customerMessage,
+            controller.signal,
+          );
+          res.json(out satisfies SupportReplyResponse);
+        } catch (err) {
+          if (err instanceof AppError) throw err;
+          log.error({ err: err instanceof Error ? err.name : 'unknown' }, 'support reply failed');
+          throw new AppError('ai_error', 502, 'The reply could not be drafted. Please try again.');
         } finally {
           clearTimeout(timer);
         }

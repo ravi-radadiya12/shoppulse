@@ -12,6 +12,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/products', label: 'Products', roles: ['admin', 'analyst'] },
   { to: '/customers', label: 'Customers', roles: ['admin'] },
   { to: '/reports', label: 'Reports', roles: ['admin', 'analyst'] },
+  { to: '/support', label: 'Support', roles: ['admin'] },
 ];
 
 export function navItemsFor(role: Role): NavItem[] {

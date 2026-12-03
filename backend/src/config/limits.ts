@@ -40,6 +40,11 @@ export const LIMITS = Object.freeze({
   summaryTimeoutMs: 30_000,
   summaryCacheTtlMs: 10 * 60 * 1000,
   summaryCacheMaxEntries: 50,
+  /** UC7 support reply drafter: the customer message cap (also in shared) and one model call. */
+  supportMessageMaxChars: 2000,
+  supportMaxTokens: 600,
+  supportTopK: 4,
+  supportTimeoutMs: 30_000,
   maxReportRows: 500,
   /** Chromium render budget for one PDF (plan §12.5) and the soft target the tests check. */
   reportPdfTimeoutMs: 15_000,

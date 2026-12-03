@@ -28,3 +28,18 @@ export const dashboardSummaryResponseSchema = z.object({
   source: z.enum(['ai', 'template']),
 });
 export type DashboardSummaryResponse = z.infer<typeof dashboardSummaryResponseSchema>;
+
+/** UC7 (FR-41): `POST /api/ai/support-reply`, admin only. The 2000 mirrors `LIMITS.supportMessageMaxChars`. */
+export const SUPPORT_MESSAGE_MAX_CHARS = 2000;
+
+export const supportReplyRequestSchema = z.object({
+  customerMessage: z.string().trim().min(1).max(SUPPORT_MESSAGE_MAX_CHARS),
+});
+export type SupportReplyRequest = z.infer<typeof supportReplyRequestSchema>;
+
+export const supportReplyResponseSchema = z.object({
+  draft: z.string(),
+  /** Public policy sections the draft was written from; empty when nothing relevant was found. */
+  sources: z.array(z.object({ document: z.string(), section: z.string() })),
+});
+export type SupportReplyResponse = z.infer<typeof supportReplyResponseSchema>;

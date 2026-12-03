@@ -7,6 +7,7 @@ import { Login } from './pages/Login';
 import { Orders } from './pages/Orders';
 import { Products } from './pages/Products';
 import { Reports } from './pages/Reports';
+import { Support } from './pages/Support';
 
 export function App() {
   return (
@@ -20,6 +21,7 @@ export function App() {
           <Route path="reports" element={<Reports />} />
           <Route element={<RequireAuth role="admin" />}>
             <Route path="customers" element={<Customers />} />
+            <Route path="support" element={<Support />} />
           </Route>
         </Route>
       </Route>

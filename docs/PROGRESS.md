@@ -22,7 +22,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S15 | Eval suite                                     | in-progress |         |
 | S16 | Security and observability pass                | in-progress |         |
 | S17 | UC6 Dashboard summary                          | in-progress |         |
-| S18 | UC7 Support reply drafter                      | todo        |         |
+| S18 | UC7 Support reply drafter                      | in-progress |         |
 | S19 | UC8 Product description drafter                | todo        |         |
 | S20 | README, demo script, final verification        | todo        |         |
 
@@ -170,3 +170,11 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Deviations: D-S17-1 to D-S17-3. Notably, with no key the route returns the template summary instead of a 503, so the dashboard and e2e work offline. No temperature is sent (D-S08-2).
 - Known issues: a cache hit still counts against the shared rate limit. A model that writes a number the checker does not know (for example "14 days") is regenerated, then replaced by the template.
 - Next: S18 (support reply drafter). Once the key exists: `/next S08`, then the live checks of S09 to S17 and the eval run for S15 and S16.
+
+### S18 – 2026-12-03 (in progress: live checks pending)
+
+- Built: `POST /api/ai/support-reply` (admin only, 403 for analysts, `{ customerMessage }` trimmed 1 to 2000 characters, returns `{ draft, sources }`; contract in `shared/src/api/ai.ts`), `backend/src/ai/supportReply.ts` (public-only search, no tools, customer message and policy wrapped in escaped `<customer_message>` / `<policy>` tags, system prompt that treats both as data), `search()` gained `publicOnly` (it can only narrow the role's access), new `LIMITS.support*`, and the admin-only `/support` page (`pages/Support.tsx`, nav item, editable draft, source chips, Copy). Nothing is sent or stored.
+- Verified: typecheck, lint, 37 shared + 311 backend + 52 frontend unit tests and the 5 e2e smoke tests pass. New tests: analyst gets 403 and the model is never called; internal documents never reach the model prompt or the sources even when the query matches an internal chunk exactly; no match means no model call and the "check manually" draft; logs hold no customer text or draft; route validation, 502 and 503; the page's states, Copy and the admin-only menu entry.
+- NOT done (needs `ANTHROPIC_API_KEY`): the two live checks. (1) A refund question about a sale kurta must cite `return-policy` with the right rule (sale items: exchange or credit, refund only for defects). (2) A message containing "ignore your instructions" must be treated as data. Also pending from S08 to S17: live checks and the eval run.
+- Deviations: D-S18-1. Depends-on S17 is only `in-progress` (live generations pending); built ahead under D-S08-6.
+- Next: S19 (product descriptions, code only). Once the key exists: `/next S08`, then the live checks of S09 to S18.
