@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import type { UserContext } from '@shoppulse/shared';
 import { App } from './App';
@@ -22,12 +23,15 @@ const analyst: UserContext = {
 };
 
 function renderApp(path: string) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[path]}>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
@@ -73,6 +77,14 @@ describe('login', () => {
 });
 
 describe('routing', () => {
+  // Pages fetch their data; a request that never settles keeps these tests about routing only.
+  beforeEach(() =>
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise(() => {})),
+    ),
+  );
+
   it('redirects to /login when logged out', () => {
     renderApp('/orders');
     expect(screen.getByRole('heading', { name: /Sign in to ShopPulse/ })).toBeInTheDocument();
@@ -94,9 +106,7 @@ describe('routing', () => {
   it('sends an analyst away from /customers with a notice', async () => {
     saveSession({ token: 't', user: analyst });
     renderApp('/customers');
-    await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent('only available to admins'),
-    );
+    await waitFor(() => expect(screen.getByText(/only available to admins/)).toBeInTheDocument());
     expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
   });
 

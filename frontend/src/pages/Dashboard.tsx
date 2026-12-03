@@ -1,8 +1,66 @@
+import { useQuery } from '@tanstack/react-query';
+import { kpisResponseSchema } from '@shoppulse/shared';
+import { useAuth } from '../hooks/useAuth';
+import { apiFetch } from '../lib/apiClient';
+import { formatINR, formatNumber, formatPercent } from '../lib/format';
+import { KpiCard } from '../features/dashboard/KpiCard';
+import { LowStockTable } from '../features/dashboard/LowStockTable';
+import { RecentOrders } from '../features/dashboard/RecentOrders';
+import { RevenueChart } from '../features/dashboard/RevenueChart';
+import { TopProductsChart } from '../features/dashboard/TopProductsChart';
+import { ErrorNote } from '../components/ui/Skeleton';
+
 export function Dashboard() {
+  const { user } = useAuth();
+  const role = user?.role ?? 'none';
+  const kpis = useQuery({
+    queryKey: ['dashboard', 'kpis', role],
+    queryFn: () => apiFetch('/api/dashboard/kpis', { schema: kpisResponseSchema }),
+  });
+  const k = kpis.data;
+  const loading = kpis.isPending;
+
   return (
-    <div>
+    <div className="space-y-4">
       <h1 className="text-xl font-semibold">Dashboard</h1>
-      <p className="mt-2 text-sm text-slate-600">Coming in S07.</p>
+      {kpis.error ? <ErrorNote message="Could not load the KPIs." /> : null}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard
+          label="Revenue"
+          loading={loading}
+          value={k ? formatINR(k.revenue.value) : undefined}
+          changePct={k?.revenue.changePct}
+        />
+        <KpiCard
+          label="Orders"
+          loading={loading}
+          value={k ? formatNumber(k.orders.value) : undefined}
+          changePct={k?.orders.changePct}
+        />
+        <KpiCard
+          label="Average order value"
+          loading={loading}
+          value={k ? formatINR(k.aov.value) : undefined}
+          changePct={k?.aov.changePct}
+        />
+        <KpiCard
+          label="Return rate"
+          inverse
+          loading={loading}
+          value={k ? formatPercent(k.returnRate.value) : undefined}
+          changePct={k?.returnRate.changePct}
+        />
+      </div>
+      {/* Slot for the AI summary card (S17). */}
+      <div id="dashboard-summary-slot" data-testid="summary-slot" />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <RevenueChart role={role} rangeFrom={k?.from} rangeTo={k?.to} />
+        <TopProductsChart role={role} from={k?.from} to={k?.to} />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <LowStockTable role={role} />
+        <RecentOrders role={role} />
+      </div>
     </div>
   );
 }

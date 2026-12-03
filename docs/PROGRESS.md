@@ -11,7 +11,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S04 | Auth, middleware, hardening                    | done | 2026-12-03 |
 | S05 | Services and REST endpoints                    | done | 2026-12-03 |
 | S06 | Frontend foundation                            | done | 2026-12-03 |
-| S07 | Dashboard and list pages, Playwright           | todo        |         |
+| S07 | Dashboard and list pages, Playwright           | done | 2026-12-03 |
 | S08 | Agent harness and first tool                   | todo        |         |
 | S09 | Tools: sales, chart, low stock, table, compare | todo        |         |
 | S10 | Tools: returns, orders, masking, prompt tuning | todo        |         |
@@ -80,3 +80,11 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Not verified by me: a login with the real demo credentials returning a token via the proxy. I did not read `.env` (CLAUDE.md), and the backend side is covered by the S04 auth tests.
 - Deviations: a 401 calls a handler registered by `AuthProvider` (state reset, then `RequireAuth` redirects) instead of a hard page reload; login passes `skipAuthRedirect` so a wrong password is not treated as an expired session. `App.test.ts` was replaced by `App.test.tsx`.
 - Next session (S07): `apiFetch(path, { query, schema })` is the only way to call the API; use TanStack Query with keys that include the date range and role. `ChartCard` takes the table view as a `table` prop. Dashboard, Orders, Products, Customers and Reports are stubs to replace.
+
+### S07 – 2026-12-03
+
+- Built: Dashboard (4 KPI cards with up/down styling, revenue line chart with Daily/Monthly toggle, top 5 bar chart, low-stock table of 8, recent orders of 10, an empty `#dashboard-summary-slot` for S17), Orders (status, date range, city and order-id filters, pagination and the detail drawer, all kept in the URL), Products (category filter, low-stock toggle, search, stock badge, 30-day units, detail drawer with an empty `#product-drawer-actions` slot for S19), Customers (admin), Reports (empty state, 404 treated as "no reports"). Shared UI in `components/ui/` (`DataTable` with sticky header and type-based formatting, `Pagination`, `Drawer`, `Skeleton`, `Badge`) and `features/*`. Every chart has "View as table". Playwright: `playwright.config.ts` and `e2e/smoke.spec.ts` (5 tests); `npm run test:e2e` is real and `npm run typecheck` also checks `e2e/`.
+- Verified: typecheck, lint, 153 unit tests (37 shared, 96 backend, 20 frontend) and 5 e2e tests pass.
+- Deviations: see D-S07-1..3. `App.test.tsx` now wraps the app in a `QueryClientProvider`.
+- Known issues: the Reports `downloadUrl` is a plain link, but the API needs a Bearer token, so S14 must decide how downloads authenticate (signed URL or fetch and blob). Order and product searches are applied on submit, not per keystroke. The e2e run needs the dev DB seeded and `ADMIN_*`/`ANALYST_*` in `.env`.
+- Next session (S08): the frontend is complete for the REST side. `ChatPanel` is still a placeholder (S11 builds the real one).

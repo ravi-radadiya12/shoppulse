@@ -101,3 +101,15 @@ For analysts, `orderService` selects no customer name, email or phone and joins 
 ## D-S06-2 – Chart palette
 
 Charts use the Okabe-Ito palette (color-blind safe), shared by dashboard and chat charts via `lib/chartTheme.ts`.
+
+## D-S07-1 – Monthly revenue is anchored on the KPI range
+
+The frontend does not know the demo date, so the Monthly toggle takes `to` from the KPIs response and asks for the 12 calendar months ending there (`lib/dates.ts: monthsBack`). The revenue and top-products queries wait for the KPIs response.
+
+## D-S07-2 – Dashboard data comes from existing REST endpoints
+
+Low stock uses `GET /api/products?lowStock=true&pageSize=8` and recent orders use `GET /api/orders?pageSize=10` (newest first), so no new endpoints were added. The product category options are built from one unfiltered page of 100 products (the catalog has 60).
+
+## D-S07-3 – Playwright setup
+
+`playwright.config.ts` loads `.env` with dotenv and reuses a running dev server if there is one. Tests read `ADMIN_*` and `ANALYST_*` from the environment and fail with a clear message if they are missing. `e2e/tsconfig.json` is checked by the root `typecheck` script.
