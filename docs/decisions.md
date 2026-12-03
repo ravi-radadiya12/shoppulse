@@ -253,3 +253,7 @@ Without `ANTHROPIC_API_KEY` the route returns the template summary (and logs a w
 ## D-S10-1 – E2 compares to date, so `expected.json` gained `revenue.changePctToDate`
 
 Eval case E2 ("this month so far with last month") referenced `revenue.changePct`, which is last month versus the month before (+19.57%), not the figure the question asks for. The live run (DEMO_TODAY 2026-12-15) correctly answered −57.65% (₹8,54,792 against ₹20,18,222). `seed:verify` now also writes `revenue.changePctToDate`, E2 uses it, and number needles also accept the absolute value (answers write "−57.65%" with a Unicode minus). The system prompt and tool descriptions needed no change after the seven live prompts.
+
+## D-S11-2 – Charts by default for rankings and trends; env overrides for a second stack
+
+The plan expects "top 5 products last month" to end in a bar chart (E1, demo prompt 1), but Haiku 5.5 answered in text only. `systemPrompt.ts` now says: for a top-N ranking also call `create_chart` (bar), for a trend call it with a line; other answers get a chart only on request. Live, E1 passed 2/2 and E2/E3 were unchanged. Also: `frontend/vite.config.ts` reads `API_PORT` (default 3001) and `playwright.config.ts` reads `E2E_BASE_URL` (default 5173), so a live run can use its own backend and Vite (`vite --bypass-lock`) beside a running dev stack. The live spec's timeout is 150 s (its waits add up to 150 s).

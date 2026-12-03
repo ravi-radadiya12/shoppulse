@@ -6,7 +6,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
-    proxy: { '/api': 'http://localhost:3001' },
+    // API_PORT lets a second stack run beside the default one (for example in live e2e runs).
+    proxy: { '/api': `http://localhost:${process.env.API_PORT ?? '3001'}` },
   },
   test: {
     environment: 'jsdom',

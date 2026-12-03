@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 test.skip(process.env.RUN_LIVE !== '1', 'live chat test: set RUN_LIVE=1');
 
 test('admin asks a suggested question and gets a chart', async ({ page }) => {
+  test.setTimeout(150_000); // a real model call, then a chart, then the end of the stream
   const email = process.env.ADMIN_EMAIL;
   const password = process.env.ADMIN_PASSWORD;
   if (!email || !password) throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must be set');
