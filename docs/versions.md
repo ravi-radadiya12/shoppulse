@@ -41,3 +41,10 @@ Source: `npm view` / installed `node_modules` on 2026-12-03. No TUTORIAL.md "Lib
 | node-pg-migrate | backend | 9.0.0 | 9 |
 | bcrypt | backend | 6.0.0 | 6 |
 | @types/bcrypt | backend | 6.0.0 | 6 |
+| helmet | backend | 8.3.0 | 8 |
+| cors | backend | 2.8.6 | 2 |
+| @types/cors | backend | 2.8.19 | 2 |
+| express-rate-limit | backend | 8.7.5 | 8 |
+| jsonwebtoken | backend | 9.0.3 | 9 |
+| @types/jsonwebtoken | backend | 9.0.10 | 9 |
+| pino-http | backend | 11.0.0 | 11 |

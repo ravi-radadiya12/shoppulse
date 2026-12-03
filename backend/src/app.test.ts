@@ -13,7 +13,7 @@ describe('GET /api/health', () => {
   });
 
   it('returns 503 when the database ping fails', async () => {
-    const down = createApp(() => Promise.reject(new Error('boom')));
+    const down = createApp({ pingDb: () => Promise.reject(new Error('boom')) });
     const res = await request(down).get('/api/health');
     expect(res.status).toBe(503);
     expect(res.body).toEqual({ status: 'degraded', db: 'down' });

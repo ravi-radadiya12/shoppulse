@@ -17,6 +17,8 @@ export const LIMITS = Object.freeze({
   concurrentChatsPerUser: 2,
   maxReportRows: 500,
   restRequestsPerMinutePerIp: 100,
+  loginRequestsPerMinutePerIp: 10,
+  jwtExpiresInSeconds: 8 * 60 * 60,
   reportExpiryHours: 24,
   resultTtlHours: 2,
   modelPreviewRows: 20,

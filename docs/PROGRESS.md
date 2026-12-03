@@ -8,7 +8,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S01 | Database schema, roles, pools                  | done | 2026-12-03 |
 | S02 | Definitions, dates, limits, shared contracts   | done | 2026-12-03 |
 | S03 | Seed data, planted facts, seed:verify          | done | 2026-12-03 |
-| S04 | Auth, middleware, hardening                    | todo        |         |
+| S04 | Auth, middleware, hardening                    | done | 2026-12-03 |
 | S05 | Services and REST endpoints                    | todo        |         |
 | S06 | Frontend foundation                            | todo        |         |
 | S07 | Dashboard and list pages, Playwright           | todo        |         |
@@ -58,3 +58,10 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Deviations: see D-S03-1..6 (status mix is about 89/3/7 not 85/5/3/7; "month before" is the full prior month).
 - Known issues: `definitions.monthBefore()` on a full 28-day February gives Jan 1–28 (D-S03-4); S09 should decide. Seeded users are `Store Owner` and `Store Analyst` with emails and passwords from `.env`.
 - Next session (S04): `users` rows exist with bcrypt hashes (cost 10). `JWT_SECRET` is still optional in `config.ts`; S04 should make it required. Re-run `npm run db:seed && npm run seed:verify` after any `DEMO_TODAY` change and commit the new `expected.json`.
+
+### S04 – 2026-12-03
+
+- Built: `errors.ts` (`AppError` plus five subclasses), `middleware/` (`errorHandler`, `validate`, `requestId`, `rateLimit`), `auth/` (`token`, `users`, `middleware` with `requireAuth`/`requireRole`, `routes` with `POST /api/auth/login` and `GET /api/me`), `types.d.ts`, a redacting logger (`createLogger`), and a hardened `createApp` (pino-http, helmet, CORS limited to `FRONTEND_ORIGIN`, 100kb JSON limit, 100/min REST and 10/min login limits, JSON 404). 29 supertest tests in `auth/auth.test.ts` cover every verification item.
+- Deviations: see D-S04-1..4. `createApp` takes an options object instead of a bare `pingDb`; `app.test.ts` was updated. `JWT_SECRET` is now required in `config.ts`.
+- Known issues: the health-check 503 test prints a log line with a stack to stderr (expected). Rate limits are in-memory and per process. The per-user chat limit and concurrency cap are for S08/S16.
+- Next session (S05): mount routers with `app.use('/api', router)` via `createApp`'s `routes` option or in `app.ts`; protect them with `requireAuth()` and `requireRole('admin')`; read validated input with `validate({ query })` and `validated(req, 'query')`; throw `NotFoundError` / `ValidationError` from services. Tests need the seeded DB and the `ADMIN_*`/`ANALYST_*` env vars.

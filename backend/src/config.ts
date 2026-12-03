@@ -6,7 +6,7 @@ import { z } from 'zod';
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 dotenv.config({ path: path.join(rootDir, '.env'), quiet: true });
 
-// S00–S01 vars are required. Later vars are optional until their session makes them required.
+// S00–S04 vars are required. Later vars are optional until their session makes them required.
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3001),
@@ -22,12 +22,12 @@ const envSchema = z.object({
   DATABASE_URL_OWNER: z.string().min(1),
   DATABASE_URL: z.string().min(1),
   DATABASE_URL_READONLY: z.string().min(1),
+  JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters'),
   // Optional until later sessions
   ADMIN_EMAIL: z.string().email().optional(),
   ADMIN_PASSWORD: z.string().min(1).optional(),
   ANALYST_EMAIL: z.string().email().optional(),
   ANALYST_PASSWORD: z.string().min(1).optional(),
-  JWT_SECRET: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
   CHAT_MODEL: z.string().default('claude-haiku-5-5'),
   VOYAGE_API_KEY: z.string().optional(),

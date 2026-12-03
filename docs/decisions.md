@@ -61,3 +61,19 @@ At most one return per order (one item), so return rate = returns / delivered or
 ## D-S03-6 – `expected.json` is committed
 
 `backend/src/evals/expected.json` is written only when every check passes. It has no timestamps and fixed key order, so reruns with the same `DEMO_TODAY` are byte-identical. It is excluded from Prettier and must be regenerated (and recommitted) whenever `DEMO_TODAY` changes.
+
+## D-S04-1 – Error codes are lowercase snake_case
+
+`AppError` subclasses use `validation_error`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`; the handler adds `payload_too_large` (413) and `internal_error` (500). S02's `ValidationError` used `VALIDATION_ERROR` and was moved to `AppError` with the lowercase code to match the session file; nothing depended on the old value.
+
+## D-S04-2 – Auth details
+
+`requireAuth` verifies the HS256 token (algorithm pinned, `alg: none` rejected) and then loads the user from the `users` table, so a deleted user or changed role takes effect at once; `UserContext` therefore carries `email` and `name` too. Login runs a dummy bcrypt compare for unknown emails so both failures return the same 401 at similar cost. `JWT_SECRET` is now required (at least 16 characters). `GET /api/me` returns `{ user }`. The token lifetime and the login limit (10/min/IP) are in `LIMITS`.
+
+## D-S04-3 – Validated input lives on `req.validated`
+
+Express 5 makes `req.query` read-only, so `validate()` puts parsed values on `req.validated.{body,query,params}`; read them with `validated<T>(req, 'body')`. `req.id` is typed by pino-http, so only `user` and `validated` are augmented on `Express.Request`. `createApp` now takes `{ pingDb, logger, limits, routes }`; `routes` mounts extra routers under `/api` (tests use it for a test-only admin route).
+
+## D-S04-4 – Log redaction
+
+pino redacts `req.headers.authorization`, cookies and `password`, `token`, `email`, `phone` at up to three levels; a formatter also scrubs strings that look like Anthropic or Voyage keys, bearer tokens and JWTs wherever they appear. CORS reflects only `FRONTEND_ORIGIN` (other origins get no CORS header). `/api/health` sits before the REST rate limiter.
