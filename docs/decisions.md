@@ -139,3 +139,23 @@ Plan §10.2 also lists a `returns` metric and a return-rate column, but `product
 ## D-S08-5 – Smoke script location and chat limits
 
 The smoke script is `backend/src/scripts/smokeChat.ts` (so it is typechecked and linted), run by `npm run smoke:chat`. The chat route's per-user rate limit uses the user id as the key and runs after validation; the concurrency cap counts open streams per user and frees the slot when the response closes. Without `ANTHROPIC_API_KEY` the route answers 503 `chat_unavailable` before streaming.
+
+## D-S08-6 – Build ahead without the Anthropic key (user decision, 2026-12-03)
+
+The user chose to continue past S08 without `ANTHROPIC_API_KEY`, overriding the "Depends on: S08 done" rule in `next.md`. S08 stays `in-progress` until its live smoke run happens. Rules while the key is missing: write code and tests against fake models only; skip every live step (smoke runs, prompt tuning, `RUN_LIVE` e2e) and list each one as pending in the handoff note; do not mark a session `done` if its own verification needs the key. Sessions that can run this way: S09, S10 (code only), S11 (code only), S12. S13 onward needs `VOYAGE_API_KEY` too. Deferred live checks: S08 smoke (also validates `modelClient.ts` and `thinking: disabled`), S09 smoke, S10 prompt tuning, S11 live e2e.
+
+## D-S09-1 – Tool result shapes
+
+- `get_sales_summary` rows are `{ period, revenue_inr, orders }`; month buckets are labelled `YYYY-MM`. With `group_by: category` the rows are wide (`{ period, Kurtas, Sarees, … }`, revenue per category) and `revenue_columns` lists the category names, so a chart can plot them directly. Totals come from `salesService.periodTotals`, so they match the KPIs. The model sees at most 20 rows (`LIMITS.modelPreviewRows`); the store keeps all of them.
+- `compare_periods` has no date logic of its own: the model passes both ranges (the system prompt carries the date rules). This settles the question left open in D-S03-4: the tool never calls `monthBefore`, so the 28-day-February clamp cannot affect it. It stores two rows `{ period: "from to to", value }` for a two-bar chart and returns `change_percent` as a percent (19.57), with a unit and a `direction`, so the model does not mix fractions and percents.
+- `get_low_stock_products` has no date range (the service fixes the 30-day window), default `limit` 20, and asks the service for one extra row to set `truncated`.
+- `create_chart` validates the result id (per conversation, so another conversation's ids are unknown), fields, numeric y values, 100 points, and for a pie one y field and at most 6 slices. The artifact holds only the x and y fields copied from the stored rows, so its numbers equal the stored ones exactly. It does not reorder rows. The model receives only `{ ok, chart_id }`.
+- `create_table` infers column types from the field name and values (`*_inr`, `revenue*`, `total*`, `price*` → currency; `*_rate`, `*_pct`, `*_share` → percent; ISO date strings → date; other numbers → number). Money fields must therefore be named `*_inr` in later tools. Rows are cut to 100.
+
+## D-S09-2 – `totalRows` on table artifacts
+
+`tableArtifactSchema` in `shared/` gained an optional `totalRows` (set only when rows were cut), so the UI can show "Showing 100 of N rows" (FR-22). S11 renders it.
+
+## D-S09-3 – Tool `execute` always returns a promise
+
+`defineTool` wraps the handler in `Promise.resolve().then(...)`, so input validation errors and synchronous throws reject like every other failure.

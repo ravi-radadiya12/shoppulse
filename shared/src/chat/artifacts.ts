@@ -25,6 +25,8 @@ export const tableArtifactSchema = z.object({
   rows: z
     .array(z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])))
     .max(100),
+  /** Rows in the full result when `rows` was cut to 100 (for "Showing 100 of N rows"). */
+  totalRows: z.number().int().min(0).optional(),
 });
 export type TableArtifact = z.infer<typeof tableArtifactSchema>;
 

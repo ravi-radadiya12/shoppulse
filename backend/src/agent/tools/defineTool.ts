@@ -10,6 +10,8 @@ export function defineTool<S extends z.ZodType>(def: ToolDef<S>): RegisteredTool
     description: def.description,
     roles: def.roles,
     inputSchema: { type: 'object', properties, ...(required ? { required } : {}) },
-    execute: (input, ctx) => def.handler(def.schema.parse(input), ctx),
+    // Always a promise, so a synchronous throw (bad input) rejects like any other failure.
+    execute: (input, ctx) =>
+      Promise.resolve().then(() => def.handler(def.schema.parse(input), ctx)),
   };
 }

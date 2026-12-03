@@ -3,12 +3,11 @@ import { METRIC_DEFINITIONS, assertRange } from '../../domain/definitions.js';
 import * as productService from '../../services/productService.js';
 import { defineTool } from './defineTool.js';
 import { LIMITS } from '../../config/limits.js';
-
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use the format YYYY-MM-DD');
+import { dateField } from './shared.js';
 
 const schema = z.object({
-  from: date.describe('Start date, YYYY-MM-DD'),
-  to: date.describe('End date, YYYY-MM-DD'),
+  from: dateField.describe('Start date, YYYY-MM-DD'),
+  to: dateField.describe('End date, YYYY-MM-DD'),
   metric: z.enum(['revenue', 'units']).default('revenue').describe('Default revenue'),
   limit: z.number().int().min(1).max(20).default(5).describe('Number of products, default 5'),
   category: z.string().max(40).optional().describe('Optional category name, for example Kurtas'),

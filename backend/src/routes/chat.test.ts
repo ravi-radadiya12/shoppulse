@@ -7,7 +7,7 @@ import { config } from '../config.js';
 import { closePools, pool, readonlyPool } from '../db/index.js';
 import { ConversationStore } from '../agent/conversations.js';
 import type { AgentDeps } from '../agent/loop.js';
-import { getTopProducts } from '../agent/tools/getTopProducts.js';
+import { defaultTools } from '../agent/tools/index.js';
 import { fakeModel, reply, say, silentLog, sleepMs, text, toolUse } from '../agent/testing.js';
 import expected from '../evals/expected.json' with { type: 'json' };
 
@@ -38,7 +38,7 @@ function agentDeps(): AgentDeps {
     log: silentLog,
     db: readonlyPool,
     appDb: pool,
-    tools: [getTopProducts],
+    tools: defaultTools,
     retryDelayMs: () => 0,
   };
 }
@@ -131,6 +131,38 @@ describe('POST /api/chat', () => {
     const done = frames.at(-1)!.data as { usage: { inputTokens: number }; costUsd: number };
     expect(done.usage.inputTokens).toBeGreaterThan(0);
     expect(done.costUsd).toBeGreaterThan(0);
+  });
+
+  it('streams a chart artifact built from the stored result (demo prompt 1)', async () => {
+    const { lastMonth } = expected.ranges;
+    model = fakeModel([
+      say(reply([toolUse('t1', 'get_top_products', { from: lastMonth.from, to: lastMonth.to })])),
+      say(
+        reply([
+          toolUse('t2', 'create_chart', {
+            result_id: 'r1',
+            chart_type: 'bar',
+            x_field: 'product',
+            y_fields: ['revenue_inr'],
+            title: 'Top 5 products',
+            value_format: 'currency',
+          }),
+        ]),
+      ),
+      say(reply([text('Here is the chart.')])),
+    ]);
+    const res = await post(adminToken, { conversationId: randomUUID(), message: 'top 5 chart' });
+    const frames = parseSse(await res.text());
+    const artifact = frames.find((f) => f.event === 'artifact');
+    const chart = artifact?.data.artifact as {
+      kind: string;
+      data: { product: string; revenue_inr: number }[];
+    };
+    expect(chart.kind).toBe('chart');
+    expect(chart.data.map((d) => d.product)).toEqual(
+      expected.topProductsLastMonth.slice(0, 5).map((p) => p.name),
+    );
+    expect(frames.filter((f) => f.event === 'trace')).toHaveLength(3);
   });
 
   it("returns 404 for another user's conversation", async () => {

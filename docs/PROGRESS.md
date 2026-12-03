@@ -13,7 +13,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S06 | Frontend foundation                            | done | 2026-12-03 |
 | S07 | Dashboard and list pages, Playwright           | done | 2026-12-03 |
 | S08 | Agent harness and first tool                   | in-progress |         |
-| S09 | Tools: sales, chart, low stock, table, compare | todo        |         |
+| S09 | Tools: sales, chart, low stock, table, compare | in-progress |         |
 | S10 | Tools: returns, orders, masking, prompt tuning | todo        |         |
 | S11 | Chat UI                                        | todo        |         |
 | S12 | Knowledge documents                            | todo        |         |
@@ -96,3 +96,12 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - NOT done: the live check (`npm run smoke:chat -- --role admin "What were our top 5 products last month?"`) needs `ANTHROPIC_API_KEY` (TODO-FOR-ME §3). Nothing has called the real API yet, so `modelClient.ts` is untested live: check `thinking: { type: 'disabled' }`, the streamed `text` events and the cache token counts. Put the event summary in this note when it runs.
 - Deviations: D-S08-2 (no `temperature`: the SDK has no such field), D-S08-4 (`get_top_products` has revenue and units only), D-S08-5 (script path).
 - Next: `/next S08` resumes: set the key, run `npm run dev` in one terminal and the smoke command in another, fix anything the live run shows, record the event summary, set the status to done and commit `feat(S08): ...`.
+
+### S09 – 2026-12-03 (in progress: live smoke pending)
+
+- Decision first: the user chose to build ahead without `ANTHROPIC_API_KEY` (D-S08-6), so S09 was built with fake models only and S08 is still `in-progress`.
+- Built: `agent/tools/` gained `get_sales_summary`, `create_chart`, `get_low_stock_products`, `create_table`, `compare_periods` (plus `shared.ts` with the date field, result lookup and cell helpers), all registered in `tools/index.ts`. `tableArtifactSchema` has an optional `totalRows`. 31 new tests: the registry test (valid JSON Schemas, every property described), per-tool tests against the seeded DB with numbers from `expected.json` (planted revenue change, low-stock list, category revenue, return rate), and the verification list (366-day range, unknown result id, 7-slice pie, chart numbers equal stored rows, 100-row table cut), and one route test that streams the top-products to chart flow with a fake model.
+- Verified: typecheck, lint and 212 unit tests pass (37 shared, 155 backend, 20 frontend).
+- NOT done (needs the key): live smoke for demo prompts 1–3 and "Show monthly revenue for the last 6 months as a line chart"; record the tools and artifacts seen here when it runs. Also still pending from S08: its live smoke run.
+- Deviations: see D-S09-1..3. Money fields in tool rows are named `*_inr` so `create_table` formats them as rupees.
+- Next: S10 (returns, orders, masking). Its prompt-tuning task needs live runs and stays pending until the key exists. Note for S10: tools returning customer data must keep the analyst masking, and rows with money should use `*_inr` names.
