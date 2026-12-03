@@ -11,9 +11,13 @@ const schema = z.object({
   to: dateField.describe('End date, YYYY-MM-DD'),
   grain: grainSchema.default('day').describe('Bucket size: day, week or month. Default day'),
   group_by: z
-    .enum(['none', 'category'])
+    .enum(['none', 'category', 'category_total'])
     .default('none')
-    .describe('none = one row per period; category = one column of revenue per category'),
+    .describe(
+      'none = one row per period; category = one column of revenue per category per period; ' +
+        'category_total = one row per category with its revenue summed over the whole range ' +
+        '(use for pie charts and "revenue by category" shares)',
+    ),
 });
 
 export const getSalesSummary = defineTool({
@@ -33,7 +37,7 @@ export const getSalesSummary = defineTool({
       salesService.summary(ctx.db, ctx.user, {
         range,
         grain: args.grain,
-        groupBy: args.group_by,
+        groupBy: args.group_by === 'none' ? 'none' : 'category',
       }),
       salesService.periodTotals(ctx.db, range),
     ]);
@@ -41,7 +45,20 @@ export const getSalesSummary = defineTool({
 
     let rows: Record<string, unknown>[];
     let categories: string[] | undefined;
-    if (args.group_by === 'category') {
+    if (args.group_by === 'category_total') {
+      // One row per category, summed over the range (pie-chart friendly).
+      const sums = new Map<string, { revenue: number; orders: number }>();
+      for (const p of points) {
+        const key = p.group ?? 'Other';
+        const cur = sums.get(key) ?? { revenue: 0, orders: 0 };
+        cur.revenue += p.revenue;
+        cur.orders += p.orders;
+        sums.set(key, cur);
+      }
+      rows = [...sums.entries()]
+        .sort((a, b) => b[1].revenue - a[1].revenue)
+        .map(([category, v]) => ({ category, revenue_inr: v.revenue, orders: v.orders }));
+    } else if (args.group_by === 'category') {
       // Wide format: one row per period, one revenue column per category (chart-friendly).
       categories = [...new Set(points.map((p) => p.group ?? 'Other'))].sort();
       const byPeriod = new Map<string, Record<string, unknown>>();

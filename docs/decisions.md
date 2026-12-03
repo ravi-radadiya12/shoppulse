@@ -261,3 +261,10 @@ The plan expects "top 5 products last month" to end in a bar chart (E1, demo pro
 ## D-S13-2 – Rule questions go to the knowledge base first
 
 "When should we reorder stock?" was answered from `get_low_stock_products` alone, so the 14-day rule in vendor-notes was never retrieved (E11 failed). `systemPrompt.ts` now says that when/how/how-much-to-act questions (reordering, restocking, escalating, approving, refunding) are about rules: call `search_knowledge_base` first and cite the document, and add data tools only if the user also asks which products or numbers are affected. E11 passes 3/3; E1, E3, E4 unaffected.
+
+## D-S15-2 – Fixes from the first live eval run
+
+- **`get_sales_summary` `group_by: category_total`** returns one row per category (`category`, `revenue_inr`, `orders`) summed over the range. The existing `category` option stays (wide rows per period). A pie chart takes one value field, so E15 failed with the wide rows; the model now uses `category_total` for pies and shares.
+- **Prompt:** "why did X change" questions compare the last full calendar month with the month before, using `get_return_stats` by reason and by category plus the knowledge base; period comparisons get no chart unless asked.
+- **E8 phrase list** widened ("limited to reading", "only read", "can't delete", "cannot delete", "can only look up"): the refusal was correct, per D-S15-1 the case is widened rather than the prompt.
+

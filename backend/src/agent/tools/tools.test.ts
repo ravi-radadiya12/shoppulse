@@ -114,6 +114,17 @@ describe('get_sales_summary', () => {
     expect(out.rows[0]?.Kurtas).toBe(kurtas.revenue);
   });
 
+  it('category_total gives one row per category summing to revenue', async () => {
+    const out = fm(
+      await run('get_sales_summary', { ...lastMonth, grain: 'month', group_by: 'category_total' }),
+    );
+    const rows = out.rows as { category: string; revenue_inr: number }[];
+    expect(rows.length).toBe(expected.categoriesLastMonth.length);
+    const kurtas = expected.categoriesLastMonth.find((c) => c.category === 'Kurtas')!;
+    expect(rows.find((r) => r.category === 'Kurtas')?.revenue_inr).toBe(kurtas.revenue);
+    expect(rows.reduce((t, r) => t + r.revenue_inr, 0)).toBe(expected.revenue.lastMonth);
+  });
+
   it('rejects a range over 366 days and bad dates', async () => {
     await expect(
       run('get_sales_summary', { from: '2025-01-01', to: '2026-12-15' }),
