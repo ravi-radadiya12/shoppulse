@@ -77,3 +77,19 @@ Express 5 makes `req.query` read-only, so `validate()` puts parsed values on `re
 ## D-S04-4 – Log redaction
 
 pino redacts `req.headers.authorization`, cookies and `password`, `token`, `email`, `phone` at up to three levels; a formatter also scrubs strings that look like Anthropic or Voyage keys, bearer tokens and JWTs wherever they appear. CORS reflects only `FRONTEND_ORIGIN` (other origins get no CORS header). `/api/health` sits before the REST rate limiter.
+
+## D-S05-1 – Analyst masking omits keys
+
+For analysts, `orderService` selects no customer name, email or phone and joins `customers_masked` instead of `customers`. The `customerName`, `customerEmail` and `customerPhone` keys are absent from the JSON (not null), so a deep key scan finds nothing. The table name comes from a fixed two-value choice, never from input.
+
+## D-S05-2 – Dashboard range defaults and KPI change
+
+`from` and `to` are optional on the three dashboard endpoints and default to `last30Days()`. `changePct` is a fraction (0.0677 = +6.77%) for every KPI, including return rate, and is null when the previous value is 0.
+
+## D-S05-3 – Service details
+
+`comparePeriods` describes `a` relative to `b`: `change = a - b`, `changePct = (a - b) / b`. `summary` buckets in Asia/Kolkata with `date_trunc` (weeks start Monday, `period` is the bucket's first day). `lowStock.daysOfCover` is null when nothing sold in 30 days, and `maxDaysOfCover` excludes those rows. Order search `q` accepts only an order id (digits), otherwise a 400, so search can never match customer names. Product search uses `position()` rather than `ILIKE`, so `%` and `_` are literal.
+
+## D-S05-4 – Auth is applied per route prefix
+
+`apiRouter` applies `requireAuth` to `/dashboard`, `/orders`, `/products` and `/customers` only, not to the whole `/api` mount, so unknown paths still get the JSON 404 and public or test routes mounted later are unaffected. `/api/customers` has `requireRole('admin')` and the service checks the role again.

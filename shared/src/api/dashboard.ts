@@ -1,7 +1,13 @@
 import { z } from 'zod';
-import { dateRangeQuerySchema } from './common.js';
+import { isoDateSchema } from './common.js';
 
-export const kpisQuerySchema = dateRangeQuerySchema;
+/** Dashboard ranges are optional; the server defaults to the last 30 days. */
+const optionalRangeSchema = z.object({
+  from: isoDateSchema.optional(),
+  to: isoDateSchema.optional(),
+});
+
+export const kpisQuerySchema = optionalRangeSchema;
 
 const kpiValue = z.object({
   value: z.number(),
@@ -23,7 +29,7 @@ export type KpisResponse = z.infer<typeof kpisResponseSchema>;
 export const grainSchema = z.enum(['day', 'week', 'month']);
 export type Grain = z.infer<typeof grainSchema>;
 
-export const revenueQuerySchema = dateRangeQuerySchema.extend({
+export const revenueQuerySchema = optionalRangeSchema.extend({
   grain: grainSchema.default('day'),
 });
 
@@ -33,7 +39,7 @@ export const revenueResponseSchema = z.object({
 });
 export type RevenueResponse = z.infer<typeof revenueResponseSchema>;
 
-export const topProductsQuerySchema = dateRangeQuerySchema.extend({
+export const topProductsQuerySchema = optionalRangeSchema.extend({
   limit: z.coerce.number().int().min(1).max(20).default(5),
 });
 

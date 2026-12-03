@@ -25,8 +25,8 @@ export const orderSummarySchema = z.object({
   totalInr: z.number(),
   city: z.string(),
   paymentMethod: paymentMethodSchema,
-  /** Null for analysts (masked). */
-  customerName: z.string().nullable(),
+  /** Omitted for analysts (masked); never sent as a key. */
+  customerName: z.string().nullable().optional(),
 });
 export type OrderSummary = z.infer<typeof orderSummarySchema>;
 export const ordersResponseSchema = paginated(orderSummarySchema);
@@ -34,8 +34,8 @@ export const ordersResponseSchema = paginated(orderSummarySchema);
 export const orderDetailSchema = orderSummarySchema.extend({
   state: z.string(),
   deliveredAt: z.string().nullable(),
-  customerEmail: z.string().nullable(),
-  customerPhone: z.string().nullable(),
+  customerEmail: z.string().nullable().optional(),
+  customerPhone: z.string().nullable().optional(),
   items: z.array(
     z.object({
       productId: z.number().int(),

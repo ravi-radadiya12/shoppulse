@@ -9,7 +9,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S02 | Definitions, dates, limits, shared contracts   | done | 2026-12-03 |
 | S03 | Seed data, planted facts, seed:verify          | done | 2026-12-03 |
 | S04 | Auth, middleware, hardening                    | done | 2026-12-03 |
-| S05 | Services and REST endpoints                    | todo        |         |
+| S05 | Services and REST endpoints                    | done | 2026-12-03 |
 | S06 | Frontend foundation                            | todo        |         |
 | S07 | Dashboard and list pages, Playwright           | todo        |         |
 | S08 | Agent harness and first tool                   | todo        |         |
@@ -65,3 +65,10 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Deviations: see D-S04-1..4. `createApp` takes an options object instead of a bare `pingDb`; `app.test.ts` was updated. `JWT_SECRET` is now required in `config.ts`.
 - Known issues: the health-check 503 test prints a log line with a stack to stderr (expected). Rate limits are in-memory and per process. The per-user chat limit and concurrency cap are for S08/S16.
 - Next session (S05): mount routers with `app.use('/api', router)` via `createApp`'s `routes` option or in `app.ts`; protect them with `requireAuth()` and `requireRole('admin')`; read validated input with `validate({ query })` and `validated(req, 'query')`; throw `NotFoundError` / `ValidationError` from services. Tests need the seeded DB and the `ADMIN_*`/`ANALYST_*` env vars.
+
+### S05 – 2026-12-03
+
+- Built: `backend/src/services/` (`common`, `salesService`, `productService`, `orderService`, `returnService`, `customerService`; all `(db, user, args)`), `backend/src/routes/` (`dashboard`, `orders`, `products`, `customers`, `index.ts` with `apiRouter(db)`), mounted in `app.ts`. `services.test.ts` has 31 integration tests against the seeded DB, with numbers from `expected.json`.
+- Deviations: see D-S05-1..4. Dashboard `from`/`to` are optional in the shared schemas (default last 30 days); `customerName`/`customerEmail`/`customerPhone` in order schemas are now optional and omitted for analysts.
+- Known issues: `summary` gap-fills only when `groupBy` is `none`. `returnService.stats` gives per-group counts and shares but not per-group return rates. `reportService` and `/api/reports` are S14; chat is S08+.
+- Next session (S06): REST payloads match `shared/src/api`; the frontend should treat the three customer fields as absent for analysts. Services are exported as namespaces (`import * as salesService`), so S09/S10 tools can call them directly with the read-only pool, e.g. `salesService.comparePeriods(readonlyPool, user, {...})`.

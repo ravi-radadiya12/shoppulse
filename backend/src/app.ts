@@ -7,6 +7,7 @@ import { authRouter } from './auth/routes.js';
 import { config } from './config.js';
 import { LIMITS } from './config/limits.js';
 import { pool } from './db/index.js';
+import { apiRouter } from './routes/index.js';
 import { logger as defaultLogger } from './logger.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { ipRateLimit } from './middleware/rateLimit.js';
@@ -57,6 +58,7 @@ export function createApp(deps: AppDeps = {}): express.Express {
     ),
   );
   app.use('/api', authRouter());
+  app.use('/api', apiRouter());
   if (routes) app.use('/api', routes);
 
   app.use(notFoundHandler);
