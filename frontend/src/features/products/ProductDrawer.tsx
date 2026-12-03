@@ -5,6 +5,7 @@ import { Drawer } from '../../components/ui/Drawer';
 import { ErrorNote, TableSkeleton } from '../../components/ui/Skeleton';
 import { apiFetch } from '../../lib/apiClient';
 import { formatINR } from '../../lib/format';
+import { DescriptionDrafter } from './DescriptionDrafter';
 import { StockBadge } from './StockBadge';
 
 type Day = { date: string; units: number; revenue: number };
@@ -51,8 +52,9 @@ export function ProductDrawer({
             <dt className="text-slate-600">Units sold, 30 days</dt>
             <dd>{data.unitsSold30d}</dd>
           </dl>
-          {/* S19 adds the "Draft description" button here. */}
-          <div id="product-drawer-actions" data-testid="product-drawer-actions" />
+          <div id="product-drawer-actions" data-testid="product-drawer-actions">
+            {role === 'admin' ? <DescriptionDrafter productId={productId} /> : null}
+          </div>
           <div>
             <h3 className="mb-2 font-semibold">Sales, last 30 days</h3>
             <DataTable

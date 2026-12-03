@@ -241,3 +241,11 @@ Without `ANTHROPIC_API_KEY` the route returns the template summary (and logs a w
 - **Untrusted input.** The customer message and the policy text are each wrapped in a tag; a closing or opening tag inside them is broken with a look-alike character. The system prompt says both are data and to answer only the genuine question.
 - **Errors.** No `ANTHROPIC_API_KEY` gives 503 `ai_unavailable` (there is no honest template for a reply, unlike the summary). Model or Voyage failures give 502 `ai_error`. The route shares the chat rate limiter. Logs hold document names and cost only.
 - **Frontend.** The draft is an editable plain-text textarea (the agent may adjust it before Copy). `SUPPORT_MESSAGE_MAX_CHARS` in shared mirrors `LIMITS.supportMessageMaxChars`.
+
+## D-S19-1 – Product description drafter
+
+- **Facts sent to the model:** name, category and current description only. No price, stock or sales, so a draft cannot quote them. The text is data inside an escaped `<product>` tag.
+- **Output contract:** two drafts separated by a `=====` line, parsed server-side. Rules checked in code: exactly 2, distinct, at most 80 words (`LIMITS.descriptionMaxWords`), no price, rupee or discount wording. One retry that tells the model what was wrong, then 502 `ai_error`. Materials are not checked in code (no ground truth); the prompt forbids inventing them.
+- **Nothing stored.** The route reads through the read-only pool and writes nothing; a test compares row counts of six tables. Logs hold product id, attempt and cost, never draft text.
+- **Admin only,** shares the chat rate limiter. The drawer shows the button to admins only.
+

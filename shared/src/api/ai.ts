@@ -43,3 +43,14 @@ export const supportReplyResponseSchema = z.object({
   sources: z.array(z.object({ document: z.string(), section: z.string() })),
 });
 export type SupportReplyResponse = z.infer<typeof supportReplyResponseSchema>;
+
+/** UC8 (FR-42): `POST /api/ai/product-descriptions`, admin only. Drafts are never stored. */
+export const productDescriptionsRequestSchema = z.object({
+  productId: z.number().int().positive(),
+});
+export type ProductDescriptionsRequest = z.infer<typeof productDescriptionsRequestSchema>;
+
+export const productDescriptionsResponseSchema = z.object({
+  drafts: z.tuple([z.string(), z.string()]),
+});
+export type ProductDescriptionsResponse = z.infer<typeof productDescriptionsResponseSchema>;

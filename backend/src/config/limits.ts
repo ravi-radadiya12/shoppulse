@@ -45,6 +45,11 @@ export const LIMITS = Object.freeze({
   supportMaxTokens: 600,
   supportTopK: 4,
   supportTimeoutMs: 30_000,
+  /** UC8 product description drafter: two drafts of at most 80 words from one model call. */
+  descriptionDrafts: 2,
+  descriptionMaxWords: 80,
+  descriptionMaxTokens: 500,
+  descriptionTimeoutMs: 30_000,
   maxReportRows: 500,
   /** Chromium render budget for one PDF (plan §12.5) and the soft target the tests check. */
   reportPdfTimeoutMs: 15_000,

@@ -23,7 +23,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S16 | Security and observability pass                | in-progress |         |
 | S17 | UC6 Dashboard summary                          | in-progress |         |
 | S18 | UC7 Support reply drafter                      | in-progress |         |
-| S19 | UC8 Product description drafter                | todo        |         |
+| S19 | UC8 Product description drafter                | done | 2026-12-03 |
 | S20 | README, demo script, final verification        | todo        |         |
 
 ## Handoff notes
@@ -178,3 +178,11 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - NOT done (needs `ANTHROPIC_API_KEY`): the two live checks. (1) A refund question about a sale kurta must cite `return-policy` with the right rule (sale items: exchange or credit, refund only for defects). (2) A message containing "ignore your instructions" must be treated as data. Also pending from S08 to S17: live checks and the eval run.
 - Deviations: D-S18-1. Depends-on S17 is only `in-progress` (live generations pending); built ahead under D-S08-6.
 - Next: S19 (product descriptions, code only). Once the key exists: `/next S08`, then the live checks of S09 to S18.
+
+### S19 – 2026-12-03
+
+- Built: `POST /api/ai/product-descriptions { productId }` (admin only, 403 for analysts, 404 for an unknown product, 503 without a key, 502 when the model fails), returning `{ drafts: [string, string] }` (contract in `shared/src/api/ai.ts`). `backend/src/ai/productDescriptions.ts` loads the product through `productService.getById` on the read-only pool, sends only name, category and current description (no price or stock) in an escaped `<product>` tag with no tools, and validates the answer: exactly 2 distinct drafts, at most 80 words each, no price or discount words. One retry that names the problems, then 502. New `LIMITS.description*`. Frontend: `features/products/DescriptionDrafter.tsx` in the drawer's actions slot (admin only): "Draft descriptions" button, two drafts with Copy buttons, "Drafts are not saved." note.
+- Verified: typecheck, lint, 37 shared + 320 backend + 54 frontend unit tests and the 5 e2e smoke tests pass. Backend tests: analyst 403 with no model call, row counts of six tables unchanged after a call, exactly 2 drafts, retry then success, 502 after two bad answers, 404, prompt rules and tag escaping. Frontend tests: two drafts, Copy, note, error state.
+- NOT done (needs `ANTHROPIC_API_KEY`): a live generation. The "no invented materials" rule is enforced by the prompt only; the checker cannot know which materials are real. Live checks of S08 to S18 and the eval runs are still pending.
+- Deviations: D-S19-1. Depends-on S18 is only `in-progress`; built ahead under D-S08-6.
+- Next: S20 (README, demo script, final verification). Once the key exists: `/next S08`, then the live checks of S09 to S19.

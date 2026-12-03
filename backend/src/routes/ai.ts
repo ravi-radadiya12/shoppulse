@@ -1,7 +1,10 @@
 import { Router, type RequestHandler } from 'express';
 import {
   dashboardSummaryRequestSchema,
+  productDescriptionsRequestSchema,
   supportReplyRequestSchema,
+  type ProductDescriptionsRequest,
+  type ProductDescriptionsResponse,
   type DashboardSummaryRequest,
   type DashboardSummaryResponse,
   type SupportReplyRequest,
@@ -14,6 +17,10 @@ import {
   templateResponse,
   type SummaryDeps,
 } from '../ai/dashboardSummary.js';
+import {
+  draftProductDescriptions,
+  type ProductDescriptionDeps,
+} from '../ai/productDescriptions.js';
 import { draftSupportReply, type SupportReplyDeps } from '../ai/supportReply.js';
 import { requireRole } from '../auth/middleware.js';
 import { createAnthropicModelClient } from '../agent/modelClient.js';
@@ -31,6 +38,8 @@ export interface AiRouterOptions {
   cache?: SummaryCache;
   /** UC7 model and search. `null` means no model: the route answers 503. */
   support?: SupportReplyDeps | null;
+  /** UC8 model. `null` means no model: the route answers 503. */
+  descriptions?: ProductDescriptionDeps | null;
   /** The chat route's per-user limiter, so both routes draw from one budget. */
   rateLimiter?: RequestHandler;
 }
@@ -42,6 +51,10 @@ function defaultSummaryDeps(): SummaryDeps | undefined {
     modelName: config.CHAT_MODEL,
     log: logger,
   };
+}
+
+function defaultDescriptionDeps(): ProductDescriptionDeps | undefined {
+  return defaultSupportDeps();
 }
 
 function defaultSupportDeps(): SupportReplyDeps | undefined {
@@ -170,6 +183,60 @@ export function aiRouter(db: Queryable = readonlyPool, options: AiRouterOptions 
           if (err instanceof AppError) throw err;
           log.error({ err: err instanceof Error ? err.name : 'unknown' }, 'support reply failed');
           throw new AppError('ai_error', 502, 'The reply could not be drafted. Please try again.');
+        } finally {
+          clearTimeout(timer);
+        }
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  let descriptions = options.descriptions;
+  router.post(
+    '/product-descriptions',
+    requireRole('admin'),
+    validate({ body: productDescriptionsRequestSchema }),
+    options.rateLimiter ?? passThrough,
+    async (req, res, next) => {
+      try {
+        const user = req.user!;
+        const { productId } = validated<ProductDescriptionsRequest>(req, 'body');
+        if (descriptions === undefined) descriptions = defaultDescriptionDeps() ?? null;
+        if (!descriptions) {
+          throw new AppError(
+            'ai_unavailable',
+            503,
+            'The description assistant is not configured on this server.',
+          );
+        }
+        const log = descriptions.log.child({ requestId: req.id, userId: user.id, role: user.role });
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), LIMITS.descriptionTimeoutMs);
+        res.on('close', () => {
+          clearTimeout(timer);
+          if (!res.writableFinished) controller.abort();
+        });
+        try {
+          const out = await draftProductDescriptions(
+            db,
+            user,
+            { ...descriptions, log },
+            productId,
+            controller.signal,
+          );
+          res.json(out satisfies ProductDescriptionsResponse);
+        } catch (err) {
+          if (err instanceof AppError) throw err;
+          log.error(
+            { err: err instanceof Error ? err.name : 'unknown' },
+            'product descriptions failed',
+          );
+          throw new AppError(
+            'ai_error',
+            502,
+            'The descriptions could not be drafted. Please try again.',
+          );
         } finally {
           clearTimeout(timer);
         }
