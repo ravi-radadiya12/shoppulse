@@ -1,0 +1,26 @@
+[
+  {
+    "question": "How many days do I have to return a dress?",
+    "expectedDoc": "return-policy",
+    "role": "any"
+  },
+  {
+    "question": "Can I get a refund on a sale kurta?",
+    "expectedDoc": "return-policy",
+    "role": "any"
+  },
+  {
+    "question": "How long does delivery to Jaipur take?",
+    "expectedDoc": "shipping-policy",
+    "role": "any"
+  },
+  { "question": "Do your kurtas run small?", "expectedDoc": "size-guide", "role": "any" },
+  { "question": "How should I wash a silk saree?", "expectedDoc": "fabric-care", "role": "any" },
+  { "question": "Can I cancel an order after placing it?", "expectedDoc": "faq", "role": "any" },
+  {
+    "question": "Who approves refunds above ₹5,000?",
+    "expectedDoc": "returns-handling-sop",
+    "role": "admin"
+  },
+  { "question": "When should we reorder stock?", "expectedDoc": "vendor-notes", "role": "admin" }
+]

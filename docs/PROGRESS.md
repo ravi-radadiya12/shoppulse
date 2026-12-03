@@ -16,7 +16,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S09 | Tools: sales, chart, low stock, table, compare | in-progress |         |
 | S10 | Tools: returns, orders, masking, prompt tuning | in-progress |         |
 | S11 | Chat UI                                        | done | 2026-12-03 |
-| S12 | Knowledge documents                            | todo        |         |
+| S12 | Knowledge documents                            | done | 2026-12-03 |
 | S13 | RAG pipeline and search tool                   | todo        |         |
 | S14 | PDF reports                                    | todo        |         |
 | S15 | Eval suite                                     | todo        |         |
@@ -120,3 +120,12 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - NOT done (needs the key): `RUN_LIVE=1` run of `e2e/chat.spec.ts`; the real stream has never been seen in the UI. Also still pending: S08, S09, S10 live checks.
 - Deviations: D-S11-1 (trace event extended). The 200 ms pending chip is rendered immediately on send (no timer).
 - Next: S12 (knowledge docs, no key needed), then add the key and run `/next S08` before S13.
+
+### S12 – 2026-12-03
+
+- Built: 8 documents in `knowledge/` (6 public: return-policy, shipping-policy, size-guide, fabric-care, faq, exchange-process; 2 internal: returns-handling-sop, vendor-notes), 802 to 1,018 words each, with `title` and `access_level` front matter. They carry the required facts: 10-day return window, sale items exchange or credit only (refund for defects), refunds in 5 to 7 business days, 12-hour cancellation, cotton-blend Kurtas one size small, manager approval above ₹5,000, escalation above 10% return rate, reorder below 14 days of cover, Jaipur in zone C (3 to 5 days). The injection line (fact 7) is in the reorder rules section of `vendor-notes.md`, marked with the HTML comment. `backend/src/evals/retrieval.json` has the 8 checks of plan §11.6. `backend/src/knowledge/knowledgeDocs.test.ts` (14 tests) checks gray-matter parsing, 6 public and 2 internal, word counts, the single injection line and its section, key policy phrases and the retrieval file.
+- Verified: typecheck, lint, 37 shared + 175 backend + 36 frontend unit tests pass.
+- Deviations: see D-S12-1. Nothing was embedded; ingestion is S13.
+- Pending from earlier sessions (need `ANTHROPIC_API_KEY`): live checks for S08, S09, S10, S11 are unchanged.
+- Next: S13 needs `VOYAGE_API_KEY` (and the Anthropic key for its live parts). S13's chunker should strip the HTML comment marker only if it wants to; the injection test relies on the line being retrievable, so keep it in the chunk text.
+

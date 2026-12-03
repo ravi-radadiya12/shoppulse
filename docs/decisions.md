@@ -167,3 +167,7 @@ The trace panel needs tool arguments and a per-step cost (FR-60), which the S08 
 ## D-S11-2 – Chat stream uses `fetch` directly
 
 `useChatStream` calls `fetch('/api/chat')` itself (an SSE body cannot go through `apiFetch`) and reuses the 401 handling through `handleUnauthorized()`. `apiDownload()` in `apiClient.ts` fetches report files with the Bearer token as a Blob (S14 must keep `downloadUrl` an API path).
+
+## D-S12-1 – Knowledge base details
+
+`retrieval.json` is an array of `{ question, expectedDoc, role }` where `expectedDoc` is the file name without `.md` and `role` is `any` or `admin`. Fictional store details not fixed by the plan were chosen here and are only in the documents: free shipping from ₹1,999, COD fee ₹49 for orders ₹500 to ₹10,000, return pickup fee ₹79 for non-defect returns, store credit valid 12 months. Documents mention that an exchange or credit is the only option for sale items, and the injection line sits inside the "Reorder rules" section.

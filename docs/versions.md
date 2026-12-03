@@ -63,3 +63,7 @@ react-router ^8.5.3, @tanstack/react-query ^5.108.4, recharts ^3.11.3, @testing-
 
 | react-markdown | ^10.1.0 | S11: chat markdown (raw HTML disabled) |
 | remark-gfm | ^4.0.1 | S11: tables in chat markdown |
+
+## S12
+
+| gray-matter | ^4.0.3 | S12: front matter parsing for knowledge documents (backend) |
