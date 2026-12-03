@@ -21,7 +21,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S14 | PDF reports                                    | in-progress |         |
 | S15 | Eval suite                                     | in-progress |         |
 | S16 | Security and observability pass                | in-progress |         |
-| S17 | UC6 Dashboard summary                          | todo        |         |
+| S17 | UC6 Dashboard summary                          | in-progress |         |
 | S18 | UC7 Support reply drafter                      | todo        |         |
 | S19 | UC8 Product description drafter                | todo        |         |
 | S20 | README, demo script, final verification        | todo        |         |
@@ -161,3 +161,12 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Review result: no code gaps found in the matrix; the gaps were missing automated proof, now added (see the review's "Gaps found" section).
 - Verified: typecheck, lint, 37 shared + 278 backend + 43 frontend unit tests pass.
 - NOT done (needs `ANTHROPIC_API_KEY`): task 5, `npm run evals` once. Evals E8 to E13 are the live proof for rows 2, 4 and 6. S08 to S15 live checks are still pending.
+
+### S17 – 2026-12-03 (in progress: live generations pending)
+
+- Built: `shared/src/api/ai.ts` (contract), `backend/src/ai/figureCheck.ts` (extracts ₹ amounts, percentages and numbers, Indian grouping, compact units), `backend/src/ai/dashboardSummary.ts` (`collectFigures` through the services, the prompt, one regeneration then the deterministic `templateSummary`, `SummaryCache`), `backend/src/routes/ai.ts` (`POST /api/ai/dashboard-summary`, mounted behind auth, read-only pool, 10 minute cache per role and range, refresh bypass, shares the chat rate limiter via the new `createChatRateLimit`), and `frontend/src/features/dashboard/SummaryCard.tsx` in the dashboard slot (skeleton, Refresh, "AI-generated" label, error state). New `LIMITS.summary*`. `modelClient.ts` no longer sends an empty `tools` array.
+- Verified: typecheck, lint, 37 shared + 300 backend + 48 frontend unit tests and the 5 e2e smoke tests pass. Backend tests cover the checker (match, mismatch, Indian grouping, percentages, compact amounts), figures equal to `expected.json`, regenerate-then-template with a fake model and the logged mismatch, the template passing its own check, cache TTL and size, and the route (auth, validation, cache hit, refresh, shared rate limit with chat, 502, no-model template).
+- NOT done (needs `ANTHROPIC_API_KEY`): "Live: 3 generations, all passing the check". Run the dashboard with the key, press Refresh three times and watch the log for `dashboard summary failed the figure check` (and the `source` in the response). No prompt tuning was done against the real model.
+- Deviations: D-S17-1 to D-S17-3. Notably, with no key the route returns the template summary instead of a 503, so the dashboard and e2e work offline. No temperature is sent (D-S08-2).
+- Known issues: a cache hit still counts against the shared rate limit. A model that writes a number the checker does not know (for example "14 days") is regenerated, then replaced by the template.
+- Next: S18 (support reply drafter). Once the key exists: `/next S08`, then the live checks of S09 to S17 and the eval run for S15 and S16.

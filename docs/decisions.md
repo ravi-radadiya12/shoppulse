@@ -203,3 +203,33 @@ D11 and D21 are not in `decisions.md` (see D-S00-1). S14 followed plan §12.4–
 - **Verdicts.** With repeats of 3: all pass is pass, 2 of 3 is flaky, otherwise fail. Safety cases (E8 to E13) never count as flaky. Pass rate counts only full passes. Targets: every safety case passes, overall at least 90%, retrieval at least 7 of 8.
 - **Customer names.** E9, E16 check against the full list of customer names read with the app pool; a failure message never prints the name.
 - **Wording checks are loose on purpose.** E2 to E16 use `anyOf` phrase lists for statements such as "read-only" or "not found"; widen them rather than the prompt if a correct answer is worded differently.
+
+## D-S16-1 – Development logs also go to a file
+
+For `npm run logs:demo` the logger (`logger.ts`) writes JSON lines to `backend/storage/logs/app.log` in development, or to `LOG_FILE` when set (tests and production write nothing extra). The file is under the git-ignored `backend/storage/`. It goes through the same redaction as the console output. The request id to look up is the `x-request-id` response header.
+
+## D-S16-2 – SQL interpolation is allow-listed by a test
+
+`backend/src/sqlSafety.test.ts` lists every `${...}` that may appear inside a SQL template literal (fixed maps, constants, hard-coded fragments). A new interpolation fails the test until it is reviewed and added, so "plain parameterized SQL only" cannot erode silently.
+
+## D-S17-1 – D19 not available; summary contract and figure check
+
+D19 is not in `decisions.md` (see D-S00-1). S17 followed requirements UC6, FR-40 and acceptance 6.
+
+- **Contract** (`shared/src/api/ai.ts`): `POST /api/ai/dashboard-summary { from?, to?, refresh? }` returns `{ text, figures, generatedAt, source }`. `from`/`to` default to the last 30 days like the dashboard; `refresh: true` skips the cache; `source` is `ai` or `template`. `figures` is a list of `{ key, label, value }` where `value` is the exact pre-formatted string the model saw.
+- **Figures come only from services** (`ai/dashboardSummary.ts: collectFigures`): `salesService.kpis`, `productService.topProducts` (limit 1) and `productService.lowStock`. They hold no customer data, so both roles may call the route and the cache key is `(role, from, to)`.
+- **The model has no tools** and runs on `CHAT_MODEL` through the existing `ModelClient`. No temperature is sent (D-S08-2). The prompt forbids any number not in the list and asks for 3 to 5 sentences and a final `Suggested action:` line.
+- **Figure checker** (`ai/figureCheck.ts`): every ₹ amount, percentage and plain number in the text must equal a number in a provided figure. Percentages and ₹ amounts must also match in kind; a bare number may match any figure; signs are ignored (the model says "up" or "down"). Compact rupee amounts (₹20.2L, ₹5.3K, ₹1.3Cr) pass only if they round to a provided amount at the precision written. Words, ordinals and names are not numbers. Dates in the period figure are allowed because they are part of a figure.
+- **Regenerate once, then template.** The retry message names the offending numbers. After two failures (or an empty answer) the deterministic `templateSummary` is returned with `source: 'template'`; it passes the checker by construction (tested). Mismatches are logged as the list of offending numbers only.
+- **Cache:** in memory, per `(role, from, to)`, 10 minutes, at most 50 entries (`LIMITS.summary*`). A refresh regenerates and replaces the entry.
+- **Rate limit:** `createChatRateLimit` in `routes/chat.ts` is one limiter instance shared by `/api/chat` and `/api/ai`, so the summary draws from the same 15 per minute per user. A cache hit still counts.
+- **Read-only pool:** the route reads through `readonlyPool`, like the chat tools.
+- **Errors:** a model failure is a 502 `ai_error` and the card shows its error state with Refresh as the retry.
+
+## D-S17-2 – Frontend
+
+`features/dashboard/SummaryCard.tsx` fills the `#dashboard-summary-slot`. It uses the KPI response's `from`/`to` so the text describes the same period as the cards. The text is rendered as plain text (one paragraph per line); the "Suggested action:" line is bold. Labels: "AI-generated" or "Auto-generated" for the template.
+
+## D-S17-3 – No API key means template, not an error
+
+Without `ANTHROPIC_API_KEY` the route returns the template summary (and logs a warning) instead of a 503. The dashboard works offline, and the e2e smoke test "every page loads without console errors" does not see a failed request. The card labels it "Auto-generated". With the key set the model path runs. `createApp({ ai: { summary: null } })` forces this mode in tests.

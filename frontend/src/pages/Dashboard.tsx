@@ -5,6 +5,7 @@ import { apiFetch } from '../lib/apiClient';
 import { formatINR, formatNumber, formatPercent } from '../lib/format';
 import { KpiCard } from '../features/dashboard/KpiCard';
 import { LowStockTable } from '../features/dashboard/LowStockTable';
+import { SummaryCard } from '../features/dashboard/SummaryCard';
 import { RecentOrders } from '../features/dashboard/RecentOrders';
 import { RevenueChart } from '../features/dashboard/RevenueChart';
 import { TopProductsChart } from '../features/dashboard/TopProductsChart';
@@ -51,8 +52,9 @@ export function Dashboard() {
           changePct={k?.returnRate.changePct}
         />
       </div>
-      {/* Slot for the AI summary card (S17). */}
-      <div id="dashboard-summary-slot" data-testid="summary-slot" />
+      <div id="dashboard-summary-slot" data-testid="summary-slot">
+        <SummaryCard role={role} from={k?.from} to={k?.to} />
+      </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <RevenueChart role={role} rangeFrom={k?.from} rangeTo={k?.to} />
         <TopProductsChart role={role} from={k?.from} to={k?.to} />

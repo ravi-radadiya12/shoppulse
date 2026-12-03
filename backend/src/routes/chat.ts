@@ -15,6 +15,8 @@ import { pool, readonlyPool } from '../db/index.js';
 import { validate, validated } from '../middleware/validate.js';
 
 export interface ChatRouterOptions {
+  /** One shared per-user limiter (see `createChatRateLimit`); the AI summary route reuses it. */
+  rateLimiter?: RequestHandler;
   /** Full agent dependencies; tests inject a fake model here. */
   agent?: AgentDeps;
   limits?: {
@@ -67,20 +69,25 @@ function concurrencyLimit(max: number): RequestHandler {
   };
 }
 
-/** Mounted at `/api/chat` after `requireAuth`. */
-export function chatRouter(options: ChatRouterOptions = {}): Router {
-  const router = Router();
-  let agent = options.agent;
-
-  const perUser = rateLimit({
+/** Per-user request limit for chat (plan §9.5). The dashboard summary route shares one instance. */
+export function createChatRateLimit(perMinute: number = LIMITS.chatRequestsPerMinutePerUser) {
+  return rateLimit({
     windowMs: 60_000,
-    limit: options.limits?.perMinute ?? LIMITS.chatRequestsPerMinutePerUser,
+    limit: perMinute,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     keyGenerator: (req) => (req as { user?: { id: string } }).user?.id ?? 'anonymous',
     handler: (_req, _res, next) =>
       next(new RateLimitError('You are sending messages too quickly. Please wait a moment.')),
   });
+}
+
+/** Mounted at `/api/chat` after `requireAuth`. */
+export function chatRouter(options: ChatRouterOptions = {}): Router {
+  const router = Router();
+  let agent = options.agent;
+
+  const perUser = options.rateLimiter ?? createChatRateLimit(options.limits?.perMinute);
 
   router.post(
     '/',

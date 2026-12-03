@@ -52,12 +52,16 @@ export function createAnthropicModelClient(apiKey: string | undefined): ModelCli
           max_tokens: request.maxTokens,
           thinking: { type: 'disabled' },
           system: [{ type: 'text', text: request.system, cache_control: { type: 'ephemeral' } }],
-          tools: request.tools.map((t, i) => ({
-            name: t.name,
-            description: t.description,
-            input_schema: t.inputSchema,
-            ...(i === lastIndex ? { cache_control: { type: 'ephemeral' as const } } : {}),
-          })),
+          ...(request.tools.length > 0
+            ? {
+                tools: request.tools.map((t, i) => ({
+                  name: t.name,
+                  description: t.description,
+                  input_schema: t.inputSchema,
+                  ...(i === lastIndex ? { cache_control: { type: 'ephemeral' as const } } : {}),
+                })),
+              }
+            : {}),
           messages: request.messages,
         },
         { signal },

@@ -34,6 +34,12 @@ export const LIMITS = Object.freeze({
   voyagePricePerMillionTokensUsd: 0.06,
   chatRequestsPerMinutePerUser: 15,
   concurrentChatsPerUser: 2,
+  /** UC6 dashboard summary: one short model call, cached per role and range. */
+  summaryMaxTokens: 400,
+  summaryMaxAttempts: 2,
+  summaryTimeoutMs: 30_000,
+  summaryCacheTtlMs: 10 * 60 * 1000,
+  summaryCacheMaxEntries: 50,
   maxReportRows: 500,
   /** Chromium render budget for one PDF (plan §12.5) and the soft target the tests check. */
   reportPdfTimeoutMs: 15_000,
