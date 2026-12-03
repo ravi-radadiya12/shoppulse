@@ -26,7 +26,7 @@
     "test:e2e": "playwright test",
     "evals": "echo \"not implemented yet (S15)\"",
     "evals:retrieval": "echo \"not implemented yet (S15)\"",
-    "smoke:chat": "echo \"not implemented yet (S08)\"",
+    "smoke:chat": "tsx backend/src/scripts/smokeChat.ts",
     "env:check": "node scripts/check-env.mjs"
   },
   "devDependencies": {

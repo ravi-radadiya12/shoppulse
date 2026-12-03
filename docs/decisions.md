@@ -113,3 +113,29 @@ Low stock uses `GET /api/products?lowStock=true&pageSize=8` and recent orders us
 ## D-S07-3 – Playwright setup
 
 `playwright.config.ts` loads `.env` with dotenv and reuses a running dev server if there is one. Tests read `ADMIN_*` and `ANALYST_*` from the environment and fail with a clear message if they are missing. `e2e/tsconfig.json` is checked by the root `typecheck` script.
+
+## D-S08-1 – D6, D7, D13, D14 not available
+
+S08 listed decisions D6, D7, D13 and D14 under "Read first", but `decisions.md` does not contain them (see D-S00-1). S08 followed plan §9, §10 and the session file: the tool JSON Schema comes from `z.toJSONSchema` (the session's note on D7).
+
+## D-S08-2 – No `temperature` parameter
+
+The session file asks for temperature 0.2, but the installed `@anthropic-ai/sdk` 1.16.0 has no `temperature` (or `top_p`) field in `MessageCreateParams` for this model family, so it is not sent and the model's default sampling applies. `thinking: { type: 'disabled' }` is sent so no thinking blocks need to be carried through tool turns. Both are in `agent/modelClient.ts`. If the live run rejects `thinking: disabled`, remove it there.
+
+## D-S08-3 – Harness structure
+
+- The loop talks to a `ModelClient` (`stream(request, { signal, onText })`), so tests use a fake and `createAnthropicModelClient` is the only file that imports the SDK client. The SDK's own retries are off; the loop retries twice with 0.5s/1s backoff on rate limit, 5xx and connection errors, and never after text was already streamed (that would duplicate words).
+- A turn works on a copy of the history and is committed to the conversation only when it completes, then compacted (stored results become a summary, other long results are cut at 1,500 characters) and trimmed to 12 messages. A failed, aborted or step-limited turn leaves the history valid and unchanged.
+- The loop emits `tool_start`, `tool_end`, `artifact`, `text`, `trace` and `error`. The route emits `done` (usage and cost) after every outcome except a client disconnect, so the UI always gets a terminal event; a 60s timeout sends an `error` with code `timeout` first.
+- `trace` events keep the shared shape (tool names only). Arguments, per-tool timings and cache token counts are in the pino step log and `Trace`; S11 can extend the event for the trace panel (FR-60).
+- Tools are registered through `defineTool`, which builds the model's JSON Schema from the Zod schema and validates input inside `execute`. All tools are offered to the model whatever the role; the role check runs at call time (`assertAllowed`), so an analyst gets a plain "access denied" result.
+- `ResultStore` and the conversation map are in memory and 2h TTL; the `r1, r2` ids are per conversation.
+- Prompt caching: `cache_control` on the system prompt and on the last tool. Both models need at least 512 tokens to cache; the system prompt with definitions is above that, the tool list alone is not.
+
+## D-S08-4 – `get_top_products` supports revenue and units only
+
+Plan §10.2 also lists a `returns` metric and a return-rate column, but `productService.topProducts` ranks only by revenue and units. S08 does not add service features, so the tool schema offers `revenue` and `units`. Returns by product belong to `get_return_stats` (S10).
+
+## D-S08-5 – Smoke script location and chat limits
+
+The smoke script is `backend/src/scripts/smokeChat.ts` (so it is typechecked and linted), run by `npm run smoke:chat`. The chat route's per-user rate limit uses the user id as the key and runs after validation; the concurrency cap counts open streams per user and frees the slot when the response closes. Without `ANTHROPIC_API_KEY` the route answers 503 `chat_unavailable` before streaming.

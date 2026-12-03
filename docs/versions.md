@@ -56,3 +56,7 @@ react-router ^8.5.3, @tanstack/react-query ^5.108.4, recharts ^3.11.3, @testing-
 ## S07
 
 @playwright/test 1.65.2 (root dev dependency); Chromium installed with `npx playwright install chromium`.
+
+## S08
+
+@anthropic-ai/sdk ^1.16.0 (backend).

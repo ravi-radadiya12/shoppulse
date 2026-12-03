@@ -3,19 +3,21 @@ import { requireAuth, requireRole } from '../auth/middleware.js';
 import { pool, type Queryable } from '../db/index.js';
 import { customersRouter } from './customers.js';
 import { dashboardRouter } from './dashboard.js';
+import { chatRouter, type ChatRouterOptions } from './chat.js';
 import { ordersRouter } from './orders.js';
 import { productsRouter } from './products.js';
 
 /**
  * REST routers (plan §8.2). Auth is applied per prefix, never on the whole `/api` mount, so other
- * routes and the JSON 404 are not affected. Reports and chat arrive in later sessions.
+ * routes and the JSON 404 are not affected. Reports arrive in a later session.
  */
-export function apiRouter(db: Queryable = pool): Router {
+export function apiRouter(db: Queryable = pool, chat: ChatRouterOptions = {}): Router {
   const router = Router();
   const auth = requireAuth(db);
   router.use('/dashboard', auth, dashboardRouter(db));
   router.use('/orders', auth, ordersRouter(db));
   router.use('/products', auth, productsRouter(db));
+  router.use('/chat', auth, chatRouter(chat));
   router.use('/customers', auth, requireRole('admin'), customersRouter(db));
   return router;
 }

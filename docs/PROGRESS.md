@@ -12,7 +12,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S05 | Services and REST endpoints                    | done | 2026-12-03 |
 | S06 | Frontend foundation                            | done | 2026-12-03 |
 | S07 | Dashboard and list pages, Playwright           | done | 2026-12-03 |
-| S08 | Agent harness and first tool                   | todo        |         |
+| S08 | Agent harness and first tool                   | in-progress |         |
 | S09 | Tools: sales, chart, low stock, table, compare | todo        |         |
 | S10 | Tools: returns, orders, masking, prompt tuning | todo        |         |
 | S11 | Chat UI                                        | todo        |         |
@@ -88,3 +88,11 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Deviations: see D-S07-1..3. `App.test.tsx` now wraps the app in a `QueryClientProvider`.
 - Known issues: the Reports `downloadUrl` is a plain link, but the API needs a Bearer token, so S14 must decide how downloads authenticate (signed URL or fetch and blob). Order and product searches are applied on submit, not per keystroke. The e2e run needs the dev DB seeded and `ADMIN_*`/`ANALYST_*` in `.env`.
 - Next session (S08): the frontend is complete for the REST side. `ChatPanel` is still a placeholder (S11 builds the real one).
+
+### S08 – 2026-12-03 (in progress: live check pending)
+
+- Built: `backend/src/agent/` with `stream.ts` (SSE writer, 15s heartbeat), `conversations.ts` (owner check, trimming that keeps tool pairs, compaction), `resultStore.ts`, `guardrails.ts` (`assertAllowed`, `withTimeout`, `raceAbort`, `safeMessage`, `capRows`), `pricing.ts` (Haiku/Sonnet 5.5 prices checked 2026-12-03), `trace.ts`, `systemPrompt.ts`, `modelClient.ts` (injectable client plus the Anthropic adapter), `loop.ts`, `tools/` (`types`, `defineTool`, `getTopProducts`, `index`), `routes/chat.ts` (auth, validation, 15/min and 2 concurrent per user, 60s timeout, abort on disconnect, `done` with usage and cost) mounted at `POST /api/chat`, and `npm run smoke:chat`. 40 new tests: 30 unit tests with a fake model (every item in the session's list) and 5 route tests with the real tool and seeded DB (hero product from `expected.json`, 404 for another user's conversation, 429 for concurrency and rate).
+- Verified: typecheck, lint, 188 unit tests (37 shared, 131 backend, 20 frontend) pass. The smoke script logs in and reaches the route; without a key it shows the 503 `chat_unavailable` response.
+- NOT done: the live check (`npm run smoke:chat -- --role admin "What were our top 5 products last month?"`) needs `ANTHROPIC_API_KEY` (TODO-FOR-ME §3). Nothing has called the real API yet, so `modelClient.ts` is untested live: check `thinking: { type: 'disabled' }`, the streamed `text` events and the cache token counts. Put the event summary in this note when it runs.
+- Deviations: D-S08-2 (no `temperature`: the SDK has no such field), D-S08-4 (`get_top_products` has revenue and units only), D-S08-5 (script path).
+- Next: `/next S08` resumes: set the key, run `npm run dev` in one terminal and the smoke command in another, fix anything the live run shows, record the event summary, set the status to done and commit `feat(S08): ...`.

@@ -8,6 +8,7 @@ import { config } from './config.js';
 import { LIMITS } from './config/limits.js';
 import { pool } from './db/index.js';
 import { apiRouter } from './routes/index.js';
+import type { ChatRouterOptions } from './routes/chat.js';
 import { logger as defaultLogger } from './logger.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { ipRateLimit } from './middleware/rateLimit.js';
@@ -26,10 +27,12 @@ export interface AppDeps {
   limits?: { restPerMinute?: number; loginPerMinute?: number };
   /** Extra routes mounted under `/api` (used by tests and later sessions). */
   routes?: Router;
+  /** Chat route options; tests inject a fake model. */
+  chat?: ChatRouterOptions;
 }
 
 export function createApp(deps: AppDeps = {}): express.Express {
-  const { pingDb = pingAppPool, logger = defaultLogger, limits, routes } = deps;
+  const { pingDb = pingAppPool, logger = defaultLogger, limits, routes, chat } = deps;
   const app = express();
   app.disable('x-powered-by');
 
@@ -58,7 +61,7 @@ export function createApp(deps: AppDeps = {}): express.Express {
     ),
   );
   app.use('/api', authRouter());
-  app.use('/api', apiRouter());
+  app.use('/api', apiRouter(pool, chat));
   if (routes) app.use('/api', routes);
 
   app.use(notFoundHandler);
