@@ -1,0 +1,297 @@
+{
+  "demoToday": "2026-12-15",
+  "ranges": {
+    "lastMonth": {
+      "from": "2026-11-01",
+      "to": "2026-11-30"
+    },
+    "monthBefore": {
+      "from": "2026-10-01",
+      "to": "2026-10-31"
+    },
+    "thisMonth": {
+      "from": "2026-12-01",
+      "to": "2026-12-15"
+    },
+    "last30Days": {
+      "from": "2026-11-16",
+      "to": "2026-12-15"
+    },
+    "previous30Days": {
+      "from": "2026-10-17",
+      "to": "2026-11-15"
+    },
+    "last12Months": {
+      "from": "2026-01-01",
+      "to": "2026-12-15"
+    }
+  },
+  "counts": {
+    "users": 2,
+    "categories": 5,
+    "customers": 400,
+    "products": 60,
+    "activeProducts": 58,
+    "orders": 3054,
+    "orderItems": 6700,
+    "returns": 238,
+    "deliveredOrders": 2730
+  },
+  "heroProduct": "Indigo Block-Print Kurta",
+  "topProductsLastMonth": [
+    {
+      "rank": 1,
+      "productId": 1,
+      "sku": "KUR-001",
+      "name": "Indigo Block-Print Kurta",
+      "category": "Kurtas",
+      "revenue": 172809,
+      "units": 91
+    },
+    {
+      "rank": 2,
+      "productId": 16,
+      "sku": "SAR-001",
+      "name": "Banarasi Silk Saree",
+      "category": "Sarees",
+      "revenue": 111984,
+      "units": 16
+    },
+    {
+      "rank": 3,
+      "productId": 14,
+      "sku": "KUR-014",
+      "name": "Chanderi Silk Kurta",
+      "category": "Kurtas",
+      "revenue": 104970,
+      "units": 30
+    },
+    {
+      "rank": 4,
+      "productId": 3,
+      "sku": "KUR-003",
+      "name": "Chikankari Georgette Kurta",
+      "category": "Kurtas",
+      "revenue": 98970,
+      "units": 30
+    },
+    {
+      "rank": 5,
+      "productId": 6,
+      "sku": "KUR-006",
+      "name": "Linen Mandarin Collar Kurta",
+      "category": "Kurtas",
+      "revenue": 72567,
+      "units": 33
+    }
+  ],
+  "revenue": {
+    "lastMonth": 2018222,
+    "monthBefore": 1687899,
+    "changePct": 19.57,
+    "thisMonthToDate": 854792
+  },
+  "lowStock": [
+    {
+      "id": 17,
+      "sku": "SAR-002",
+      "name": "Kanjivaram Silk Saree",
+      "stockQty": 0,
+      "reorderLevel": 10
+    },
+    {
+      "id": 38,
+      "sku": "DRS-011",
+      "name": "Georgette Party Dress",
+      "stockQty": 0,
+      "reorderLevel": 15
+    },
+    {
+      "id": 21,
+      "sku": "SAR-006",
+      "name": "Tussar Silk Saree",
+      "stockQty": 2,
+      "reorderLevel": 5
+    },
+    {
+      "id": 3,
+      "sku": "KUR-003",
+      "name": "Chikankari Georgette Kurta",
+      "stockQty": 6,
+      "reorderLevel": 21
+    },
+    {
+      "id": 34,
+      "sku": "DRS-007",
+      "name": "Satin Slip Dress",
+      "stockQty": 9,
+      "reorderLevel": 12
+    },
+    {
+      "id": 56,
+      "sku": "ACC-006",
+      "name": "Brass Bangle Set",
+      "stockQty": 10,
+      "reorderLevel": 25
+    },
+    {
+      "id": 40,
+      "sku": "TOP-001",
+      "name": "Cotton Everyday Tee",
+      "stockQty": 14,
+      "reorderLevel": 23
+    }
+  ],
+  "zeroStockProducts": [
+    "Kanjivaram Silk Saree",
+    "Georgette Party Dress"
+  ],
+  "returnRate": {
+    "lastMonth": {
+      "returns": 43,
+      "delivered": 395,
+      "rate": 0.1089
+    },
+    "monthBefore": {
+      "returns": 23,
+      "delivered": 326,
+      "rate": 0.0706
+    },
+    "last12Months": {
+      "returns": 238,
+      "delivered": 2730,
+      "rate": 0.0872
+    }
+  },
+  "kurtaSizeIssue": {
+    "returns": 28,
+    "sizeIssue": 13,
+    "share": 0.4643
+  },
+  "categoriesLastMonth": [
+    {
+      "category": "Accessories",
+      "revenue": 187329,
+      "returns": 1,
+      "deliveredItems": 147,
+      "rate": 0.0068,
+      "mainReason": "changed_mind",
+      "mainReasonShare": 1
+    },
+    {
+      "category": "Dresses",
+      "revenue": 459526,
+      "returns": 10,
+      "deliveredItems": 156,
+      "rate": 0.0641,
+      "mainReason": "defect",
+      "mainReasonShare": 0.6
+    },
+    {
+      "category": "Kurtas",
+      "revenue": 822603,
+      "returns": 28,
+      "deliveredItems": 353,
+      "rate": 0.0793,
+      "mainReason": "size_issue",
+      "mainReasonShare": 0.4643
+    },
+    {
+      "category": "Sarees",
+      "revenue": 414388,
+      "returns": 1,
+      "deliveredItems": 99,
+      "rate": 0.0101,
+      "mainReason": "late_delivery",
+      "mainReasonShare": 1
+    },
+    {
+      "category": "Tops",
+      "revenue": 134376,
+      "returns": 3,
+      "deliveredItems": 109,
+      "rate": 0.0275,
+      "mainReason": "size_issue",
+      "mainReasonShare": 0.3333
+    }
+  ],
+  "categories12Months": [
+    {
+      "category": "Accessories",
+      "revenue": 1245254,
+      "returns": 11,
+      "deliveredItems": 963,
+      "rate": 0.0114,
+      "mainReason": "changed_mind",
+      "mainReasonShare": 0.4545
+    },
+    {
+      "category": "Dresses",
+      "revenue": 3649297,
+      "returns": 100,
+      "deliveredItems": 1179,
+      "rate": 0.0848,
+      "mainReason": "defect",
+      "mainReasonShare": 0.54
+    },
+    {
+      "category": "Kurtas",
+      "revenue": 5494288,
+      "returns": 84,
+      "deliveredItems": 2259,
+      "rate": 0.0372,
+      "mainReason": "changed_mind",
+      "mainReasonShare": 0.3214
+    },
+    {
+      "category": "Sarees",
+      "revenue": 3200972,
+      "returns": 18,
+      "deliveredItems": 784,
+      "rate": 0.023,
+      "mainReason": "changed_mind",
+      "mainReasonShare": 0.3333
+    },
+    {
+      "category": "Tops",
+      "revenue": 1000055,
+      "returns": 25,
+      "deliveredItems": 804,
+      "rate": 0.0311,
+      "mainReason": "defect",
+      "mainReasonShare": 0.28
+    }
+  ],
+  "cancelled": {
+    "lastMonth": {
+      "cancelled": 30,
+      "orders": 425,
+      "share": 0.0706
+    },
+    "overall": {
+      "cancelled": 214,
+      "orders": 3054,
+      "share": 0.0701
+    }
+  },
+  "kpisLast30Days": {
+    "current": {
+      "revenue": 1900183,
+      "orders": 359,
+      "aov": 5292.99,
+      "returnRate": 0.0843
+    },
+    "previous": {
+      "revenue": 1779735,
+      "orders": 353,
+      "aov": 5041.74,
+      "returnRate": 0.0878
+    },
+    "changePct": {
+      "revenue": 6.77,
+      "orders": 1.7,
+      "aov": 4.98,
+      "returnRatePoints": -0.35
+    }
+  }
+}

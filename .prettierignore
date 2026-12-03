@@ -11,3 +11,4 @@ docs
 CLAUDE.md
 TODO-FOR-ME.md
 .claude
+backend/src/evals/expected.json

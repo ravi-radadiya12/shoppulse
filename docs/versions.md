@@ -39,3 +39,5 @@ Source: `npm view` / installed `node_modules` on 2026-12-03. No TUTORIAL.md "Lib
 | pg | backend | 8.23.1 | 8 |
 | @types/pg | backend | 8.23.1 | 8 |
 | node-pg-migrate | backend | 9.0.0 | 9 |
+| bcrypt | backend | 6.0.0 | 6 |
+| @types/bcrypt | backend | 6.0.0 | 6 |

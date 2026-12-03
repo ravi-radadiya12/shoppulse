@@ -23,6 +23,10 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   DATABASE_URL_READONLY: z.string().min(1),
   // Optional until later sessions
+  ADMIN_EMAIL: z.string().email().optional(),
+  ADMIN_PASSWORD: z.string().min(1).optional(),
+  ANALYST_EMAIL: z.string().email().optional(),
+  ANALYST_PASSWORD: z.string().min(1).optional(),
   JWT_SECRET: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
   CHAT_MODEL: z.string().default('claude-haiku-5-5'),

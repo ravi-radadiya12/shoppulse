@@ -37,3 +37,27 @@ Every helper that depends on "today" has the signature `(today = demoToday())`. 
 ## D-S02-3 – Shared contracts are camelCase
 
 REST and chat payloads use camelCase field names (`totalInr`, `createdAt`); chat tool inputs stay snake_case per plan §10.2. Stream events are modeled as `{ type, ... }` objects so one discriminated union covers the SSE `event:` name and its data.
+
+## D-S03-1 – D10 and D18 not available
+
+S03 listed decisions D10 and D18 under "Read first", but `decisions.md` does not contain them (see D-S00-1). S03 followed plan §6.4, §7.4 and requirements FR-63 as written.
+
+## D-S03-2 – Seed is generated in memory, then shaped, then inserted
+
+`seed/generate.ts` builds the whole dataset as a pure function of `DEMO_TODAY` and the one fixed seed in `seed/random.ts`, so it is unit-testable without a database. `seed/seed.ts` only truncates (owner role) and bulk-inserts with `unnest` arrays inside one transaction. Planted facts 1, 2 and 6 are enforced by a small convergence loop that adds or drops orders in last month until all three hold at once; facts 3, 4 and 5 are set directly (named low-stock products, exact return counts per month, pinned Kurta `size_issue` share). The same loop makes the facts hold for any `DEMO_TODAY`, not just the configured one (checked for 13 dates).
+
+## D-S03-3 – Order window and status mix
+
+The order window starts on the first day of the month 11 months before `DEMO_TODAY`'s month, so it holds 11 full months plus the month to date. Statuses depend on order age: the last 3 days are placed or shipped; days 4 to 14 mix placed, shipped, delivered and cancelled; older orders are delivered or cancelled (7%). This gives about 89% delivered, 3% placed or shipped and 7% cancelled, a little more delivered than plan §7.4's 85/5/3/7 because a realistic order only stays in shipped or placed for days. Checked as delivered 83–92%, cancelled 5–9%.
+
+## D-S03-4 – "Month before" in planted facts is the full previous calendar month
+
+`monthBefore(lastMonth)` from `definitions.ts` shifts both ends back one month with day clamping, so for a 28-day February it returns Jan 1–28 instead of all of January. Facts 2 and 4 compare against the whole previous calendar month (`seed/dates.ts: fullMonthBeforeLast`). With the configured date (last month = November) the two agree. S09's compare tool should decide which behaviour it wants.
+
+## D-S03-5 – Return model and category return rate
+
+At most one return per order (one item), so return rate = returns / delivered orders as the definition says. Per-category return rate in `seed:verify` is returns on that category's items / delivered order items in that category; "highest return rate" in fact 5 is judged on the last 12 months. Return rates are pinned per order month: last month 11%, month before 7%, other months 8.5%. Two products are discontinued (`is_active = false`, stock 0) so the low-stock definition's "active" part is exercised.
+
+## D-S03-6 – `expected.json` is committed
+
+`backend/src/evals/expected.json` is written only when every check passes. It has no timestamps and fixed key order, so reruns with the same `DEMO_TODAY` are byte-identical. It is excluded from Prettier and must be regenerated (and recommitted) whenever `DEMO_TODAY` changes.

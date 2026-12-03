@@ -7,7 +7,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S00 | Scaffold monorepo, tooling, Docker Postgres    | done | 2026-12-03 |
 | S01 | Database schema, roles, pools                  | done | 2026-12-03 |
 | S02 | Definitions, dates, limits, shared contracts   | done | 2026-12-03 |
-| S03 | Seed data, planted facts, seed:verify          | todo        |         |
+| S03 | Seed data, planted facts, seed:verify          | done | 2026-12-03 |
 | S04 | Auth, middleware, hardening                    | todo        |         |
 | S05 | Services and REST endpoints                    | todo        |         |
 | S06 | Frontend foundation                            | todo        |         |
@@ -50,3 +50,11 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Deviations: see D-S02-1..3 in decisions.md. D2 and D8 were not in decisions.md (see D-S00-1).
 - Known issues: the 1000-char message limit appears in both `LIMITS.maxMessageChars` and `shared/chat/request.ts` (shared cannot import backend). The table artifact row cap of 100 and `pageSize` max of 100 are also repeated in shared.
 - Next session (S03): date helpers take an optional `today` argument (default `demoToday()`). The response schemas in `shared/api` are my design from plan §8.2; S05 may adjust them if services need other fields.
+
+### S03 – 2026-12-03
+
+- Built: `backend/src/seed/` with `random.ts` (mulberry32), `catalog.ts` (60 products, names, cities), `plantedFacts.ts`, `dates.ts`, `generate.ts` (pure, deterministic), `seed.ts` (owner pool, one transaction, `unnest` bulk inserts, about 0.2 s), `checks.ts` (pure fact and invariant checks) and `verify.ts` (SQL report, 22 checks, writes `backend/src/evals/expected.json`). Root scripts `db:seed` and `seed:verify` are real. Tests for the PRNG, dates, generator and every check. `bcrypt` added; `config.ts` now has optional `ADMIN_*` and `ANALYST_*` vars (the seed requires them).
+- Verified: seed then verify passes 22/22; a second run gives a byte-identical `expected.json`; facts hold for 13 other `DEMO_TODAY` values (incl. 2026-11-20, month ends, Jan to Mar). The configured date is 2026-12-15, so last month = November 2026. The DB is currently seeded with it.
+- Deviations: see D-S03-1..6 (status mix is about 89/3/7 not 85/5/3/7; "month before" is the full prior month).
+- Known issues: `definitions.monthBefore()` on a full 28-day February gives Jan 1–28 (D-S03-4); S09 should decide. Seeded users are `Store Owner` and `Store Analyst` with emails and passwords from `.env`.
+- Next session (S04): `users` rows exist with bcrypt hashes (cost 10). `JWT_SECRET` is still optional in `config.ts`; S04 should make it required. Re-run `npm run db:seed && npm run seed:verify` after any `DEMO_TODAY` change and commit the new `expected.json`.
