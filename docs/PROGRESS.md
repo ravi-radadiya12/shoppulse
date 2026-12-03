@@ -13,7 +13,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S06 | Frontend foundation                            | done | 2026-12-03 |
 | S07 | Dashboard and list pages, Playwright           | done | 2026-12-03 |
 | S08 | Agent harness and first tool                   | done | 2026-12-03 |
-| S09 | Tools: sales, chart, low stock, table, compare | in-progress |         |
+| S09 | Tools: sales, chart, low stock, table, compare | done | 2026-12-03 |
 | S10 | Tools: returns, orders, masking, prompt tuning | in-progress |         |
 | S11 | Chat UI                                        | done | 2026-12-03 |
 | S12 | Knowledge documents                            | done | 2026-12-03 |
@@ -98,12 +98,13 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Note: a stale dev backend started before the key was added kept answering with 503 `chat_unavailable`; restart the backend after changing `.env`. I ran the smoke on `PORT=3002`.
 - Next: S09, S10, S11, S13 to S18 still have pending live checks; `/next` resumes S09 first.
 
-### S09 – 2026-12-03 (in progress: live smoke pending)
+### S09 – 2026-12-03
 
 - Decision first: the user chose to build ahead without `ANTHROPIC_API_KEY` (D-S08-6), so S09 was built with fake models only and S08 is still `in-progress`.
 - Built: `agent/tools/` gained `get_sales_summary`, `create_chart`, `get_low_stock_products`, `create_table`, `compare_periods` (plus `shared.ts` with the date field, result lookup and cell helpers), all registered in `tools/index.ts`. `tableArtifactSchema` has an optional `totalRows`. 31 new tests: the registry test (valid JSON Schemas, every property described), per-tool tests against the seeded DB with numbers from `expected.json` (planted revenue change, low-stock list, category revenue, return rate), and the verification list (366-day range, unknown result id, 7-slice pie, chart numbers equal stored rows, 100-row table cut), and one route test that streams the top-products to chart flow with a fake model.
 - Verified: typecheck, lint and 212 unit tests pass (37 shared, 155 backend, 20 frontend).
-- NOT done (needs the key): live smoke for demo prompts 1–3 and "Show monthly revenue for the last 6 months as a line chart"; record the tools and artifacts seen here when it runs. Also still pending from S08: its live smoke run.
+- Live smoke (2026-12-03, `claude-haiku-5-5`, about $0.0003 to $0.0006 per question): prompt 1 see S08. "Compare revenue this month versus last month" called `compare_periods` once (₹8,54,792 vs ₹20,18,222, and it flagged the partial month). "Which products are low on stock?" called `get_low_stock_products` once; 7 products with both zero-stock names matching `expected.json`. "Monthly revenue for the last 6 months as a line chart" called `get_sales_summary` then `create_chart`, giving one line `chart` artifact (June to November 2026) and a table of the same numbers.
+- Quirks seen (prompt tuning is S10): Haiku printed a visible self-correction ("... wait, December is the current month ...") before the chart call, and typed "Chikankify" once. The system prompt was not changed.
 - Deviations: see D-S09-1..3. Money fields in tool rows are named `*_inr` so `create_table` formats them as rupees.
 - Next: S10 (returns, orders, masking). Its prompt-tuning task needs live runs and stays pending until the key exists. Note for S10: tools returning customer data must keep the analyst masking, and rows with money should use `*_inr` names.
 
