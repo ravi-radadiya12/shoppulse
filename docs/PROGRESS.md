@@ -10,7 +10,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S03 | Seed data, planted facts, seed:verify          | done | 2026-12-03 |
 | S04 | Auth, middleware, hardening                    | done | 2026-12-03 |
 | S05 | Services and REST endpoints                    | done | 2026-12-03 |
-| S06 | Frontend foundation                            | todo        |         |
+| S06 | Frontend foundation                            | done | 2026-12-03 |
 | S07 | Dashboard and list pages, Playwright           | todo        |         |
 | S08 | Agent harness and first tool                   | todo        |         |
 | S09 | Tools: sales, chart, low stock, table, compare | todo        |         |
@@ -72,3 +72,11 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Deviations: see D-S05-1..4. Dashboard `from`/`to` are optional in the shared schemas (default last 30 days); `customerName`/`customerEmail`/`customerPhone` in order schemas are now optional and omitted for analysts.
 - Known issues: `summary` gap-fills only when `groupBy` is `none`. `returnService.stats` gives per-group counts and shares but not per-group return rates. `reportService` and `/api/reports` are S14; chat is S08+.
 - Next session (S06): REST payloads match `shared/src/api`; the frontend should treat the three customer fields as absent for analysts. Services are exported as namespaces (`import * as salesService`), so S09/S10 tools can call them directly with the read-only pool, e.g. `salesService.comparePeriods(readonlyPool, user, {...})`.
+
+### S06 – 2026-12-03
+
+- Built: `lib/apiClient.ts` (`ApiError`, Bearer token, standard error parsing, dev-only schema validation, 401 clears the session and calls a handler), `lib/session.ts` (sessionStorage, D9), `hooks/useAuth.tsx`, router in `App.tsx` with `RequireAuth` (admin-only `/customers` redirects home with a notice shown in `AppShell`), `components/layout/` (AppShell, Sidebar, TopBar with role badge, logout, Chat toggle, mobile menu), `pages/Login.tsx`, `lib/format.ts`, `lib/chartTheme.ts` (Okabe-Ito palette, compact ₹ ticks, full ₹ tooltips), `components/ChartCard.tsx` (empty state, "View as table" slot), `ChatPanel` placeholder (420px docked, full screen on mobile), and five page stubs. Vitest now runs in jsdom with Testing Library; 14 frontend tests.
+- Verified: typecheck, lint, all tests and `vite build` pass. Through the dev proxy, `localhost:5173/api/auth/login` reached the backend (a wrong password gave the JSON 401) and `/api/health` returned ok.
+- Not verified by me: a login with the real demo credentials returning a token via the proxy. I did not read `.env` (CLAUDE.md), and the backend side is covered by the S04 auth tests.
+- Deviations: a 401 calls a handler registered by `AuthProvider` (state reset, then `RequireAuth` redirects) instead of a hard page reload; login passes `skipAuthRedirect` so a wrong password is not treated as an expired session. `App.test.ts` was replaced by `App.test.tsx`.
+- Next session (S07): `apiFetch(path, { query, schema })` is the only way to call the API; use TanStack Query with keys that include the date range and role. `ChartCard` takes the table view as a `table` prop. Dashboard, Orders, Products, Customers and Reports are stubs to replace.

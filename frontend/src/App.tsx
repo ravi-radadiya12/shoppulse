@@ -1,20 +1,29 @@
-import { useEffect, useState } from 'react';
-import { APP_NAME } from '@shoppulse/shared';
+import { Navigate, Route, Routes } from 'react-router';
+import { RequireAuth } from './components/RequireAuth';
+import { AppShell } from './components/layout/AppShell';
+import { Customers } from './pages/Customers';
+import { Dashboard } from './pages/Dashboard';
+import { Login } from './pages/Login';
+import { Orders } from './pages/Orders';
+import { Products } from './pages/Products';
+import { Reports } from './pages/Reports';
 
 export function App() {
-  const [health, setHealth] = useState('checking…');
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((r) => r.json() as Promise<{ status: string }>)
-      .then((body) => setHealth(body.status))
-      .catch(() => setHealth('unreachable'));
-  }, []);
-
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-2">
-      <h1 className="text-3xl font-semibold">{APP_NAME}</h1>
-      <p className="text-slate-600">API health: {health}</p>
-    </main>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route element={<RequireAuth />}>
+        <Route element={<AppShell />}>
+          <Route index element={<Dashboard />} />
+          <Route path="orders" element={<Orders />} />
+          <Route path="products" element={<Products />} />
+          <Route path="reports" element={<Reports />} />
+          <Route element={<RequireAuth role="admin" />}>
+            <Route path="customers" element={<Customers />} />
+          </Route>
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

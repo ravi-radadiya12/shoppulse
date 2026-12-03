@@ -93,3 +93,11 @@ For analysts, `orderService` selects no customer name, email or phone and joins 
 ## D-S05-4 – Auth is applied per route prefix
 
 `apiRouter` applies `requireAuth` to `/dashboard`, `/orders`, `/products` and `/customers` only, not to the whole `/api` mount, so unknown paths still get the JSON 404 and public or test routes mounted later are unaffected. `/api/customers` has `requireRole('admin')` and the service checks the role again.
+
+## D-S06-1 – 401 handling without a page reload
+
+`apiFetch` clears the session and calls a handler registered by `AuthProvider`, which resets the user; `RequireAuth` then redirects to `/login`. Without a provider the default handler does `window.location.assign('/login')`. Login requests pass `skipAuthRedirect` so a wrong password only shows the form error.
+
+## D-S06-2 – Chart palette
+
+Charts use the Okabe-Ito palette (color-blind safe), shared by dashboard and chat charts via `lib/chartTheme.ts`.

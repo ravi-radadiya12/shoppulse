@@ -48,3 +48,7 @@ Source: `npm view` / installed `node_modules` on 2026-12-03. No TUTORIAL.md "Lib
 | jsonwebtoken | backend | 9.0.3 | 9 |
 | @types/jsonwebtoken | backend | 9.0.10 | 9 |
 | pino-http | backend | 11.0.0 | 11 |
+
+## S06 (frontend)
+
+react-router ^8.5.3, @tanstack/react-query ^5.108.4, recharts ^3.11.3, @testing-library/react ^16.3.3, @testing-library/user-event ^14.6.14, @testing-library/jest-dom ^8.0.0, jsdom ^31.0.1.

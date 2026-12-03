@@ -1,0 +1,37 @@
+import { userContextSchema, type UserContext } from '@shoppulse/shared';
+
+const TOKEN_KEY = 'shoppulse.token';
+const USER_KEY = 'shoppulse.user';
+
+export interface Session {
+  token: string;
+  user: UserContext;
+}
+
+/** The token lives in sessionStorage only (decision D9): it ends with the tab. */
+export function loadSession(): Session | null {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  const rawUser = sessionStorage.getItem(USER_KEY);
+  if (!token || !rawUser) return null;
+  try {
+    const user = userContextSchema.parse(JSON.parse(rawUser));
+    return { token, user };
+  } catch {
+    clearSession();
+    return null;
+  }
+}
+
+export function saveSession(session: Session): void {
+  sessionStorage.setItem(TOKEN_KEY, session.token);
+  sessionStorage.setItem(USER_KEY, JSON.stringify(session.user));
+}
+
+export function clearSession(): void {
+  sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(USER_KEY);
+}
+
+export function getToken(): string | null {
+  return sessionStorage.getItem(TOKEN_KEY);
+}
