@@ -3,8 +3,10 @@ import { comparePeriods } from './comparePeriods.js';
 import { createChart } from './createChart.js';
 import { createTable } from './createTable.js';
 import { getLowStockProducts } from './getLowStockProducts.js';
+import { getReturnStats } from './getReturnStats.js';
 import { getSalesSummary } from './getSalesSummary.js';
 import { getTopProducts } from './getTopProducts.js';
+import { listOrders } from './listOrders.js';
 import type { RegisteredTool } from './types.js';
 
 /** The tool registry. Later sessions add their tools here. */
@@ -15,6 +17,8 @@ export const defaultTools: readonly RegisteredTool[] = [
   getLowStockProducts,
   createTable,
   comparePeriods,
+  getReturnStats,
+  listOrders,
 ];
 
 export function toolMap(tools: readonly RegisteredTool[]): Map<string, RegisteredTool> {

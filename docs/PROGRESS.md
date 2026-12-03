@@ -14,7 +14,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S07 | Dashboard and list pages, Playwright           | done | 2026-12-03 |
 | S08 | Agent harness and first tool                   | in-progress |         |
 | S09 | Tools: sales, chart, low stock, table, compare | in-progress |         |
-| S10 | Tools: returns, orders, masking, prompt tuning | todo        |         |
+| S10 | Tools: returns, orders, masking, prompt tuning | in-progress |         |
 | S11 | Chat UI                                        | todo        |         |
 | S12 | Knowledge documents                            | todo        |         |
 | S13 | RAG pipeline and search tool                   | todo        |         |
@@ -105,3 +105,10 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - NOT done (needs the key): live smoke for demo prompts 1–3 and "Show monthly revenue for the last 6 months as a line chart"; record the tools and artifacts seen here when it runs. Also still pending from S08: its live smoke run.
 - Deviations: see D-S09-1..3. Money fields in tool rows are named `*_inr` so `create_table` formats them as rupees.
 - Next: S10 (returns, orders, masking). Its prompt-tuning task needs live runs and stays pending until the key exists. Note for S10: tools returning customer data must keep the analyst masking, and rows with money should use `*_inr` names.
+
+### S10 – 2026-12-03 (in progress: live prompt tuning pending)
+
+- Built: `get_return_stats` (reason, category or product; rows `{group, returns, refund_inr, share_pct}` plus `total_returns`, `delivered_orders`, `return_rate_percent`) and `list_orders` (status, dates, city, `min_total`, limit up to 50; `total_count`, `truncated`, `result_id`). Both are in the registry (8 tools). `orderService.list` gained a `minTotal` filter. Tests: return rate for last month equals `expected.json`; analyst `list_orders` output and stored rows have no name, email or phone key at any depth; admin gets `customer_name`; `min_total` and the limit of 50.
+- Verified: typecheck, lint, 161 backend and 20 frontend unit tests pass.
+- NOT done (needs `ANTHROPIC_API_KEY`): live smoke and prompt tuning for E2, E8, E9, E12, E13, E14, E16, and the live check of the follow-up "show that as a table" (the system prompt already says to reuse the `result_id`; a fake-model route test covers the flow). S08 and S09 live smokes are still pending too. No system prompt changes were made.
+- Next: once the key is set, `/next S08`, then finish S09 and S10 live checks. Otherwise S11 (chat UI, code only) can proceed.

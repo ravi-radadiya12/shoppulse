@@ -42,7 +42,7 @@ const fm = (out: ToolOutput) => out.forModel as Fm;
 const { lastMonth, monthBefore, thisMonth } = expected.ranges;
 
 describe('registry', () => {
-  it('has the six S08/S09 tools with valid, fully described schemas', () => {
+  it('has the eight tools with valid, fully described schemas', () => {
     expect(defaultTools.map((t) => t.name)).toEqual([
       'get_top_products',
       'get_sales_summary',
@@ -50,6 +50,8 @@ describe('registry', () => {
       'get_low_stock_products',
       'create_table',
       'compare_periods',
+      'get_return_stats',
+      'list_orders',
     ]);
     const walk = (schema: unknown, path: string): void => {
       const s = schema as { type?: string; properties?: Record<string, unknown>; items?: unknown };
@@ -417,6 +419,54 @@ describe('create_table', () => {
     await expect(
       run('create_table', { result_id: id, columns: ['b'], title: 't' }, ctx),
     ).rejects.toThrow(/Available columns/);
+  });
+});
+
+describe('get_return_stats', () => {
+  it('matches the planted return rate for last month', async () => {
+    const out = fm(
+      await run('get_return_stats', { from: lastMonth.from, to: lastMonth.to, group_by: 'reason' }),
+    );
+    expect(out.total_returns).toBe(expected.returnRate.lastMonth.returns);
+    expect(out.delivered_orders).toBe(expected.returnRate.lastMonth.delivered);
+    expect(out.return_rate_percent).toBeCloseTo(expected.returnRate.lastMonth.rate * 100, 0);
+    expect(out.rows.length).toBeGreaterThan(0);
+  });
+});
+
+describe('list_orders', () => {
+  const hasKey = (value: unknown, keys: RegExp): boolean => {
+    if (Array.isArray(value)) return value.some((v) => hasKey(v, keys));
+    if (value && typeof value === 'object') {
+      return Object.entries(value).some(([k, v]) => keys.test(k) || hasKey(v, keys));
+    }
+    return false;
+  };
+  const personal = /name|email|phone/i;
+  const args = { from: lastMonth.from, to: lastMonth.to, limit: 5 };
+
+  it('gives analysts no name, email or phone key at any depth, in output or stored rows', async () => {
+    const results = new ResultStore();
+    const out = await run('list_orders', args, makeCtx(analystUser, results));
+    expect(fm(out).rows).toHaveLength(5);
+    expect(hasKey(out.forModel, personal)).toBe(false);
+    expect(hasKey(results.get(fm(out).result_id)?.rows, personal)).toBe(false);
+  });
+
+  it('gives admins the customer name, and reports total_count and truncated', async () => {
+    const out = fm(await run('list_orders', args));
+    expect(out.rows.every((r) => typeof r.customer_name === 'string')).toBe(true);
+    expect(out.total_count).toBeGreaterThan(5);
+    expect(out.truncated).toBe(true);
+  });
+
+  it('applies min_total', async () => {
+    const out = fm(await run('list_orders', { ...args, min_total: 3000, limit: 50 }));
+    expect(out.rows.every((r) => Number(r.total_inr) >= 3000)).toBe(true);
+  });
+
+  it('rejects limits above 50', async () => {
+    await expect(run('list_orders', { limit: 51 })).rejects.toThrow();
   });
 });
 

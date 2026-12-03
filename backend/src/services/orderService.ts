@@ -9,6 +9,8 @@ export interface OrderFilters {
   from?: string | undefined;
   to?: string | undefined;
   city?: string | undefined;
+  /** Minimum order total in rupees. */
+  minTotal?: number | undefined;
   /** Order id search. */
   q?: string | undefined;
 }
@@ -48,7 +50,7 @@ export async function list(
   args: { filters: OrderFilters; page: PageArgs },
 ): Promise<Paginated<OrderSummary>> {
   const { limit, offset } = pageBounds(args.page);
-  const { status, from, to, city, q } = args.filters;
+  const { status, from, to, city, q, minTotal } = args.filters;
 
   let fromTs: string | null = null;
   let toTs: string | null = null;
@@ -67,8 +69,9 @@ export async function list(
     AND ($2::timestamptz IS NULL OR o.created_at >= $2)
     AND ($3::timestamptz IS NULL OR o.created_at < $3)
     AND ($4::text IS NULL OR lower(o.city) = lower($4))
-    AND ($5::int IS NULL OR o.id = $5)`;
-  const params = [status ?? null, fromTs, toTs, city ?? null, orderId];
+    AND ($5::int IS NULL OR o.id = $5)
+    AND ($6::numeric IS NULL OR o.total_inr >= $6)`;
+  const params = [status ?? null, fromTs, toTs, city ?? null, orderId, minTotal ?? null];
   const nameColumn = isAdmin(user) ? ', c.name AS customer_name' : '';
   const source = customerSource(user);
 
@@ -80,7 +83,7 @@ export async function list(
          JOIN ${source} c ON c.id = o.customer_id
         WHERE ${where}
         ORDER BY o.created_at DESC, o.id DESC
-        LIMIT $6 OFFSET $7`,
+        LIMIT $7 OFFSET $8`,
       [...params, limit, offset],
     ),
     query<{ n: string }>(db, `SELECT COUNT(*) AS n FROM orders o WHERE ${where}`, params),
