@@ -5,7 +5,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | ID  | Title                                          | Status      | Done on |
 | --- | ---------------------------------------------- | ----------- | ------- |
 | S00 | Scaffold monorepo, tooling, Docker Postgres    | done | 2026-12-03 |
-| S01 | Database schema, roles, pools                  | todo        |         |
+| S01 | Database schema, roles, pools                  | done | 2026-12-03 |
 | S02 | Definitions, dates, limits, shared contracts   | todo        |         |
 | S03 | Seed data, planted facts, seed:verify          | todo        |         |
 | S04 | Auth, middleware, hardening                    | todo        |         |
@@ -36,3 +36,10 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Deviations: `TUTORIAL.md` and `decisions.md` were absent (see decisions D-S00-1); versions recorded in `docs/versions.md`. TypeScript resolved to 6.0.3.
 - Known issues: an early `prettier --write .` reformatted kit docs (whitespace only); committed as-is. Prettier now ignores them.
 - Next session: `db:migrate` is a stub; `config.ts` requires only S00-S01 vars (JWT_SECRET optional until S04). `.claude/commands/` is empty, so `/next` is not installed.
+
+### S01 – 2026-12-03
+
+- Built: migrations `001_schema`, `002_indexes`, `003_pgvector`, `004_roles` (TS, `pgm.sql()`), runner `backend/src/db/migrate.ts`, pools (`pool.ts`, `readonlyPool.ts`, `index.ts` with `query<T>()`, `withTransaction()`, `closePools()`), `/api/health` now returns `{ status, db }` (503 when down), graceful shutdown closes pools, `db:migrate` and `db:reset` are real. `roles.test.ts` covers the read-only role, denied tables, 5s timeout, app-role rollback and the masked view.
+- Deviations: see D-S01-1..3 in decisions.md. `createApp(pingDb?)` takes an injectable ping so the 503 path is testable. Tests need the dev DB running (`npm run db:up` + `db:migrate`).
+- Known issues: D4, D5, D17 are still missing from decisions.md.
+- Next session (S02): `config.ts` already holds the S01 env vars. Services should take `(db, user, args)` using `Queryable` from `backend/src/db`.

@@ -36,3 +36,6 @@ Source: `npm view` / installed `node_modules` on 2026-12-03. No TUTORIAL.md "Lib
 | tailwindcss | frontend | 4.3.5 | 4 |
 | vite | frontend | 8.4.1 | 8 |
 | vitest | frontend | 5.1.2 | 5 |
+| pg | backend | 8.23.1 | 8 |
+| @types/pg | backend | 8.23.1 | 8 |
+| node-pg-migrate | backend | 9.0.0 | 9 |

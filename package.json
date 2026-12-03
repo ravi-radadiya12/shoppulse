@@ -14,7 +14,7 @@
     "dev": "concurrently -n api,web -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
-    "db:migrate": "echo \"not implemented yet (S01)\"",
+    "db:migrate": "npm run migrate -w backend",
     "db:reset": "docker compose down -v && docker compose up -d --wait && npm run db:migrate",
     "db:seed": "echo \"not implemented yet (S03)\"",
     "seed:verify": "echo \"not implemented yet (S03)\"",
