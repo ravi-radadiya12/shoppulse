@@ -1,5 +1,19 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import pino, { type DestinationStream, type LoggerOptions } from 'pino';
 import { config } from './config.js';
+
+/** Where JSON log lines are also written in development, for `npm run logs:demo` (git-ignored). */
+export const DEFAULT_LOG_FILE = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../storage/logs/app.log',
+);
+
+/** `LOG_FILE` wins; otherwise development writes the default file; tests and production do not. */
+export function logFilePath(): string | undefined {
+  if (config.LOG_FILE) return path.resolve(config.LOG_FILE);
+  return config.NODE_ENV === 'development' ? DEFAULT_LOG_FILE : undefined;
+}
 
 /** Paths pino replaces with "[redacted]". Customer name, email and phone must never be logged. */
 export const REDACT_PATHS = [
@@ -59,8 +73,23 @@ export function createLogger(destination?: DestinationStream, level = config.LOG
     },
   };
   if (destination) return pino(options, destination);
+  const file = logFilePath();
+  const fileTarget = file
+    ? [{ target: 'pino/file', level, options: { destination: file, mkdir: true } }]
+    : [];
   if (config.NODE_ENV === 'development') {
-    return pino({ ...options, transport: { target: 'pino-pretty' } });
+    return pino({
+      ...options,
+      transport: { targets: [{ target: 'pino-pretty', level, options: {} }, ...fileTarget] },
+    });
+  }
+  if (fileTarget.length > 0) {
+    return pino({
+      ...options,
+      transport: {
+        targets: [{ target: 'pino/file', level, options: { destination: 1 } }, ...fileTarget],
+      },
+    });
   }
   return pino(options);
 }

@@ -28,6 +28,8 @@
     "evals": "tsx backend/src/evals/run.ts",
     "evals:retrieval": "tsx backend/src/evals/retrievalCheck.ts",
     "smoke:chat": "tsx backend/src/scripts/smokeChat.ts",
+    "logs:demo": "tsx backend/src/scripts/logsDemo.ts",
+    "check:bundle": "node scripts/check-bundle.mjs",
     "env:check": "node scripts/check-env.mjs"
   },
   "devDependencies": {
