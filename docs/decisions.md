@@ -25,3 +25,15 @@ Latest releases were installed (see `docs/versions.md`). Notably TypeScript reso
 ## D-S01-3 – D4, D5, D17 not available
 
 S01 listed decisions D4, D5 and D17 under "Read first", but `decisions.md` does not contain them (see D-S00-1). S01 followed plan §7.1–7.3 and §11.3 as written.
+
+## D-S02-1 – Date helpers take an optional `today`
+
+Every helper that depends on "today" has the signature `(today = demoToday())`. Production code calls them without an argument, so they use `DEMO_TODAY`; tests pass explicit dates. `monthBefore(range)` shifts both ends back one calendar month and clamps the day to the shorter month's end (31 Mar -> 28 Feb).
+
+## D-S02-2 – `formatINR` defaults
+
+`formatINR` shows no decimals by default (`decimals` option for more). Compact uses Indian units (₹12.5L, ₹1.3Cr, ₹45K) from `Intl` with one fraction digit.
+
+## D-S02-3 – Shared contracts are camelCase
+
+REST and chat payloads use camelCase field names (`totalInr`, `createdAt`); chat tool inputs stay snake_case per plan §10.2. Stream events are modeled as `{ type, ... }` objects so one discriminated union covers the SSE `event:` name and its data.

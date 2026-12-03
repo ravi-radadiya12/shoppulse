@@ -6,7 +6,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | --- | ---------------------------------------------- | ----------- | ------- |
 | S00 | Scaffold monorepo, tooling, Docker Postgres    | done | 2026-12-03 |
 | S01 | Database schema, roles, pools                  | done | 2026-12-03 |
-| S02 | Definitions, dates, limits, shared contracts   | todo        |         |
+| S02 | Definitions, dates, limits, shared contracts   | done | 2026-12-03 |
 | S03 | Seed data, planted facts, seed:verify          | todo        |         |
 | S04 | Auth, middleware, hardening                    | todo        |         |
 | S05 | Services and REST endpoints                    | todo        |         |
@@ -43,3 +43,10 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Deviations: see D-S01-1..3 in decisions.md. `createApp(pingDb?)` takes an injectable ping so the 503 path is testable. Tests need the dev DB running (`npm run db:up` + `db:migrate`).
 - Known issues: D4, D5, D17 are still missing from decisions.md.
 - Next session (S02): `config.ts` already holds the S01 env vars. Services should take `(db, user, args)` using `Queryable` from `backend/src/db`.
+
+### S02 – 2026-12-03
+
+- Built: `backend/src/domain/definitions.ts` (`METRIC_DEFINITIONS`, date helpers, `assertRange`, `toSqlBounds`), `backend/src/config/limits.ts` (frozen `LIMITS`), `backend/src/errors.ts` (`ValidationError`, code `VALIDATION_ERROR`, status 400), and in `shared/src`: `format.ts`, `auth.ts`, `api/*` (one file per area plus common pagination and error shapes), `chat/{request,events,artifacts,toolLabels}.ts`, all re-exported from `index.ts`. Tests for dates, formatting and every schema.
+- Deviations: see D-S02-1..3 in decisions.md. D2 and D8 were not in decisions.md (see D-S00-1).
+- Known issues: the 1000-char message limit appears in both `LIMITS.maxMessageChars` and `shared/chat/request.ts` (shared cannot import backend). The table artifact row cap of 100 and `pageSize` max of 100 are also repeated in shared.
+- Next session (S03): date helpers take an optional `today` argument (default `demoToday()`). The response schemas in `shared/api` are my design from plan §8.2; S05 may adjust them if services need other fields.
