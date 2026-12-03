@@ -1,10 +1,45 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { reportsResponseSchema, type Report } from '@shoppulse/shared';
 import { DataTable, type Column } from '../components/ui/DataTable';
 import { ErrorNote, TableSkeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../hooks/useAuth';
-import { ApiError, apiFetch } from '../lib/apiClient';
+import { apiFetch } from '../lib/apiClient';
+import { downloadFile } from '../lib/downloadFile';
 import { formatDate } from '../lib/format';
+
+function DownloadButton({ report }: { report: Report }) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function download() {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await downloadFile(report.downloadUrl, report.filename);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <span>
+      <button
+        type="button"
+        onClick={() => void download()}
+        disabled={busy}
+        className="text-sky-800 underline disabled:opacity-60"
+      >
+        {busy ? 'Downloading…' : 'Download PDF'}
+      </button>
+      {failed ? (
+        <span role="alert" className="ml-2 text-xs text-red-700">
+          Download failed. The report may have expired.
+        </span>
+      ) : null}
+    </span>
+  );
+}
 
 const columns: Column<Report>[] = [
   { key: 'filename', header: 'Report' },
@@ -18,19 +53,7 @@ const columns: Column<Report>[] = [
   {
     key: 'download',
     header: 'Download',
-    render: (r) =>
-      r.expired ? (
-        '–'
-      ) : (
-        <a
-          href={r.downloadUrl}
-          className="text-sky-800 underline"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Download PDF
-        </a>
-      ),
+    render: (r) => (r.expired ? '–' : <DownloadButton report={r} />),
   },
 ];
 
@@ -39,15 +62,7 @@ export function Reports() {
   const role = user?.role ?? 'none';
   const { data, isPending, error } = useQuery({
     queryKey: ['reports', 'list', role],
-    queryFn: async () => {
-      try {
-        return await apiFetch('/api/reports', { schema: reportsResponseSchema });
-      } catch (err) {
-        // The reports API arrives in S14: until then a 404 means "no reports yet".
-        if (err instanceof ApiError && err.status === 404) return { items: [] as Report[] };
-        throw err;
-      }
-    },
+    queryFn: () => apiFetch('/api/reports', { schema: reportsResponseSchema }),
   });
 
   return (

@@ -127,7 +127,7 @@ export async function runAgent(
       }
       assertAllowed(tool, input.user);
       const out = await raceAbort(
-        withTimeout(tool.execute(call.input, toolCtx), toolTimeoutMs),
+        withTimeout(tool.execute(call.input, toolCtx), tool.timeoutMs ?? toolTimeoutMs),
         signal,
       );
       for (const artifact of out.artifacts ?? []) emit({ type: 'artifact', artifact });

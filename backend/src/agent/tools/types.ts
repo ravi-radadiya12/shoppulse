@@ -27,6 +27,8 @@ export interface ToolDef<S extends z.ZodType = z.ZodType> {
   description: string;
   schema: S;
   roles: readonly Role[];
+  /** Overrides the default tool timeout (for slow tools such as PDF reports). */
+  timeoutMs?: number;
   handler(args: z.output<S>, ctx: ToolContext): Promise<ToolOutput>;
 }
 
@@ -35,6 +37,7 @@ export interface RegisteredTool {
   name: string;
   description: string;
   roles: readonly Role[];
+  timeoutMs?: number;
   /** JSON Schema sent to the model (derived from the Zod schema, D7). */
   inputSchema: { type: 'object'; properties?: unknown; required?: string[] };
   /** Validates `input` with the Zod schema, then runs the handler. Throws ZodError on bad input. */

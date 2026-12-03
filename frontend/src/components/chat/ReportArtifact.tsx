@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ReportArtifact as ReportArtifactData } from '@shoppulse/shared';
-import { apiDownload } from '../../lib/apiClient';
+import { downloadFile } from '../../lib/downloadFile';
 import { formatDate } from '../../lib/format';
 
 export function ReportArtifact({ artifact }: { artifact: ReportArtifactData }) {
@@ -11,15 +11,7 @@ export function ReportArtifact({ artifact }: { artifact: ReportArtifactData }) {
     setBusy(true);
     setError(null);
     try {
-      const blob = await apiDownload(artifact.downloadUrl);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = artifact.filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      await downloadFile(artifact.downloadUrl, artifact.filename);
     } catch {
       setError('The download failed. The report may have expired.');
     } finally {

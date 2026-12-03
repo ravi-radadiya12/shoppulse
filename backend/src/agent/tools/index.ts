@@ -2,6 +2,7 @@ import type { Tool } from '@anthropic-ai/sdk/resources/messages';
 import { comparePeriods } from './comparePeriods.js';
 import { createChart } from './createChart.js';
 import { createTable } from './createTable.js';
+import { generatePdfReport } from './generatePdfReport.js';
 import { getLowStockProducts } from './getLowStockProducts.js';
 import { getReturnStats } from './getReturnStats.js';
 import { getSalesSummary } from './getSalesSummary.js';
@@ -21,6 +22,7 @@ export const defaultTools: readonly RegisteredTool[] = [
   getReturnStats,
   listOrders,
   searchKnowledgeBase,
+  generatePdfReport,
 ];
 
 export function toolMap(tools: readonly RegisteredTool[]): Map<string, RegisteredTool> {

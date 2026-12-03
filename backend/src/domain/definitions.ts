@@ -142,3 +142,21 @@ export function toSqlBounds(range: DateRange): [string, string] {
   assertRange(range);
   return [`${range.from}T00:00:00+05:30`, `${addDays(range.to, 1)}T00:00:00+05:30`];
 }
+
+/** Days of cover (METRIC_DEFINITIONS.daysOfCover): null when nothing sold in the window. */
+export function daysOfCover(
+  stockQty: number,
+  unitsSold: number,
+  windowDays: number,
+): number | null {
+  if (unitsSold <= 0) return null;
+  return Math.round((stockQty / (unitsSold / windowDays)) * 10) / 10;
+}
+
+/** Bucket size for a revenue trend over `range`, so charts stay readable (about 60 points at most). */
+export function trendGrain(range: DateRange): 'day' | 'week' | 'month' {
+  const days = daysInRange(range);
+  if (days <= 62) return 'day';
+  if (days <= 190) return 'week';
+  return 'month';
+}

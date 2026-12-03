@@ -71,3 +71,7 @@ react-router ^8.5.3, @tanstack/react-query ^5.108.4, recharts ^3.11.3, @testing-
 ## S13
 
 | voyageai | ^0.6.0 | S13: Voyage embeddings client (backend). `embed()` takes `inputType`, `outputDimension`, `truncation`; the response has `data[].embedding` and `usage.totalTokens` |
+
+## S14
+
+| puppeteer | ^26.0.0 | S14: HTML to PDF (backend). Chrome 158 is downloaded by its install script into `~/.cache/puppeteer`; `page.pdf` takes `format`, `printBackground`, `displayHeaderFooter`, `footerTemplate` (`pageNumber`/`totalPages` classes), `margin`, `timeout` |

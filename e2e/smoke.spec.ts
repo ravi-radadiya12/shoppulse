@@ -47,8 +47,7 @@ test.describe('admin', () => {
       await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
       await page.waitForLoadState('networkidle');
     }
-    // A missing reports API (404 before S14) is handled by the page, but the browser logs it.
-    expect(errors.filter((e) => !e.includes('404'))).toEqual([]);
+    expect(errors).toEqual([]);
   });
 });
 

@@ -35,6 +35,16 @@ export const LIMITS = Object.freeze({
   chatRequestsPerMinutePerUser: 15,
   concurrentChatsPerUser: 2,
   maxReportRows: 500,
+  /** Chromium render budget for one PDF (plan §12.5) and the soft target the tests check. */
+  reportPdfTimeoutMs: 15_000,
+  reportPdfTargetMs: 5_000,
+  /** The report tool fetches data and renders, so it gets more than the 8s of other tools. */
+  reportToolTimeoutMs: 20_000,
+  reportCleanupIntervalMs: 60 * 60 * 1000,
+  reportTopRows: 10,
+  reportLowStockRows: 100,
+  reportCoverThresholdDays: 14,
+  reportTitleMaxChars: 100,
   restRequestsPerMinutePerIp: 100,
   loginRequestsPerMinutePerIp: 10,
   jwtExpiresInSeconds: 8 * 60 * 60,

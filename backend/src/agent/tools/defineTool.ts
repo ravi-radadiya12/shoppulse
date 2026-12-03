@@ -9,6 +9,7 @@ export function defineTool<S extends z.ZodType>(def: ToolDef<S>): RegisteredTool
     name: def.name,
     description: def.description,
     roles: def.roles,
+    ...(def.timeoutMs !== undefined ? { timeoutMs: def.timeoutMs } : {}),
     inputSchema: { type: 'object', properties, ...(required ? { required } : {}) },
     // Always a promise, so a synchronous throw (bad input) rejects like any other failure.
     execute: (input, ctx) =>

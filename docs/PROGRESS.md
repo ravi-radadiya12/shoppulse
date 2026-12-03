@@ -18,7 +18,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S11 | Chat UI                                        | done | 2026-12-03 |
 | S12 | Knowledge documents                            | done | 2026-12-03 |
 | S13 | RAG pipeline and search tool                   | in-progress |         |
-| S14 | PDF reports                                    | todo        |         |
+| S14 | PDF reports                                    | in-progress |         |
 | S15 | Eval suite                                     | todo        |         |
 | S16 | Security and observability pass                | todo        |         |
 | S17 | UC6 Dashboard summary                          | todo        |         |
@@ -136,3 +136,11 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - NOT done (needs `ANTHROPIC_API_KEY`): live smoke of demo prompts 4 and 5, and E11 (the 14-day rule, vendor-notes cited, no emails, no `list_orders` call). Record the tools called and the answer here when it runs. S08, S09, S10, S11 live checks are still pending too.
 - Deviations: D-S13-1 (chunk merge keeps the heading, index-based keep rule, all queries cached, 0.35 floor). The Voyage account is on the no-payment-method limit of 3 requests per minute: a live uncached question can fail with 429, so run `npm run ingest -- --warm-cache` before the demo and add a payment method if possible.
 - Next: once the key exists, `/next S08` first, then finish the S09 to S13 live checks, then S13 can be marked done. S14 (PDF reports) can proceed without either key.
+
+### S14 – 2026-12-03 (in progress: live chat smoke pending)
+
+- Built: `reports/` (`escape.ts`, `svgCharts.ts` with line, horizontal and vertical bar charts, `templates/` for sales_summary, inventory_status, returns_analysis and order_list with shared print CSS, `generatePdf.ts` with one lazy shared Chromium, `cleanup.ts`), `services/reportService.ts` (`collect`, `buildHtml`, `generate`, `list`, `getFile`), `routes/reports.ts` (`GET /api/reports`, `GET /api/reports/:id/download`, mounted behind auth), the `generate_pdf_report` tool (registry now has 10 tools; the report artifact and the model result carry the real link), server startup cleanup plus hourly runs and browser close on shutdown, the Reports page with a Bearer-token download button, and `lib/downloadFile.ts` shared with `ReportArtifact`. New `LIMITS` entries (`reportPdfTimeoutMs`, `reportToolTimeoutMs`, `reportCleanupIntervalMs`, and a few more), `daysOfCover()` and `trendGrain()` in `definitions.ts`, and an optional per-tool `timeoutMs`. `puppeteer` ^26 installed.
+- Verified: typecheck, lint, unit tests (239 backend with 24 new in `reports/reports.test.ts`, 39 frontend with 3 new for the Reports page) and the 5 Playwright smoke tests pass. Tests cover: sales_summary HTML shows last month's revenue from `expected.json`; a real PDF starts with `%PDF` and is made in under 5 s (about 0.5 s warm); analyst order_list has no customer names (checked against admin names); another user's download and an expired report both return 404; cleanup keeps live reports; the tool's artifact matches its result and a bad range returns no link. I rendered the sales PDF to PNG: layout, charts and the ₹ glyph look right.
+- NOT done (needs `ANTHROPIC_API_KEY`): the live smoke "Create a PDF sales summary for last month." and the returns question followed by "Export that as a PDF report." Also TODO-FOR-ME §5 (open one PDF by eye). S08 to S13 live checks are still pending too.
+- Deviations: D-S14-1 (per-tool timeout, definitions helpers, inventory report is a snapshot, category order counts).
+- Next: once the key exists, `/next S08` first, then finish the S09 to S14 live checks. S15 (eval suite) needs the key for its real runs; its code and cases can be written without it.
