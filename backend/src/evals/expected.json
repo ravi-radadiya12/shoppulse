@@ -142,7 +142,10 @@
       "reorderLevel": 23
     }
   ],
-  "zeroStockProducts": ["Kanjivaram Silk Saree", "Georgette Party Dress"],
+  "zeroStockProducts": [
+    "Kanjivaram Silk Saree",
+    "Georgette Party Dress"
+  ],
   "returnRate": {
     "lastMonth": {
       "returns": 43,
