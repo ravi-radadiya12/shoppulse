@@ -25,7 +25,7 @@
     "format": "prettier --write .",
     "test": "npm run test --workspaces --if-present",
     "test:e2e": "playwright test",
-    "evals": "echo \"not implemented yet (S15)\"",
+    "evals": "tsx backend/src/evals/run.ts",
     "evals:retrieval": "tsx backend/src/evals/retrievalCheck.ts",
     "smoke:chat": "tsx backend/src/scripts/smokeChat.ts",
     "env:check": "node scripts/check-env.mjs"

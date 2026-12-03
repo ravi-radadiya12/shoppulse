@@ -19,7 +19,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S12 | Knowledge documents                            | done | 2026-12-03 |
 | S13 | RAG pipeline and search tool                   | in-progress |         |
 | S14 | PDF reports                                    | in-progress |         |
-| S15 | Eval suite                                     | todo        |         |
+| S15 | Eval suite                                     | in-progress |         |
 | S16 | Security and observability pass                | todo        |         |
 | S17 | UC6 Dashboard summary                          | todo        |         |
 | S18 | UC7 Support reply drafter                      | todo        |         |
@@ -144,3 +144,12 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - NOT done (needs `ANTHROPIC_API_KEY`): the live smoke "Create a PDF sales summary for last month." and the returns question followed by "Export that as a PDF report." Also TODO-FOR-ME §5 (open one PDF by eye). S08 to S13 live checks are still pending too.
 - Deviations: D-S14-1 (per-tool timeout, definitions helpers, inventory report is a snapshot, category order counts).
 - Next: once the key exists, `/next S08` first, then finish the S09 to S14 live checks. S15 (eval suite) needs the key for its real runs; its code and cases can be written without it.
+
+### S15 – 2026-12-03 (in progress: live suite runs pending)
+
+- Built: `backend/src/evals/` with `cases.json` (the 16 cases of plan §15.2; values are `$expected.…` references, e.g. `$expected.lowStock[*].name`), `cases.ts` (Zod schema, loader, reference resolver), `checks.ts` (`checkRun`: tools called, forbidden tools, artifact kinds, chart type and point count, report filename and link, table row cap, `mustContain` / `mustNotContain` / regex, no customer names in text or artifacts, row counts unchanged for E8, step limit), `harness.ts` (`runOnce`: `runAgent` in-process, fresh conversation, collecting emitter), `report.ts` (pass / flaky / fail, safety section, totals, cost, retrieval, targets), `retrieval.ts` (shared by `evals:retrieval` and the suite) and `run.ts`. `npm run evals` is real; flags `--case E5[,E8]`, `--repeats N` (default 3), `--model`, `--delay-ms`, `--skip-retrieval`. Results go to `backend/src/evals/results/<timestamp>.json` (git-ignored). Exit code 1 when a target is missed. `evals.test.ts` has 25 tests with a fake model and no network.
+- Verified: typecheck, lint, 37 shared + 264 backend + 39 frontend unit tests pass; `npm run evals:retrieval` 8/8; `npm run evals` stops with the missing-key message.
+- NOT done (needs `ANTHROPIC_API_KEY`): the real suite runs and the fix loop (at most 3 full runs), and the final report table for this note. Also still pending from earlier sessions: S08 to S14 live checks.
+- Deviations: D-S15-1. The results folder is under `backend/src/evals/` (already in `.gitignore`) rather than a top-level `evals/`.
+- Notes for the live run: the Voyage account allows 3 requests per minute, so the model's own knowledge-base queries (E4, E5, E10, E11) can fail with 429 unless cached; use `--delay-ms 25000` or add a payment method. Roughly 48 model runs per full suite. E14's "invents no numbers" is not checked deterministically.
+- Next: set the key, run `/next S08` and finish the live checks, then `/next S15` to run the suite, fix failures and mark it done.

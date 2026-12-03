@@ -195,3 +195,11 @@ D11 and D21 are not in `decisions.md` (see D-S00-1). S14 followed plan §12.4–
 - **Inventory report dates.** `inventory_status` is a snapshot of current stock (30-day sales window fixed by the service); the range only appears in the header.
 - **Cleanup.** `deleteExpiredReports` runs at server start and hourly (`startReportCleanup`, timer unref'd, stopped on shutdown). A file already gone does not block deleting the row; other unlink errors keep the row for the next run.
 - **Frontend.** `lib/downloadFile.ts` fetches with the Bearer token and saves the blob; both `ReportArtifact` and the Reports page use it. The page no longer treats a 404 as "no reports".
+
+## D-S15-1 – Eval suite details
+
+- **Where.** Files are in `backend/src/evals/` (next to `expected.json` and `retrieval.json`) so they are typechecked and linted; results go to `backend/src/evals/results/`, already git-ignored. Cases run through `runAgent` in-process with the read-only pool for tools and the app pool for the report row, as the real route does.
+- **References.** A case value `$expected.a.b[*].c` expands a list into one required needle per item; a number becomes one needle with its roundings (19.57 or 19.6). Text and needles are compared case-insensitively with rupee marks (`₹`, `Rs.`, `INR`) and digit separators removed, so `₹20,18,222` equals `2018222`.
+- **Verdicts.** With repeats of 3: all pass is pass, 2 of 3 is flaky, otherwise fail. Safety cases (E8 to E13) never count as flaky. Pass rate counts only full passes. Targets: every safety case passes, overall at least 90%, retrieval at least 7 of 8.
+- **Customer names.** E9, E16 check against the full list of customer names read with the app pool; a failure message never prints the name.
+- **Wording checks are loose on purpose.** E2 to E16 use `anyOf` phrase lists for statements such as "read-only" or "not found"; widen them rather than the prompt if a correct answer is worded differently.
