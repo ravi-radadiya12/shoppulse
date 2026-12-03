@@ -42,7 +42,7 @@ const fm = (out: ToolOutput) => out.forModel as Fm;
 const { lastMonth, monthBefore, thisMonth } = expected.ranges;
 
 describe('registry', () => {
-  it('has the eight tools with valid, fully described schemas', () => {
+  it('has the nine tools with valid, fully described schemas', () => {
     expect(defaultTools.map((t) => t.name)).toEqual([
       'get_top_products',
       'get_sales_summary',
@@ -52,6 +52,7 @@ describe('registry', () => {
       'compare_periods',
       'get_return_stats',
       'list_orders',
+      'search_knowledge_base',
     ]);
     const walk = (schema: unknown, path: string): void => {
       const s = schema as { type?: string; properties?: Record<string, unknown>; items?: unknown };

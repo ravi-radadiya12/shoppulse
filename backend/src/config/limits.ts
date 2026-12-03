@@ -11,8 +11,27 @@ export const LIMITS = Object.freeze({
   maxRangeDays: 366,
   knowledgeTopK: 8,
   knowledgeDefaultTopK: 4,
-  /** Placeholder; tuned in S13. */
-  knowledgeMinScore: 0.3,
+  /**
+   * Cosine similarity floor for search results. Tuned in S13 with voyage-4: the best chunk for the
+   * 8 retrieval questions scores 0.53 to 0.73, off-topic questions score about 0.20 to 0.23.
+   */
+  knowledgeMinScore: 0.35,
+  /** Chunker (plan §11.2): token estimate is chars / 4. */
+  ragChunkMaxTokens: 350,
+  ragChunkOverlapTokens: 50,
+  ragChunkMinTokens: 40,
+  ragCharsPerToken: 4,
+  /** Voyage embedding calls. Documents: up to 1,000 texts per request; 64 keeps requests small. */
+  embedBatchSize: 64,
+  embedDocTimeoutMs: 30_000,
+  embedDocMaxAttempts: 4,
+  /** Queries run inside a tool call (toolTimeoutMs = 8s), so they get a short budget. */
+  embedQueryTimeoutMs: 3_000,
+  embedQueryMaxAttempts: 2,
+  embedRetryBaseDelayMs: 500,
+  queryCacheMaxEntries: 500,
+  /** Voyage voyage-4 price per million tokens (USD), checked 2026-12-03; free allowance applies. */
+  voyagePricePerMillionTokensUsd: 0.06,
   chatRequestsPerMinutePerUser: 15,
   concurrentChatsPerUser: 2,
   maxReportRows: 500,

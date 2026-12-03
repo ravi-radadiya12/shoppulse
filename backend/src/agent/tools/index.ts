@@ -7,6 +7,7 @@ import { getReturnStats } from './getReturnStats.js';
 import { getSalesSummary } from './getSalesSummary.js';
 import { getTopProducts } from './getTopProducts.js';
 import { listOrders } from './listOrders.js';
+import { searchKnowledgeBase } from './searchKnowledgeBase.js';
 import type { RegisteredTool } from './types.js';
 
 /** The tool registry. Later sessions add their tools here. */
@@ -19,6 +20,7 @@ export const defaultTools: readonly RegisteredTool[] = [
   comparePeriods,
   getReturnStats,
   listOrders,
+  searchKnowledgeBase,
 ];
 
 export function toolMap(tools: readonly RegisteredTool[]): Map<string, RegisteredTool> {

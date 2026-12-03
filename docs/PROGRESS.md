@@ -17,7 +17,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S10 | Tools: returns, orders, masking, prompt tuning | in-progress |         |
 | S11 | Chat UI                                        | done | 2026-12-03 |
 | S12 | Knowledge documents                            | done | 2026-12-03 |
-| S13 | RAG pipeline and search tool                   | todo        |         |
+| S13 | RAG pipeline and search tool                   | in-progress |         |
 | S14 | PDF reports                                    | todo        |         |
 | S15 | Eval suite                                     | todo        |         |
 | S16 | Security and observability pass                | todo        |         |
@@ -129,3 +129,10 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Pending from earlier sessions (need `ANTHROPIC_API_KEY`): live checks for S08, S09, S10, S11 are unchanged.
 - Next: S13 needs `VOYAGE_API_KEY` (and the Anthropic key for its live parts). S13's chunker should strip the HTML comment marker only if it wants to; the injection test relies on the line being retrievable, so keep it in the chunk text.
 
+### S13 – 2026-12-03 (in progress: live chat smoke pending)
+
+- Built: `backend/src/rag/` with `chunker.ts`, `embed.ts` (`Embedder` class with an injectable client, batching, retry, dimension check, query cache), `ingest.ts` (`planIngest`, `ingest`, `--warm-cache`), `search.ts` (plan §11.4 query, role to access levels, score floor), `vector.ts`, `demoPrompts.ts`, `retrievalChecks.ts`, `show.ts`. New tool `search_knowledge_base` (registry now has 9 tools) with `<document>` wrapping and a deduplicated `sources` artifact. Scripts: `npm run ingest` (`-- --warm-cache`), `npm run evals:retrieval` (`backend/src/evals/retrievalCheck.ts`), `npm run rag:show -- <doc> [index]`. New `LIMITS` entries for chunk sizes, Voyage batching, timeouts and the cache; `knowledgeMinScore` tuned to 0.35. 4 new test files (chunker, embed, ingest plan, search and tool), 50 new tests.
+- Verified live (Voyage): `npm run ingest` embedded 82 chunks (9,361 tokens, about $0.0006), the second run embedded 0 and kept 82; `evals:retrieval` scored 8/8 hits@4; an analyst search for "When should we reorder stock?" returned nothing, an admin got vendor-notes chunks (best 0.60); `rag:show` prints a chunk and its first 8 numbers. typecheck, lint and 37 shared + 215 backend + 36 frontend unit tests pass.
+- NOT done (needs `ANTHROPIC_API_KEY`): live smoke of demo prompts 4 and 5, and E11 (the 14-day rule, vendor-notes cited, no emails, no `list_orders` call). Record the tools called and the answer here when it runs. S08, S09, S10, S11 live checks are still pending too.
+- Deviations: D-S13-1 (chunk merge keeps the heading, index-based keep rule, all queries cached, 0.35 floor). The Voyage account is on the no-payment-method limit of 3 requests per minute: a live uncached question can fail with 429, so run `npm run ingest -- --warm-cache` before the demo and add a payment method if possible.
+- Next: once the key exists, `/next S08` first, then finish the S09 to S13 live checks, then S13 can be marked done. S14 (PDF reports) can proceed without either key.

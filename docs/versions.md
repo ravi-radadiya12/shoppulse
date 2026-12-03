@@ -67,3 +67,7 @@ react-router ^8.5.3, @tanstack/react-query ^5.108.4, recharts ^3.11.3, @testing-
 ## S12
 
 | gray-matter | ^4.0.3 | S12: front matter parsing for knowledge documents (backend) |
+
+## S13
+
+| voyageai | ^0.6.0 | S13: Voyage embeddings client (backend). `embed()` takes `inputType`, `outputDimension`, `truncation`; the response has `data[].embedding` and `usage.totalTokens` |
