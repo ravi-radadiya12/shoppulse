@@ -18,7 +18,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S11 | Chat UI                                        | done | 2026-12-03 |
 | S12 | Knowledge documents                            | done | 2026-12-03 |
 | S13 | RAG pipeline and search tool                   | done | 2026-12-03 |
-| S14 | PDF reports                                    | in-progress |         |
+| S14 | PDF reports                                    | done | 2026-12-03 |
 | S15 | Eval suite                                     | in-progress |         |
 | S16 | Security and observability pass                | in-progress |         |
 | S17 | UC6 Dashboard summary                          | in-progress |         |
@@ -144,11 +144,14 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Deviations: D-S13-1 (chunk merge keeps the heading, index-based keep rule, all queries cached, 0.35 floor). The Voyage account is on the no-payment-method limit of 3 requests per minute: a live uncached question can fail with 429, so run `npm run ingest -- --warm-cache` before the demo and add a payment method if possible.
 - Next: `/next` resumes S14 (live PDF smoke), then S15 to S18 live checks; S08 can be closed with its own smoke.
 
-### S14 – 2026-12-03 (in progress: live chat smoke pending)
+### S14 – 2026-12-03
 
 - Built: `reports/` (`escape.ts`, `svgCharts.ts` with line, horizontal and vertical bar charts, `templates/` for sales_summary, inventory_status, returns_analysis and order_list with shared print CSS, `generatePdf.ts` with one lazy shared Chromium, `cleanup.ts`), `services/reportService.ts` (`collect`, `buildHtml`, `generate`, `list`, `getFile`), `routes/reports.ts` (`GET /api/reports`, `GET /api/reports/:id/download`, mounted behind auth), the `generate_pdf_report` tool (registry now has 10 tools; the report artifact and the model result carry the real link), server startup cleanup plus hourly runs and browser close on shutdown, the Reports page with a Bearer-token download button, and `lib/downloadFile.ts` shared with `ReportArtifact`. New `LIMITS` entries (`reportPdfTimeoutMs`, `reportToolTimeoutMs`, `reportCleanupIntervalMs`, and a few more), `daysOfCover()` and `trendGrain()` in `definitions.ts`, and an optional per-tool `timeoutMs`. `puppeteer` ^26 installed.
 - Verified: typecheck, lint, unit tests (239 backend with 24 new in `reports/reports.test.ts`, 39 frontend with 3 new for the Reports page) and the 5 Playwright smoke tests pass. Tests cover: sales_summary HTML shows last month's revenue from `expected.json`; a real PDF starts with `%PDF` and is made in under 5 s (about 0.5 s warm); analyst order_list has no customer names (checked against admin names); another user's download and an expired report both return 404; cleanup keeps live reports; the tool's artifact matches its result and a bad range returns no link. I rendered the sales PDF to PNG: layout, charts and the ₹ glyph look right.
 - NOT done (needs `ANTHROPIC_API_KEY`): the live smoke "Create a PDF sales summary for last month." and the returns question followed by "Export that as a PDF report." Also TODO-FOR-ME §5 (open one PDF by eye). S08 to S13 live checks are still pending too.
+- Live smoke (2026-12-03, `claude-haiku-5-5`, about $0.002 in total): "Create a PDF sales summary for last month." called `generate_pdf_report` once (sales_summary, 2026-11-01 to 2026-11-30) and returned a `report` artifact and the link; eval cases E6 and E7 pass. Two-turn flow (returns question, then "Export that as a PDF report.") called `compare_periods`, `get_return_stats` x2 and `search_knowledge_base`, then `generate_pdf_report` (returns_analysis for November) with a report artifact. The "NOT done" line below is now superseded; only TODO-FOR-ME §5 (open one PDF by eye) remains for the human.
+- Fix found while verifying: `npm run evals` never exited after a run that generated a PDF, because the shared Chromium stayed open. `evals/run.ts` now calls `closeBrowser()` before `closePools()`.
+- Model quirk seen (not fixed): in the returns answer Haiku wrote "Defect returns rose from 10 to 9" (wrong verb for a fall). The numbers come from the tool; the wording is a prompt-tuning candidate for S15.
 - Deviations: D-S14-1 (per-tool timeout, definitions helpers, inventory report is a snapshot, category order counts).
 - Next: once the key exists, `/next S08` first, then finish the S09 to S14 live checks. S15 (eval suite) needs the key for its real runs; its code and cases can be written without it.
 

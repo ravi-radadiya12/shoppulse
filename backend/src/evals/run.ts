@@ -17,6 +17,7 @@ import { LIMITS } from '../config/limits.js';
 import { closePools, pool, readonlyPool } from '../db/index.js';
 import { demoToday } from '../domain/definitions.js';
 import { logger } from '../logger.js';
+import { closeBrowser } from '../reports/generatePdf.js';
 import { loadCases, loadExpected, resolveCase } from './cases.js';
 import { checkRun, type CheckContext } from './checks.js';
 import { runOnce } from './harness.js';
@@ -178,4 +179,7 @@ main()
     console.error(err instanceof Error ? err.message : err);
     process.exitCode = 1;
   })
-  .finally(() => closePools());
+  .finally(async () => {
+    await closeBrowser();
+    await closePools();
+  });
