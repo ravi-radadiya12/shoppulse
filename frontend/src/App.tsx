@@ -1,9 +1,10 @@
-import { Navigate, Route, Routes } from 'react-router';
+import { Route, Routes } from 'react-router';
 import { RequireAuth } from './components/RequireAuth';
 import { AppShell } from './components/layout/AppShell';
 import { Customers } from './pages/Customers';
 import { Dashboard } from './pages/Dashboard';
 import { Login } from './pages/Login';
+import { NotFound } from './pages/NotFound';
 import { Orders } from './pages/Orders';
 import { Products } from './pages/Products';
 import { Reports } from './pages/Reports';
@@ -25,7 +26,7 @@ export function App() {
           </Route>
         </Route>
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

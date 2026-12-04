@@ -199,7 +199,7 @@ export function generateDataset(today: string): Dataset {
     let email = `${first}.${last}@example.com`.toLowerCase();
     if (emails.has(email)) email = `${first}.${last}${i + 1}@example.com`.toLowerCase();
     emails.add(email);
-    const phone = `+91 9${rng.int(100, 999)}${rng.int(10_000, 99_999)}`;
+    const phone = `+91 9${rng.int(100, 999)}${rng.int(100_000, 999_999)}`;
     return { name: `${first} ${last}`, email, phone, city: city.name, state: city.state };
   });
   const customerWeight = customerBase.map(() => 0.2 + rng.next() ** 3 * 4);
