@@ -63,6 +63,8 @@ React chat UI  ->  POST /api/chat (Express, streamed)
 
 The model never touches the database directly, every tool is an ordinary validated backend function, and every tool runs with the logged-in user's permissions. Layout: `shared/` (Zod contracts), `backend/` (API, agent, RAG, reports, seed, evals), `frontend/` (React), `knowledge/` (RAG documents), `e2e/` (Playwright). More in `docs/`.
 
+For a plain-language walkthrough of all the AI code (agent loop, tools, RAG, guardrails, reports, chat UI, evals, MCP) and how it connects end to end, see [`docs/ai/README.md`](docs/ai/README.md).
+
 ## Scripts (run from the repo root)
 
 | Command                                                       | What it does                                                    |
