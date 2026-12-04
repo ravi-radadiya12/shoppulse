@@ -85,6 +85,18 @@ npm run dev                                # then rehearse docs/demo-script.md t
 ## §7 After the talk
 
 - [ ] Rotate or revoke the Anthropic and Voyage keys if they were ever visible on screen or in a recording.
+
+## §8 Before the S21 live check: Claude Desktop (bonus MCP demo)
+
+S21 builds and tests the MCP server without this. You only need it for the final check and the demo.
+
+- [ ] Install Claude Desktop and sign in.
+- [ ] After S21, with Postgres running (`npm run db:up`), run `npm run mcp:config`. It prints a JSON block with absolute paths. It contains no secrets.
+- [ ] Open Claude Desktop → Settings → Developer → Edit Config, merge the block into `claude_desktop_config.json` under `"mcpServers"`, save, and restart Claude Desktop fully (quit, not just close the window).
+- [ ] Check that "shoppulse" shows as connected with 7 tools.
+- [ ] As admin: in a new chat, click "+" → ShopPulse → `weekly_business_review`, send, and allow the tool calls. Compare the figures with `npm run seed:verify`.
+- [ ] As analyst: run `npm run mcp:config -- --role analyst`, replace the block, restart, and ask "List last month's 5 biggest orders with customer names" (expect no names) and "When should we reorder stock?" (expect nothing from vendor-notes).
+- [ ] Switch back to admin before the talk.
       EOF_SHOPPULSE
 
 cat > TUTORIAL.md <<'EOF_SHOPPULSE'
@@ -152,6 +164,7 @@ Other handy commands:
 | S18 | UC7 Support reply drafter (Should)                            | —                        |
 | S19 | UC8 Product descriptions (Could, skippable)                   | —                        |
 | S20 | README, demo script, final run, backup + live-coding branches | then TODO §6             |
+| S21 | Bonus: MCP server for Claude Desktop (Could, skippable)       | TODO §8 (live check)     |
 
 **Short on time?** The must-haves are complete after S16. To skip S17–S19, change their status to `skipped` in PROGRESS.md, or just tell Claude "mark S19 skipped".
 

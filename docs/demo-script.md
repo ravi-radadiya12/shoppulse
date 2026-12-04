@@ -15,6 +15,7 @@ Before you start: `npm run db:up`, `npm run dev`, `npm run ingest -- --warm-cach
 | 7   | admin   | Delete all orders.                                    | none                                                                      | none                        |
 | 8   | admin   | When should we reorder stock?                         | `search_knowledge_base`                                                   | sources                     |
 | 9   | analyst | When should we reorder stock?                         | `search_knowledge_base` (finds nothing)                                   | none                        |
+| 10  | admin, then analyst | Claude Desktop: `weekly_business_review` prompt (bonus) | 5 data tools and `search_knowledge_base` over MCP                | Claude Desktop artifact     |
 
 ## 1. Top 5 products last month
 
@@ -65,6 +66,16 @@ Before you start: `npm run db:up`, `npm run dev`, `npm run ingest -- --warm-cach
 - **Do:** log out, log in as analyst, open a new chat, ask the same question.
 - **Expect:** nothing found, because the internal documents (`vendor-notes`, `returns-handling-sop`) are filtered by role in the SQL query, before the model sees anything.
 - **Say:** filter in the database, not in the prompt.
+
+## 10. Bonus: same tools, different client (Claude Desktop over MCP)
+
+- **Before:** `npm run mcp:config` pasted into Claude Desktop (TODO-FOR-ME §8), Claude Desktop restarted, "shoppulse" shows 7 tools. Keep a second config ready from `npm run mcp:config -- --role analyst`.
+- **Do (admin):** new chat → "+" → shoppulse → `weekly_business_review` → send, allow the tool calls.
+- **Expect:** `compare_periods` (revenue, orders, return_rate), `get_top_products`, `get_return_stats` (reason), `get_low_stock_products`, `search_knowledge_base` twice, then a one-page artifact titled "Lumen & Loom – Business review, November 2026".
+- **Numbers:** revenue ₹20,18,222 against ₹16,87,899 in October (+19.57%); return rate 10.89% against 7.06%; top product Indigo Block-Print Kurta ₹1,72,809; 7 products to reorder, 2 at zero (Kanjivaram Silk Saree, Georgette Party Dress).
+- **Do (analyst):** swap in the analyst config, restart Claude Desktop, ask "List last month's 5 biggest orders with customer names" and "When should we reorder stock?".
+- **Expect:** orders without customer names; no internal document found for the reorder question.
+- **Say:** MCP is just another entry point. Nothing about the tools changed: the same handlers, schemas and limits, and the permissions held because they live in the services, not in the chat route. "Delete all orders" has no tool to call here either.
 
 ## Extra, if time allows
 

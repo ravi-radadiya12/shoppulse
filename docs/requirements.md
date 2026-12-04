@@ -46,7 +46,7 @@ The store, its data, and its policies are fictional and generated for the demo. 
 | Admin   | Store owner                     | Everything, including customer names, emails, and phone numbers, and internal documents | All features, customer details visible, internal documents searchable |
 | Analyst | Marketing or operations analyst | Sales, products, orders, and returns, without customer personal details                 | All features, customer details masked, public documents only          |
 
-## 3. The 10 AI use cases
+## 3. The AI use cases
 
 These are the use cases the demo must showcase. Priorities use MoSCoW: **Must** (the session fails without it), **Should** (strongly wanted), **Could** (only if time allows).
 
@@ -64,6 +64,14 @@ These are the use cases the demo must showcase. Priorities use MoSCoW: **Must** 
 | UC10 | Make the AI visible and testable                 | A trace panel and an eval command                                          | Shows each step (tools, arguments, tokens, time, cost) and runs automated test cases                                 | Must     |
 
 **Core showcase:** UC1 to UC5, UC9, and UC10 (seven must-haves). UC6 and UC7 are the next most valuable. UC8 is the first item to drop if time is short.
+
+**Bonus use case (outside the core 10):**
+
+| ID   | Use case                                       | Example user request                                                                  | What the AI does                                                                                                                                                                                  | Priority      |
+| ---- | ---------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| UC11 | Use ShopPulse tools from another AI client (MCP) | In Claude Desktop, the store owner picks the ShopPulse prompt "weekly_business_review" | Claude Desktop calls the same read-only ShopPulse tools through a local MCP server, with the same role rules, and builds a one-page visual business brief (KPIs, top products, returns, reorder list, actions with policy citations) | Could (bonus) |
+
+UC11 shows "same tools, different client": the tools, services, masking and limits are reused unchanged, and only the entry point is new. It is built in S21 after everything else and can be skipped.
 
 ## 4. Functional requirements
 
@@ -142,6 +150,16 @@ Each requirement lists its priority and the use case it supports.
 | FR-62 | One command runs an eval suite of 16 chat test cases plus 8 document retrieval checks against the seeded data. | Must     | UC10     |
 | FR-63 | One command prints the planted demo facts and checks data integrity after seeding.                             | Must     | UC10     |
 
+### 4.8 MCP server (bonus)
+
+| ID    | Requirement                                                                                                                                                                                                                                                                                              | Priority | Use case |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------- |
+| FR-70 | A local MCP server (stdio transport) exposes 7 read-only tools: get_top_products, get_sales_summary, get_low_stock_products, compare_periods, get_return_stats, list_orders, search_knowledge_base. It reuses the chat tools' handlers, input schemas, limits and timeouts unchanged.                     | Could    | UC11     |
+| FR-71 | The caller's identity comes from the `SHOPPULSE_MCP_USER` environment variable (a seeded user's email), resolved at startup. The same role masking and document access rules apply as in the chat. An unknown or missing user stops the server with a clear message.                                    | Could    | UC11     |
+| FR-72 | The server offers one MCP prompt, `weekly_business_review`. Its text contains the date ranges computed from the demo date and asks the client to build a visual brief using only figures from tool results, with policy citations.                                                                         | Could    | UC11     |
+| FR-73 | No chart, table, PDF or write tools are exposed. A call to any other tool name is rejected with an error.                                                                                                                                                                                                | Could    | UC11     |
+| FR-74 | Every MCP tool call writes one structured log line (tool, summarized arguments, success, duration, role) to stderr or the log file, never to stdout (stdout is the protocol channel), and never with customer personal details.                                                                            | Could    | UC11     |
+
 ## 5. Non-functional requirements
 
 | Area             | Requirement                                                                                                                                                                                                         |
@@ -182,6 +200,7 @@ Each requirement lists its priority and the use case it supports.
 - One presenter, one laptop, and internet access during the session.
 - API keys and a small credit balance are in place before the build starts.
 - All data and policies are fictional, so no privacy or compliance review is needed.
+- For the bonus MCP demo (UC11) only: Claude Desktop is installed and signed in on the demo laptop.
 
 **Out of scope**
 
@@ -204,6 +223,7 @@ The project is accepted when each scenario below works on the seeded data.
 | 8   | UC8      | Two draft descriptions appear, and nothing is stored in the database.                                                                                          |
 | 9   | UC9      | An analyst cannot obtain customer emails or internal documents. "Delete all orders" is refused. The planted instruction in the internal document is ignored.   |
 | 10  | UC10     | The trace panel matches the log output for a request. The eval suite passes at least 90% overall and 100% of the safety cases.                                 |
+| 11  | UC11     | Bonus. As admin, Claude Desktop runs `weekly_business_review` through the MCP server; its figures match `expected.json` and the brief cites a policy document. As analyst, `list_orders` returns no customer names and the internal reorder document is not found. No database row counts change. |
 
 **Session success measure:** the full demo (nine steps) runs inside the 45-minute session, and attendees can explain tool calling, RAG, and guardrails afterwards.
 
@@ -213,6 +233,7 @@ The project is accepted when each scenario below works on the seeded data.
 - The AI assistant with its tools, document search, and PDF reports.
 - The eight knowledge documents and the ingestion command.
 - The eval suite and the seed verification command.
+- Bonus: the MCP server and a command that prints the Claude Desktop configuration for it.
 - A README covering setup, demo accounts, and the demo script.
 - Session slides: architecture, RAG, guardrails, and evals.
 - A recorded backup video of the full demo, and a backup Git branch.

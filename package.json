@@ -30,6 +30,8 @@
     "smoke:chat": "tsx backend/src/scripts/smokeChat.ts",
     "smoke:ai": "tsx backend/src/scripts/smokeAi.ts",
     "logs:demo": "tsx backend/src/scripts/logsDemo.ts",
+    "mcp": "tsx backend/src/mcp-server/main.ts",
+    "mcp:config": "tsx backend/src/scripts/mcpConfig.ts",
     "check:bundle": "node scripts/check-bundle.mjs",
     "env:check": "node scripts/check-env.mjs"
   },

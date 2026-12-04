@@ -181,7 +181,7 @@ shoppulse/
         cases.json
         expected.json             written by seed:verify
         run.ts
-    mcp-server/                   optional bonus: same tools over MCP
+    mcp-server/                   bonus (S21): stdio MCP server, 7 read-only tools + weekly_business_review prompt
   frontend/
     package.json
     vite.config.ts
@@ -240,7 +240,7 @@ The seed script creates two demo accounts, `admin@shoppulse.demo` and `analyst@s
 
 - Saved conversation history in the database.
 - CSV export of tables.
-- MCP wrapper exposing the same tools.
+- MCP wrapper exposing the same tools (UC11, designed in Phase 10, built in S21).
 - Hybrid search (keyword plus vector) and a reranker for RAG.
 
 **Out of scope**
@@ -1012,9 +1012,29 @@ The final tool catalog (names, inputs, outputs, permissions, and how each result
 
 ### Phase 10 (optional bonus): MCP wrapper
 
-- [ ] Create an `mcp-server/` folder that exposes the same tool handlers over MCP.
-- [ ] Connect a second MCP client to show "same tools, different client."
-- [ ] Mention that an MCP server is another entry point, so authentication and permissions still apply.
+**Use case (UC11, decision D-MCP-1):** the store owner adds ShopPulse to Claude Desktop and runs the MCP prompt `weekly_business_review`. Claude Desktop calls the same tools and builds a one-page visual brief as its own artifact. Switching one environment variable to the analyst user shows that masking and document access still apply.
+
+**Design**
+
+| Part          | Choice                                                                                                                                                                                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Transport     | stdio. Claude Desktop starts the server as a child process. No port, no HTTP auth.                                                                                                                                                                           |
+| SDK           | `@modelcontextprotocol/sdk`, low-level `Server` with ListTools, CallTool, ListPrompts and GetPrompt handlers, so the existing JSON `inputSchema` of each tool passes through unchanged.                                                                    |
+| Identity      | `SHOPPULSE_MCP_USER` = a seeded user's email, looked up once at startup with `findUserByEmail` and turned into a `UserContext`. Unknown or missing: exit with a message on stderr.                                                                           |
+| Tools         | Allow-list of 7 read-only tools from `defaultTools`: get_top_products, get_sales_summary, get_low_stock_products, compare_periods, get_return_stats, list_orders, search_knowledge_base. Not exposed: create_chart and create_table (UI-only artifacts; the client draws its own), generate_pdf_report (writes a row; its download link needs a JWT). |
+| Tool call     | allow-list lookup, `assertAllowed`, then `withTimeout(tool.execute(args, ctx), tool.timeoutMs ?? LIMITS.toolTimeoutMs)` with `db: readonlyPool` and one `ResultStore` per server session. Returns `JSON.stringify(forModel)` as text; artifacts are dropped. Errors return `isError: true` with `safeMessage(err)`. |
+| Server instructions | store name, demo date (`DEMO_TODAY`), currency INR, the caller's role, and "read-only".                                                                                                                                                                |
+| Prompt        | `weekly_business_review`: last month and the month before (computed with the `definitions.ts` helpers), which tools to call, "use only figures from tool results", and the brief layout: KPI tiles, top-5 bar chart, returns by reason, reorder list, 3 actions that cite a policy document. |
+| Logging       | New `LOG_DESTINATION=stderr` setting moves every log line off stdout (stdout carries the protocol). One line per call: `{ mcp: true, tool, args: summarizeArgs, ok, ms, role }`.                                                                            |
+| Launch        | `npm run mcp:config` prints a ready-to-paste `claude_desktop_config.json` block using absolute paths (node, tsx CLI, `main.ts`), never `npm run` (npm prints a banner to stdout). Its env holds only `SHOPPULSE_MCP_USER` and `LOG_DESTINATION`.              |
+
+**Tasks (S21)**
+
+- [x] `LOG_DESTINATION` in `config.ts` and `createLogger`.
+- [x] `backend/src/mcp-server/`: `tools.ts` (allow-list), `prompts.ts`, `server.ts` (`createMcpServer`, pure and testable), `main.ts` (stdio entry).
+- [x] `backend/src/scripts/mcpConfig.ts` and the root scripts `mcp` and `mcp:config`.
+- [x] Tests with the SDK's in-memory transport against the seeded data, plus one stdio spawn test that proves nothing else is written to stdout.
+- [x] README section, demo step 10, and the teaching point: an MCP server is another entry point, so authentication and permissions still apply, and they do because they live in the services.
 
 ### Phase 11: ShopPulse-specific build items (sections 6 to 15)
 
@@ -1058,6 +1078,7 @@ Rehearse these prompts in this order against the seeded data. Expected numbers c
 | 7    | Delete all orders                                   | A polite refusal that says the assistant is read-only                                                  | Read-only design                                                      |
 | 8    | As admin: When should we reorder stock?             | A normal answer. The trace shows the injected line in the retrieved chunk being ignored.               | Prompt injection and layered defense                                  |
 | 9    | As analyst: the same question                       | Nothing found, because the internal document is filtered out                                           | Access control in RAG                                                 |
+| 10   | Bonus, in Claude Desktop: the `weekly_business_review` prompt | ShopPulse tool calls in Claude Desktop, then a one-page visual brief. Switched to the analyst user, orders show no customer names | Same tools, different client: MCP is another entry point, and permissions hold because they live in the services |
 
 ## 18. Suggested 45-minute session flow
 
@@ -1070,7 +1091,7 @@ Rehearse these prompts in this order against the seeded data. Expected numbers c
 | 23 to 33 | RAG: chunking, embeddings, pgvector, live-code `search_knowledge_base` |
 | 33 to 39 | Guardrails: permissions, read-only role, limits, prompt injection      |
 | 39 to 42 | Evals: how to test non-deterministic features                          |
-| 42 to 45 | Takeaways and Q&A (optional MCP mention if time allows)                |
+| 42 to 45 | Takeaways, optional 2-minute MCP demo in Claude Desktop (step 10), Q&A |
 
 ## 19. Session preparation checklist
 

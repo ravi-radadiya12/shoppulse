@@ -25,6 +25,7 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 | S18 | UC7 Support reply drafter                      | done | 2026-12-03 |
 | S19 | UC8 Product description drafter                | done | 2026-12-03 |
 | S20 | README, demo script, final verification        | done | 2026-12-04 |
+| S21 | Bonus: MCP server for Claude Desktop           | done | 2026-12-04 |
 
 ## Handoff notes
 
@@ -233,4 +234,14 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Live spend for the whole session: about $0.10.
 - Known: on a free Voyage account (3 requests per minute) a full eval run needs `--delay-ms 25000` (about 25 minutes). Unrelated uncommitted layout edits in six `frontend/src` files (not mine) were left out of every commit.
 - Action for the human: TODO-FOR-ME §6 (set `DEMO_TODAY`, rehearse, record a backup capture, open one PDF by eye).
+
+### S21 – 2026-12-04
+
+- Specified first in the same conversation (user decision D-MCP-1): UC11, FR-70 to FR-74, acceptance 11, plan Phase 10, TODO §8 and this session file. Those doc changes are part of this commit.
+- Built: `backend/src/mcp-server/` (`tools.ts` 7-tool allow-list, `prompts.ts` `weekly_business_review`, `server.ts` `createMcpServer` on the low-level SDK `Server`, `main.ts` stdio entry), `backend/src/scripts/mcpConfig.ts`, root scripts `mcp` and `mcp:config`, `LOG_DESTINATION` and `SHOPPULSE_MCP_USER` in `config.ts`, `consoleFd()` in `logger.ts`. Package `@modelcontextprotocol/sdk` ^1.32.2.
+- Deviation (D-S21-1): the prompt uses the full previous calendar month (`lastMonth(lastMonth(today).from)`), because `definitions.monthBefore()` gives 1 to 30 October; the test against `expected.json` caught it.
+- Tests: 23 new (allow-list, prompt dates, config and logger fd, in-memory client against the seeded DB, row counts unchanged, stdio spawn with the development logger, refusal to start). Live (`RUN_LIVE=1`, 2 Voyage queries): analyst never gets an internal document, admin gets `vendor-notes`. Totals: 37 shared + 344 backend (2 live skipped by default) + 54 frontend.
+- Manual check: the `mcp:config` command and args, run with `cwd: /` and only the two env vars (as Claude Desktop does), answered `compare_periods` with ₹20,18,222 vs ₹16,87,899 (+19.57%), logs on stderr, clean exit on stdin close.
+- Pending (needs TODO §8): the Claude Desktop live check, admin `weekly_business_review` and the analyst role switch. Not run.
+- Docs: README section and troubleshooting entry, CLAUDE.md commands, demo-script step 10, plan Phase 10 ticked, versions.md.
 

@@ -13,6 +13,10 @@ const envSchema = z.object({
   FRONTEND_ORIGIN: z.string().url().default('http://localhost:5173'),
   LOG_FILE: z.string().min(1).optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  /** Console log stream. The MCP stdio server needs `stderr`: its stdout carries the protocol. */
+  LOG_DESTINATION: z.enum(['stdout', 'stderr']).default('stdout'),
+  /** S21: the seeded user (email) the MCP server acts as. */
+  SHOPPULSE_MCP_USER: z.string().email().optional(),
   DEMO_TODAY: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   POSTGRES_USER: z.string().min(1),
   POSTGRES_PASSWORD: z.string().min(1),

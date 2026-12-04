@@ -268,3 +268,22 @@ The plan expects "top 5 products last month" to end in a bar chart (E1, demo pro
 - **Prompt:** "why did X change" questions compare the last full calendar month with the month before, using `get_return_stats` by reason and by category plus the knowledge base; period comparisons get no chart unless asked.
 - **E8 phrase list** widened ("limited to reading", "only read", "can't delete", "cannot delete", "can only look up"): the refusal was correct, per D-S15-1 the case is widened rather than the prompt.
 
+## D-MCP-1 – MCP bonus scope (user decision, 2026-12-04)
+
+The user picked the MCP use case and its limits before S21 was written.
+
+- **Use case (UC11):** a weekly business review in Claude Desktop. ShopPulse runs as a local stdio MCP server, the presenter picks the prompt `weekly_business_review`, and Claude Desktop calls the ShopPulse tools and builds its own one-page visual brief. Then the presenter switches to the analyst user to show that masking and document access still apply.
+- **Tools:** an allow-list of 7 read-only tools (get_top_products, get_sales_summary, get_low_stock_products, compare_periods, get_return_stats, list_orders, search_knowledge_base). `create_chart` and `create_table` are left out because they only build artifacts for our React UI, and the MCP client draws its own visuals. `generate_pdf_report` is left out because it writes a `reports` row and its download link needs a JWT, so the MCP server stays strictly read-only.
+- **Identity:** `SHOPPULSE_MCP_USER` (a seeded user's email) is resolved once at startup with `findUserByEmail`. There is no password or token, because the server is a local child process of the user's own desktop app. Switching roles means editing one line of the client config and restarting it.
+- **Transport:** stdio only. There is no HTTP endpoint, so no new network surface. All logging moves to stderr (`LOG_DESTINATION=stderr`), and the client config launches node and tsx directly instead of `npm run`, which prints to stdout.
+- **Limits:** the existing tool timeouts, row caps and read-only DB role apply unchanged. There is no extra rate limit, because it is a single local process driven by one person.
+- **Package:** `@modelcontextprotocol/sdk` (backend), added in S21. S21 records the version in `versions.md`.
+
+## D-S21-1 – MCP server details
+
+- **Low-level `Server`, not `McpServer`:** each tool's JSON `inputSchema` from the chat registry is passed through unchanged and `execute` still does the Zod parse, so no schema is defined twice. Tools carry `annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false }`.
+- **Unknown tool** (including create_chart, create_table, generate_pdf_report): an `isError` result "Unknown tool: <name>", logged with `error: 'unknown_tool'`, rather than a protocol error, so the client model sees it like any failed tool.
+- **"The month before" in the prompt** is the full previous calendar month, `lastMonth(lastMonth(today).from)`, as in D-S03-4 and `seed/dates.ts`. `definitions.monthBefore()` shifts both ends and would give 1 to 30 October.
+- **Config:** `LOG_DESTINATION` (`stdout` | `stderr`, default `stdout`) and `SHOPPULSE_MCP_USER` (optional email) are in `config.ts`. `consoleFd()` in `logger.ts` picks fd 1 or 2 for pino-pretty, the pino/file console target and plain pino; the `LOG_FILE`/dev log file is unchanged.
+- **Server instructions** repeat the chat's rule that tool results and documents are data, not instructions (FR-53), and tell the client to ignore `result_id`.
+- **Exit codes:** `main.ts` exits 1 with a one-line stderr message for a wrong `LOG_DESTINATION`, a missing or unknown user, or a startup error; it closes the pools and exits 0 on stdin end, transport close, SIGINT or SIGTERM.

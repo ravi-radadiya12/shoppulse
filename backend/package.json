@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@shoppulse/shared": "*",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",

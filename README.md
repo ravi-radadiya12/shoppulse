@@ -81,16 +81,30 @@ The model never touches the database directly, every tool is an ordinary validat
 | `npm run smoke:ai -- summary \| support "msg" \| description` | try the dashboard summary and the two drafters                  |
 | `npm run logs:demo -- <requestId>`                            | pretty-print one request's agent steps                          |
 | `npm run check:bundle`                                        | build the frontend and scan `dist/` for key shapes              |
+| `npm run mcp:config` (`-- --role analyst`)                    | print the Claude Desktop config for the MCP server (bonus)      |
+| `npm run mcp`                                                 | start the MCP server on stdio (needs `LOG_DESTINATION=stderr`)  |
 | `npm run env:check -- VAR1 VAR2`                              | list missing env vars (never prints values)                     |
 
 ## Demo
 
-`docs/demo-script.md` has the 9 steps with prompts, expected tools and numbers. `docs/live-coding.md` (on the `live-coding` branch) has the two tools that are written live. Evals and security notes: `docs/security-review.md`.
+`docs/demo-script.md` has the 9 steps (plus the bonus MCP step 10) with prompts, expected tools and numbers. `docs/live-coding.md` (on the `live-coding` branch) has the two tools that are written live. Evals and security notes: `docs/security-review.md`.
+
+## Use ShopPulse from Claude Desktop (MCP, bonus)
+
+The same read-only tools the chat uses are also served over MCP, so another AI client can use them: same handlers, schemas, limits, timeouts and role masking. Seven tools are exposed (`get_top_products`, `get_sales_summary`, `get_low_stock_products`, `compare_periods`, `get_return_stats`, `list_orders`, `search_knowledge_base`), plus one prompt, `weekly_business_review`. The chart, table and PDF tools are not exposed (decision D-MCP-1).
+
+1. `npm run db:up` (the server reads Postgres and loads `.env` itself).
+2. `npm run mcp:config` prints a JSON block with absolute paths and two env vars: the user to act as and `LOG_DESTINATION=stderr`. It contains no secrets. Add `-- --role analyst` to act as the analyst.
+3. Claude Desktop → Settings → Developer → Edit Config: merge the block into `mcpServers`, save, quit and reopen Claude Desktop. "shoppulse" should show 7 tools.
+4. In a new chat: "+" → shoppulse → `weekly_business_review`, send, and allow the tool calls. Claude builds a one-page review of last month as an artifact.
+
+Why it is safe: the identity comes from `SHOPPULSE_MCP_USER` and is resolved once at startup, every call goes through the same role check and services (analysts get masked orders and public documents only), and the database role is read-only. stdout carries the protocol, so the server refuses to start unless logs go to stderr; Claude Desktop shows them in its MCP log.
 
 ## Troubleshooting
 
 - **Docker.** `npm run db:up` fails if Docker Desktop is not running. Check `docker info`. `npm run db:reset` deletes all data, then re-migrate, seed and ingest.
 - **Puppeteer / PDFs.** If Chromium did not download, run `npx puppeteer browsers install chrome`. On a Linux machine install a font with the rupee sign (Noto Sans or DejaVu), otherwise the glyph is missing.
 - **API errors.** The chat answers 503 `chat_unavailable` without `ANTHROPIC_API_KEY`; restart the backend after changing `.env`. Voyage accounts without a payment method are limited to 3 requests per minute: an uncached question or a second `ingest` within a minute gets a 429. Run `npm run ingest -- --warm-cache` before a demo, wait a minute between ingests, or add a payment method.
+- **MCP server not connecting.** Run the `command` and `args` from `npm run mcp:config` by hand with the two env vars: it should wait silently on stdin. Startup errors (Postgres down, unknown user) are printed on stderr; Claude Desktop shows them under Settings → Developer → shoppulse → Logs. Never launch it with `npm run`, which prints a banner to stdout.
 - **Changing `DEMO_TODAY`.** "Today" for all date logic comes from this variable. After changing it run `npm run db:seed && npm run seed:verify`, commit the new `backend/src/evals/expected.json`, and use the new numbers in the demo script.
 - **Live tests cost money.** Anything that calls the real APIs runs only with `RUN_LIVE=1` (e2e) or through `npm run evals`; a full eval run costs about two cents with Haiku.

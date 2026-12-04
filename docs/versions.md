@@ -75,3 +75,7 @@ react-router ^8.5.3, @tanstack/react-query ^5.108.4, recharts ^3.11.3, @testing-
 ## S14
 
 | puppeteer | ^26.0.0 | S14: HTML to PDF (backend). Chrome 158 is downloaded by its install script into `~/.cache/puppeteer`; `page.pdf` takes `format`, `printBackground`, `displayHeaderFooter`, `footerTemplate` (`pageNumber`/`totalPages` classes), `margin`, `timeout` |
+
+## S21
+
+| @modelcontextprotocol/sdk | ^1.32.2 | S21: MCP server over stdio (backend). Low-level `Server` (`server/index.js`) with `setRequestHandler(ListToolsRequestSchema \| CallToolRequestSchema \| ListPromptsRequestSchema \| GetPromptRequestSchema, …)`, `ServerOptions.instructions`, `StdioServerTransport`; tests use `Client`, `InMemoryTransport.createLinkedPair()` (`inMemory.js`) and `StdioClientTransport` (`client/stdio.js`, `env`, `cwd`, `stderr: 'pipe'`). Peer zod `^3.25 \|\| ^4.0` |

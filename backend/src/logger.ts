@@ -57,6 +57,11 @@ function scrubValue(value: unknown, depth: number): unknown {
   return out;
 }
 
+/** File descriptor for console logs: 1 (stdout) by default, 2 (stderr) for the MCP stdio server. */
+export function consoleFd(destination: 'stdout' | 'stderr' = config.LOG_DESTINATION): 1 | 2 {
+  return destination === 'stderr' ? 2 : 1;
+}
+
 export function createLogger(destination?: DestinationStream, level = config.LOG_LEVEL) {
   const options: LoggerOptions = {
     level,
@@ -73,6 +78,7 @@ export function createLogger(destination?: DestinationStream, level = config.LOG
     },
   };
   if (destination) return pino(options, destination);
+  const fd = consoleFd();
   const file = logFilePath();
   const fileTarget = file
     ? [{ target: 'pino/file', level, options: { destination: file, mkdir: true } }]
@@ -80,18 +86,20 @@ export function createLogger(destination?: DestinationStream, level = config.LOG
   if (config.NODE_ENV === 'development') {
     return pino({
       ...options,
-      transport: { targets: [{ target: 'pino-pretty', level, options: {} }, ...fileTarget] },
+      transport: {
+        targets: [{ target: 'pino-pretty', level, options: { destination: fd } }, ...fileTarget],
+      },
     });
   }
   if (fileTarget.length > 0) {
     return pino({
       ...options,
       transport: {
-        targets: [{ target: 'pino/file', level, options: { destination: 1 } }, ...fileTarget],
+        targets: [{ target: 'pino/file', level, options: { destination: fd } }, ...fileTarget],
       },
     });
   }
-  return pino(options);
+  return pino(options, pino.destination(fd));
 }
 
 export const logger = createLogger();

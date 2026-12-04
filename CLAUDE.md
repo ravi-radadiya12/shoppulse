@@ -48,6 +48,8 @@ docs/       specs, plan, decisions, progress, session files
 | `npm run evals` / `evals:retrieval`              | eval suite / retrieval checks                                    |
 | `npm run smoke:chat -- --role admin "question"`  | stream one real chat request in the terminal                     |
 | `npm run env:check -- VAR1 VAR2`                 | lists missing env vars (never prints values)                     |
+| `npm run mcp:config -- --role admin`             | print the Claude Desktop config for the MCP server (S21)         |
+| `npm run mcp`                                    | MCP server on stdio (needs `LOG_DESTINATION=stderr`)             |
 
 ## Coding rules
 
