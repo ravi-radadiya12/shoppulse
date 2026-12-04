@@ -25,7 +25,7 @@ function ArtifactView({ artifact }: { artifact: Artifact }) {
 /** Model text is rendered as markdown with raw HTML disabled (react-markdown's default). */
 export function MarkdownText({ text }: { text: string }) {
   return (
-    <div className="prose-chat text-sm leading-relaxed [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2 [&_table]:my-2 [&_table]:text-xs [&_td]:border [&_td]:border-slate-200 [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-100 [&_th]:px-2 [&_th]:py-1 [&_ul]:list-disc [&_ul]:pl-5">
+    <div className="prose-chat min-w-0 break-words text-sm leading-relaxed [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2 [&_table]:my-2 [&_table]:text-xs [&_td]:border [&_td]:border-slate-200 [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-100 [&_th]:px-2 [&_th]:py-1 [&_ul]:list-disc [&_ul]:pl-5">
       <Markdown
         remarkPlugins={[remarkGfm]}
         components={{

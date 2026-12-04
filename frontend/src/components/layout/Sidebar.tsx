@@ -15,7 +15,7 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () =>
 
   return (
     <aside
-      className={`${open ? 'block' : 'hidden'} w-full shrink-0 border-b border-slate-200 bg-white p-4 md:block md:w-56 md:border-r md:border-b-0`}
+      className={`${open ? 'block' : 'hidden'} w-full shrink-0 border-b border-slate-200 bg-white p-4 md:block md:w-56 md:overflow-y-auto md:border-r md:border-b-0`}
     >
       <div className="mb-1 text-lg font-semibold">{APP_NAME}</div>
       <div className="mb-4 text-xs text-slate-500">Lumen &amp; Loom</div>

@@ -46,7 +46,7 @@ export function DataTable<Row>({
               <th
                 key={col.key}
                 scope="col"
-                className={`px-3 py-2 font-semibold ${RIGHT_ALIGNED.has(col.type ?? 'text') ? 'text-right' : ''}`}
+                className={`whitespace-nowrap px-3 py-2 font-semibold ${RIGHT_ALIGNED.has(col.type ?? 'text') ? 'text-right' : ''}`}
               >
                 {col.header}
               </th>

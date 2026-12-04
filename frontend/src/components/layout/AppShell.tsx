@@ -8,6 +8,10 @@ interface LocationState {
   notice?: string;
 }
 
+/**
+ * Fixed-height app shell: the window never scrolls. The main area and the chat
+ * panel each scroll on their own, so a long chat cannot stretch the page.
+ */
 export function AppShell() {
   const [chatOpen, setChatOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -15,11 +19,11 @@ export function AppShell() {
   const notice = (location.state as LocationState | null)?.notice;
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 md:flex-row">
-      <div id="main-nav">
+    <div className="flex h-dvh flex-col overflow-hidden bg-slate-50 text-slate-900 md:flex-row">
+      <div id="main-nav" className="shrink-0 md:flex">
         <Sidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <TopBar
           chatOpen={chatOpen}
           onToggleChat={() => setChatOpen((v) => !v)}
@@ -27,7 +31,7 @@ export function AppShell() {
           onToggleMenu={() => setMenuOpen((v) => !v)}
         />
         <div className="flex min-h-0 flex-1">
-          <main className="min-w-0 flex-1 p-4 md:p-6">
+          <main className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
             {notice ? (
               <p
                 role="status"

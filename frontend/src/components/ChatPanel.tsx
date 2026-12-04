@@ -4,7 +4,11 @@ import { Composer } from './chat/Composer';
 import { MessageList } from './chat/MessageList';
 import { TracePanel } from './chat/TracePanel';
 
-/** Docked at 420px on desktop, full screen on mobile. State stays while the panel is closed. */
+/**
+ * Full screen on mobile, a 420px sheet over the right edge on tablets and small
+ * laptops, docked beside the content from xl up (the content reflows around it).
+ * State stays while the panel is closed.
+ */
 export function ChatPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { state, send, stop, retry, newChat } = useChatStream();
   const [showTrace, setShowTrace] = useState(false);
@@ -15,7 +19,7 @@ export function ChatPanel({ open, onClose }: { open: boolean; onClose: () => voi
   return (
     <aside
       aria-label="Chat assistant"
-      className="fixed inset-0 z-30 flex flex-col bg-white md:static md:inset-auto md:w-[420px] md:shrink-0 md:border-l md:border-slate-200"
+      className="fixed inset-0 z-30 flex min-h-0 flex-col bg-white md:left-auto md:w-[420px] md:border-l md:border-slate-200 md:shadow-xl xl:static xl:h-full xl:shrink-0 xl:shadow-none"
     >
       <div className="flex items-center justify-between gap-1 border-b border-slate-200 px-4 py-3">
         <h2 className="text-base font-semibold">Assistant</h2>

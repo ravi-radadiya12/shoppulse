@@ -22,10 +22,10 @@ export function Dashboard() {
   const loading = kpis.isPending;
 
   return (
-    <div className="space-y-4">
+    <div className="@container space-y-4">
       <h1 className="text-xl font-semibold">Dashboard</h1>
       {kpis.error ? <ErrorNote message="Could not load the KPIs." /> : null}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2 @4xl:grid-cols-4">
         <KpiCard
           label="Revenue"
           loading={loading}
@@ -55,11 +55,11 @@ export function Dashboard() {
       <div id="dashboard-summary-slot" data-testid="summary-slot">
         <SummaryCard role={role} from={k?.from} to={k?.to} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-2">
         <RevenueChart role={role} rangeFrom={k?.from} rangeTo={k?.to} />
         <TopProductsChart role={role} from={k?.from} to={k?.to} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 @5xl:grid-cols-2">
         <LowStockTable role={role} />
         <RecentOrders role={role} />
       </div>
