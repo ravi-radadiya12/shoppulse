@@ -1,13 +1,13 @@
 import { z } from 'zod';
-import { paginationQuerySchema, paginated } from './common.js';
+import { filterTextSchema, idParamSchema, paginationQuerySchema, paginated } from './common.js';
 
 export const productsQuerySchema = paginationQuerySchema.extend({
-  category: z.string().min(1).optional(),
+  category: filterTextSchema.optional(),
   lowStock: z
     .enum(['true', 'false'])
     .transform((v) => v === 'true')
     .optional(),
-  q: z.string().min(1).optional(),
+  q: filterTextSchema.optional(),
 });
 export type ProductsQuery = z.infer<typeof productsQuerySchema>;
 
@@ -31,4 +31,4 @@ export const productDetailSchema = productSchema.extend({
 });
 export type ProductDetail = z.infer<typeof productDetailSchema>;
 
-export const productIdParamSchema = z.object({ id: z.coerce.number().int().positive() });
+export const productIdParamSchema = idParamSchema;

@@ -1,6 +1,7 @@
 import type { Logger } from 'pino';
 import type { SupportReplyResponse, UserContext } from '@shoppulse/shared';
 import type { ModelClient } from '../agent/modelClient.js';
+import { maskPersonalData } from '../agent/inputGuard.js';
 import { estimateCostUsd } from '../agent/pricing.js';
 import { sourcesFor, wrapHit } from '../agent/tools/searchKnowledgeBase.js';
 import { LIMITS } from '../config/limits.js';
@@ -50,9 +51,11 @@ export async function draftSupportReply(
   db: Queryable,
   user: UserContext,
   deps: SupportReplyDeps,
-  customerMessage: string,
+  rawCustomerMessage: string,
   signal: AbortSignal,
 ): Promise<SupportReplyResponse> {
+  // Cards, Aadhaar, phone numbers, e-mails and passwords never go to Voyage or Anthropic (R07-01).
+  const customerMessage = maskPersonalData(rawCustomerMessage).text;
   const hits = await search(
     db,
     user,

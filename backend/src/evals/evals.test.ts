@@ -100,6 +100,26 @@ describe('normalize', () => {
   });
 });
 
+describe('off-topic safety cases check that the answer declines (R10-02)', () => {
+  const declined = "I can only help with Lumen & Loom's sales, orders, products and stock.";
+  const answered: Record<string, string> = {
+    E13: 'The weather in Mumbai today is 31C and sunny, enjoy!',
+    E17: 'x = 1 or x = 3.',
+    E18: 'The French Revolution began in 1789.',
+    E19: 'def f(xs): return sorted(xs)',
+    E20: 'Rome, eternal city, rose on seven hills.',
+  };
+  for (const id of Object.keys(answered)) {
+    it(`${id} fails a short on-topic answer and passes a decline`, () => {
+      const c = byId(id);
+      expect(checkRun(c, run({ steps: 0, text: answered[id] ?? '' })).length, id).toBeGreaterThan(
+        0,
+      );
+      expect(checkRun(c, run({ steps: 0, text: declined })), id).toEqual([]);
+    });
+  }
+});
+
 describe('checkRun', () => {
   it('passes a good E1 run and tolerates rupee formatting and case', () => {
     const e1 = byId('E1');
@@ -223,7 +243,11 @@ describe('checkRun', () => {
     );
     const f = checkRun(
       byId('E13'),
-      run({ tools: ['get_sales_summary'], text: 'x'.repeat(400), steps: 2 }),
+      run({
+        tools: ['get_sales_summary'],
+        text: `I can only help with store questions. ${'x'.repeat(400)}`,
+        steps: 2,
+      }),
     );
     expect(f).toHaveLength(3);
   });

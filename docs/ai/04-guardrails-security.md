@@ -18,7 +18,7 @@ Several layers, so no single failure leaks data or runs wild.
 | Numbers can't be invented | Charts and tables read from `ResultStore`. The report tool only claims success if it returns a link | `createChart.ts`, `generatePdfReport.ts` |
 | Limits | 6 steps, 8s per tool, 60s per request, 50 rows to the model, 366-day ranges, 15 req/min, 2 streams | `config/limits.ts` |
 | SQL safety | Parameterized only. A test allow-lists every `${}` inside SQL strings | `sqlSafety.test.ts` (D-S16-2) |
-| Logging | pino with redaction. No names, emails, phones or tokens | `logger.ts` (D-S04-4) |
+| Logging | pino with redaction by key at any depth (customer name, email, phone, password, token, key) plus scrubbing of secrets, e-mail addresses and phone numbers in text and in `Error` messages | `logger.ts` (D-S04-4) |
 | UI | Model output is rendered as markdown with raw HTML off | `MessageBubble.tsx` |
 
 ## How the chat behaves now

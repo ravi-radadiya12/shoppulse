@@ -84,6 +84,34 @@ describe('draftSupportReply (seeded vector table)', () => {
     expect(model.requests[0]?.tools).toEqual([]);
   });
 
+  it('masks card, phone, Aadhaar and e-mail before search and prompt (R07-01)', async () => {
+    const vector = await vectorOf('return-policy', 0);
+    let embeddedQuery = '';
+    const model = fakeModel([() => reply([text('Draft')])]);
+    await draftSupportReply(
+      readonlyPool,
+      adminUser,
+      {
+        model,
+        modelName: 'claude-haiku-5-5',
+        log: quietLog,
+        search: {
+          embedQuery: (q: string) => {
+            embeddedQuery = q;
+            return Promise.resolve(vector);
+          },
+        },
+      },
+      'Return my kurta. Card 4111 1111 1111 1111, phone 9876543210, Aadhaar 2345 6789 0123, mail a.b@example.com',
+      signal,
+    );
+    const sent = JSON.stringify(model.requests[0]?.messages) + embeddedQuery;
+    for (const leak of ['4111', '9876543210', '2345 6789 0123', 'a.b@example.com']) {
+      expect(sent, leak).not.toContain(leak);
+    }
+    expect(embeddedQuery).toContain('[card number]');
+  });
+
   it('cites return-policy for a return-policy question', async () => {
     const vector = await vectorOf('return-policy', 0);
     const model = fakeModel([() => reply([text('Draft')])]);

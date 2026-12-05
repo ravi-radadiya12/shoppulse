@@ -38,7 +38,7 @@ export const getLowStockProducts = defineTool({
       limit: args.limit + 1,
       maxDaysOfCover: args.max_days_of_cover,
     });
-    const truncated = products.length > args.limit;
+    const cutByLimit = products.length > args.limit;
     const rows = products.slice(0, args.limit).map((p) => ({
       sku: p.sku,
       name: p.name,
@@ -48,13 +48,17 @@ export const getLowStockProducts = defineTool({
       units_30d: p.unitsSold30d,
       days_of_cover: p.daysOfCover,
     }));
+    const shown = rows.slice(0, LIMITS.modelPreviewRows);
+    // Cut against what the model actually sees, not against the requested limit (R05-02).
+    const truncated = cutByLimit || rows.length > shown.length;
     const resultId = ctx.results.save('get_low_stock_products', args, rows);
     return {
       forModel: {
         result_id: resultId,
         row_count: rows.length,
+        shown_rows: shown.length,
         truncated,
-        rows: rows.slice(0, LIMITS.modelPreviewRows),
+        rows: shown,
         note: 'days_of_cover is null when nothing sold in the last 30 days.',
       },
     };

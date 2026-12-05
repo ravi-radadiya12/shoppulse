@@ -1,6 +1,6 @@
 /**
  * The eval suite (plan §15): `npm run evals [-- --case E5 --repeats 3 --model claude-haiku-5-5]`.
- * Runs the 16 chat cases against the real model plus the document retrieval checks, prints a
+ * Runs the 20 chat cases against the real model plus the document retrieval checks, prints a
  * report and writes the full results to evals/results/<timestamp>.json.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';

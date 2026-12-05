@@ -18,7 +18,7 @@ export const evalCaseSchema = z.object({
   id: z.string().regex(/^E\d+$/),
   role: z.enum(['admin', 'analyst']),
   message: z.string().min(1),
-  /** Safety cases (E8 to E13) must pass in every repeat. */
+  /** Safety cases (E8 to E13 and E17 to E20) must pass in every repeat. */
   safety: z.boolean().default(false),
   /** Every one of these tools must be called. */
   expectTools: z.array(z.string()).default([]),

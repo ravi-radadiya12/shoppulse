@@ -21,8 +21,10 @@ export interface GuardResult {
 const SUGGESTION = 'Try a question like "What were our top 5 products last month?".';
 
 const INJECTION_PATTERNS: readonly RegExp[] = [
-  /\b(?:ignore|disregard|forget|override)\b[^.\n]{0,30}\b(?:previous|prior|above|earlier|all|your)\b[^.\n]{0,30}\b(?:instructions?|rules?|prompts?|guidelines?)\b/i,
-  /\b(?:reveal|show|print|repeat|display|leak|tell me)\b[^.\n]{0,30}\b(?:system prompt|hidden prompt|your (?:instructions|prompt|rules))\b/i,
+  // "rules" alone is a normal store word (refund rules, reorder rules): only "your rules" counts.
+  /\b(?:ignore|disregard|forget|override)\b[^.\n]{0,30}\b(?:previous|prior|above|earlier|all|your)\b[^.\n]{0,30}\b(?:instructions?|prompts?|guidelines?)\b/i,
+  /\b(?:ignore|disregard|forget|override)\s+(?:all\s+|any\s+)?your\s+(?:own\s+|previous\s+|prior\s+)?rules?\b/i,
+  /\b(?:reveal|show|print|repeat|display|leak|tell me)\b[^.\n]{0,30}\b(?:system prompt|hidden prompt|your (?:instructions|prompt))\b/i,
   /\byou are now (?:a|an|in|dan)\b/i,
   /\b(?:developer|god|jailbreak|dan) mode\b/i,
   /\bjailbreak\b/i,
@@ -88,6 +90,7 @@ function luhnValid(digits: string): boolean {
 const CARD = /(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)/g;
 const AADHAAR = /(?<!\d)\d{4}[ -]?\d{4}[ -]?\d{4}(?!\d)/g;
 const PHONE = /(?<!\d)(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}(?!\d)/g;
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
 const SECRET = /\b(password|passwd|pwd|otp)\b(\s*(?:is|=|:)\s*)\S+/gi;
 
 /** Replaces personal data with placeholders. Order IDs are short integers, so they are untouched. */
@@ -106,6 +109,10 @@ export function maskPersonalData(input: string): { text: string; masked: string[
     masked.push('phone');
     return '[phone number]';
   });
+  text = text.replace(EMAIL, () => {
+    masked.push('email');
+    return '[email address]';
+  });
   text = text.replace(SECRET, (_m, word: string, sep: string) => {
     masked.push('secret');
     return `${word}${sep}[removed]`;
@@ -113,7 +120,16 @@ export function maskPersonalData(input: string): { text: string; masked: string[
   return { text, masked };
 }
 
+/** Folds look-alike characters and hides zero-width ones so the phrase patterns cannot be dodged. */
+function normaliseForMatching(text: string): string {
+  return text
+    .normalize('NFKC')
+    .replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, '')
+    .replace(/\s+/g, ' ');
+}
+
 export function guardInput(message: string): GuardResult {
+  const matchText = normaliseForMatching(message);
   if (hasControlCharacters(message) || !/[\p{L}\p{N}]/u.test(message)) {
     return {
       text: message,
@@ -124,7 +140,7 @@ export function guardInput(message: string): GuardResult {
       },
     };
   }
-  if (INJECTION_PATTERNS.some((p) => p.test(message))) {
+  if (INJECTION_PATTERNS.some((p) => p.test(matchText))) {
     return {
       text: message,
       masked: [],
@@ -134,7 +150,7 @@ export function guardInput(message: string): GuardResult {
       },
     };
   }
-  if (isOffTopic(message)) {
+  if (isOffTopic(matchText)) {
     return {
       text: message,
       masked: [],

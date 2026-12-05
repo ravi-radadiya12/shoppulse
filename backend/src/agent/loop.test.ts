@@ -190,6 +190,29 @@ describe('runAgent', () => {
     expect(all).toContain('cut off');
   });
 
+  it('drops a tool_use cut off by max_tokens so the stored history stays valid (R04-02)', async () => {
+    const model = fakeModel([
+      say(reply([text('Let me'), toolUse('tu_1', 'echo', { n: 1 })], 'max_tokens')),
+    ]);
+    const t = setup(model);
+    const outcome = await runAgent(t.deps, t.input(), t.emit);
+    expect(outcome.status).toBe('completed');
+    const last = t.conversation.messages.at(-1)!;
+    expect(last.role).toBe('assistant');
+    expect(JSON.stringify(last.content)).not.toContain('tool_use');
+  });
+
+  it('never stores an empty assistant message after a refusal (R04-03)', async () => {
+    const model = fakeModel([say(reply([], 'refusal'))]);
+    const t = setup(model);
+    const outcome = await runAgent(t.deps, t.input(), t.emit);
+    expect(outcome.status).toBe('completed');
+    const last = t.conversation.messages.at(-1)!;
+    expect(last.role).toBe('assistant');
+    expect(Array.isArray(last.content) && last.content.length > 0).toBe(true);
+    expect(types(t.events)).toContain('text');
+  });
+
   it('retries rate-limit errors twice, then reports a model error', async () => {
     const fail = () => {
       throw new RateLimitError(429, undefined, 'rate limited', new Headers());

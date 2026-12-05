@@ -26,7 +26,9 @@ const schema = z.object({
   value_format: z
     .enum(['currency', 'number', 'percent'])
     .default('number')
-    .describe('currency for rupees, percent for fractions like 0.12, number otherwise'),
+    .describe(
+      'currency for rupees, percent only for fractions like 0.12 (not for fields already in percent, such as share_pct: use number), number otherwise',
+    ),
 });
 
 export const createChart = defineTool({

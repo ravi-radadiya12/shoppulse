@@ -20,9 +20,10 @@ for (const line of text.split(/\r?\n/)) {
   values.set(m[1], m[2].trim().replace(/^(['"])(.*)\1$/, '$2'));
 }
 
+/** `.env.example` placeholders in any spelling (`__PASTE_RANDOM_1__`, `**PASTE_RANDOM_1**`). */
 const missing = names.filter((n) => {
   const v = values.get(n);
-  return !v || v.includes('__PASTE') || v.includes('__CHOOSE');
+  return !v || /PASTE_RANDOM|CHOOSE_DEMO/.test(v);
 });
 
 if (missing.length === 0) {

@@ -147,7 +147,7 @@ Each requirement lists its priority and the use case it supports.
 | ----- | -------------------------------------------------------------------------------------------------------------- | -------- | -------- |
 | FR-60 | A trace panel shows each agent step live: model, tools with arguments, tokens, duration, and estimated cost.   | Must     | UC10     |
 | FR-61 | Structured logs record every step without storing secrets or customer personal details.                        | Should   | UC10     |
-| FR-62 | One command runs an eval suite of 16 chat test cases plus 8 document retrieval checks against the seeded data. | Must     | UC10     |
+| FR-62 | One command runs an eval suite of 20 chat test cases plus 8 document retrieval checks against the seeded data. | Must     | UC10     |
 | FR-63 | One command prints the planted demo facts and checks data integrity after seeding.                             | Must     | UC10     |
 
 ### 4.8 MCP server (bonus)

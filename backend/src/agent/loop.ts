@@ -61,6 +61,8 @@ export interface AgentOutcome {
 export const STEP_LIMIT_MESSAGE = 'I could not finish within the step limit.';
 export const MAX_TOKENS_NOTE =
   '\n\n_(The answer was cut off because it reached the length limit.)_';
+export const EMPTY_ANSWER_NOTE =
+  'I could not produce an answer to that. Please rephrase and try again.';
 const MODEL_ERROR_MESSAGE = 'The assistant is temporarily unavailable. Please try again.';
 
 /** Rate limits, overload (529), other 5xx and network failures are worth retrying. */
@@ -236,6 +238,15 @@ export async function runAgent(
 
     if (!wantsTools) {
       if (response.stopReason === 'max_tokens') emit({ type: 'text', delta: MAX_TOKENS_NOTE });
+      // History must stay valid for the next request: no tool_use without a tool_result (R04-02) and
+      // no empty assistant message, e.g. after a refusal (R04-03).
+      const kept = response.content.filter((b) => b.type !== 'tool_use');
+      const hasText = kept.some((b) => b.type === 'text' && b.text.trim().length > 0);
+      if (!hasText) {
+        emit({ type: 'text', delta: EMPTY_ANSWER_NOTE });
+        kept.push({ type: 'text', text: EMPTY_ANSWER_NOTE });
+      }
+      messages[messages.length - 1] = { role: 'assistant', content: kept };
       deps.store.commit(input.conversation, messages);
       return { status: 'completed', trace };
     }

@@ -158,7 +158,7 @@ Other handy commands:
 | S12 | 8 knowledge documents (+ injection line)                      | —                        |
 | S13 | RAG: chunk, embed, ingest, search tool                        | **TODO §4 (Voyage key)** |
 | S14 | PDF reports + reports page + PDF tool                         | then TODO §5             |
-| S15 | Eval suite (16 cases + retrieval)                             | —                        |
+| S15 | Eval suite (20 cases + retrieval)                             | —                        |
 | S16 | Security + observability pass                                 | —                        |
 | S17 | UC6 AI dashboard summary (Should)                             | —                        |
 | S18 | UC7 Support reply drafter (Should)                            | —                        |
@@ -210,7 +210,7 @@ Docker image: `pgvector/pgvector:pg17`.
 ## Cost expectations
 
 - Building: live smoke tests use Haiku and only a few calls per session.
-- Evals: each full run (16 cases × 3 repeats) should stay well under $1 with Haiku. S15 caps itself at 3 full runs.
+- Evals: each full run (20 cases × 3 repeats) should stay well under $1 with Haiku. S15 caps itself at 3 full runs.
 - Embeddings: about $0.
 - Keep the Console spend limit on.
   EOF_SHOPPULSE

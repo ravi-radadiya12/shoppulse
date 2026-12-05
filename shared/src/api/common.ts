@@ -7,6 +7,20 @@ export type ErrorResponse = z.infer<typeof errorResponseSchema>;
 
 export const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
 
+/** Largest value of a Postgres `integer` column; bigger ids can never match and make Postgres error. */
+export const PG_INT_MAX = 2_147_483_647;
+
+/** Id in a URL path: a positive integer that fits a Postgres `integer`. */
+export const idParamSchema = z.object({
+  id: z.coerce.number().int().positive().max(PG_INT_MAX),
+});
+
+/** Free-text filter: non-empty, and no NUL byte (Postgres rejects it in text values). */
+export const filterTextSchema = z
+  .string()
+  .min(1)
+  .refine((v) => !v.includes('\u0000'), 'Must not contain a NUL character');
+
 export const dateRangeQuerySchema = z.object({ from: isoDateSchema, to: isoDateSchema });
 
 export const paginationQuerySchema = z.object({

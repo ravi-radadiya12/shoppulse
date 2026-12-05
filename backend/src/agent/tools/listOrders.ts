@@ -54,14 +54,17 @@ export const listOrders = defineTool({
       payment_method: o.paymentMethod,
       ...(o.customerName !== undefined ? { customer_name: o.customerName } : {}),
     }));
+    const shown = rows.slice(0, LIMITS.modelPreviewRows);
     const resultId = ctx.results.save('list_orders', args, rows);
     return {
       forModel: {
         result_id: resultId,
         total_count: page.totalCount,
         row_count: rows.length,
-        truncated: page.totalCount > rows.length,
-        rows: rows.slice(0, LIMITS.modelPreviewRows),
+        shown_rows: shown.length,
+        // Cut against what the model actually sees, not against the requested limit (R05-02).
+        truncated: page.totalCount > shown.length,
+        rows: shown,
       },
     };
   },

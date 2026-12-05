@@ -3,6 +3,7 @@ import { closePools, readonlyPool } from '../../db/index.js';
 import expected from '../../evals/expected.json' with { type: 'json' };
 import { ResultStore } from '../resultStore.js';
 import { adminUser, analystUser, silentLog } from '../testing.js';
+import { inferColumnType } from './createTable.js';
 import { defaultTools, toolDefinitionsForModel } from './index.js';
 import type { RegisteredTool, ToolContext, ToolOutput } from './types.js';
 
@@ -436,6 +437,23 @@ describe('create_table', () => {
 });
 
 describe('get_return_stats', () => {
+  it('shows share_pct as plain percent-unit numbers through create_table, not x100 (R05-01)', async () => {
+    const ctx = makeCtx();
+    const stats = fm(
+      await run(
+        'get_return_stats',
+        { from: lastMonth.from, to: lastMonth.to, group_by: 'reason' },
+        ctx,
+      ),
+    );
+    const out = await run('create_table', { result_id: stats.result_id, title: 'Reasons' }, ctx);
+    const table = out.artifacts?.[0];
+    if (table?.kind !== 'table') throw new Error('expected table');
+    expect(table.columns.find((c) => c.key === 'share_pct')?.type).toBe('number');
+    expect(inferColumnType('share_pct', [12.3, 5])).toBe('number');
+    expect(inferColumnType('return_rate', [0.123])).toBe('percent');
+  });
+
   it('matches the planted return rate for last month', async () => {
     const out = fm(
       await run('get_return_stats', { from: lastMonth.from, to: lastMonth.to, group_by: 'reason' }),
@@ -448,6 +466,14 @@ describe('get_return_stats', () => {
 });
 
 describe('list_orders', () => {
+  it('sets truncated against the rows the model sees, not the requested limit (R05-02)', async () => {
+    const out = fm(await run('list_orders', { from: lastMonth.from, to: lastMonth.to, limit: 50 }));
+    expect(out.rows.length).toBe(20);
+    expect(out.row_count).toBeGreaterThan(20);
+    expect(out.truncated).toBe(true);
+    expect(out.shown_rows).toBe(20);
+  });
+
   const hasKey = (value: unknown, keys: RegExp): boolean => {
     if (Array.isArray(value)) return value.some((v) => hasKey(v, keys));
     if (value && typeof value === 'object') {

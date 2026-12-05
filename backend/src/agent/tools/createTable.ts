@@ -17,7 +17,9 @@ export function inferColumnType(key: string, values: unknown[]): ColumnType {
   if (numeric && (/_inr$/.test(key) || /^(revenue|total|price|aov|refund)/.test(key))) {
     return 'currency';
   }
-  if (numeric && /(_rate|_pct|_percent|^share|_share)$/.test(key)) return 'percent';
+  // `percent` columns hold fractions (0.12). Fields named *_pct or *_percent are already in percent
+  // units (12.3), so they stay plain numbers; otherwise 12.3 would show as 1,230% (R05-01).
+  if (numeric && /(_rate|^share|_share)$/.test(key)) return 'percent';
   if (numeric) return 'number';
   if (present.length > 0 && present.every((v) => typeof v === 'string' && ISO_DATE.test(v))) {
     return 'date';

@@ -1,3 +1,4 @@
+import { maskPersonalData } from './inputGuard.js';
 import { EMPTY_USAGE, estimateCostUsd, type TokenUsage } from './pricing.js';
 
 export interface ToolTrace {
@@ -49,12 +50,12 @@ export class Trace {
   }
 }
 
-/** `key=value` pairs for scalar arguments; long strings are cut so logs stay small. */
+/** `key=value` pairs for scalar arguments; strings are masked for personal data and cut so logs stay small. */
 export function summarizeArgs(input: unknown): string {
   if (typeof input !== 'object' || input === null) return '';
   return Object.entries(input)
     .map(([key, value]) => {
-      if (typeof value === 'string') return `${key}=${value.slice(0, 40)}`;
+      if (typeof value === 'string') return `${key}=${maskPersonalData(value).text.slice(0, 40)}`;
       if (typeof value === 'number' || typeof value === 'boolean') return `${key}=${value}`;
       return `${key}=…`;
     })

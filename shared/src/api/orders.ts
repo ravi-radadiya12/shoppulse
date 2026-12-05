@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import {
+  filterTextSchema,
+  idParamSchema,
   isoDateSchema,
   orderStatusSchema,
   paginationQuerySchema,
@@ -13,8 +15,8 @@ export const ordersQuerySchema = paginationQuerySchema.extend({
   status: orderStatusSchema.optional(),
   from: isoDateSchema.optional(),
   to: isoDateSchema.optional(),
-  city: z.string().min(1).optional(),
-  q: z.string().min(1).optional(),
+  city: filterTextSchema.optional(),
+  q: filterTextSchema.optional(),
 });
 export type OrdersQuery = z.infer<typeof ordersQuerySchema>;
 
@@ -56,4 +58,4 @@ export const orderDetailSchema = orderSummarySchema.extend({
 });
 export type OrderDetail = z.infer<typeof orderDetailSchema>;
 
-export const orderIdParamSchema = z.object({ id: z.coerce.number().int().positive() });
+export const orderIdParamSchema = idParamSchema;

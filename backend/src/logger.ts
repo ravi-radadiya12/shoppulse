@@ -19,6 +19,7 @@ export function logFilePath(): string | undefined {
 export const REDACT_PATHS = [
   'req.headers.authorization',
   'req.headers.cookie',
+  'req.headers["x-api-key"]',
   'res.headers["set-cookie"]',
   'password',
   'token',
@@ -43,18 +44,54 @@ const SECRET_PATTERNS: RegExp[] = [
   /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g, // JWTs
 ];
 
+const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
+const PHONE_PATTERN = /(?<!\d)(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}(?!\d)/g;
+
 export function scrubSecrets(text: string): string {
   return SECRET_PATTERNS.reduce((acc, pattern) => acc.replace(pattern, '[redacted]'), text);
 }
 
-function scrubValue(value: unknown, depth: number): unknown {
-  if (typeof value === 'string') return scrubSecrets(value);
+/** Secrets plus e-mail addresses and phone numbers that appear inside free text. */
+export function scrubText(text: string): string {
+  return scrubSecrets(text)
+    .replace(EMAIL_PATTERN, '[redacted]')
+    .replace(PHONE_PATTERN, '[redacted]');
+}
+
+/** Keys whose value is personal data or a credential, at any depth and in any casing style. */
+const SENSITIVE_KEY =
+  /(?:e-?mail|phone|mobile|password|passwd|token|authorization|api[-_]?key|secret|cookie)$/i;
+const CUSTOMER_NAME_KEY = /^(?:customer|user|shopper|buyer)[_-]?name$/i;
+const NAME_PARENT_KEY = /customer|user|shopper|buyer/i;
+const MAX_SCRUB_DEPTH = 10;
+
+function isPlainObject(value: object): boolean {
+  const proto = Object.getPrototypeOf(value) as unknown;
+  return proto === Object.prototype || proto === null;
+}
+
+function scrubValue(value: unknown, depth: number, parentKey = ''): unknown {
+  if (typeof value === 'string') return scrubText(value);
   if (depth <= 0 || typeof value !== 'object' || value === null) return value;
-  if (Array.isArray(value)) return value.map((v) => scrubValue(v, depth - 1));
-  if (value instanceof Error) return value;
+  if (Array.isArray(value)) return value.map((v) => scrubValue(v, depth - 1, parentKey));
+  // Errors, req and res are handled by their serializers; copying them would lose getters (R03-02).
+  if (!isPlainObject(value)) return value;
   const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(value)) out[k] = scrubValue(v, depth - 1);
+  for (const [k, v] of Object.entries(value)) {
+    const sensitive =
+      SENSITIVE_KEY.test(k) ||
+      CUSTOMER_NAME_KEY.test(k) ||
+      (k.toLowerCase() === 'name' && NAME_PARENT_KEY.test(parentKey));
+    out[k] = sensitive ? '[redacted]' : scrubValue(v, depth - 1, k);
+  }
   return out;
+}
+
+/** Error serializer that also scrubs the message and stack (R01-01). */
+function serializeError(err: unknown): unknown {
+  const plain = pino.stdSerializers.err(err as Error) as unknown as Record<string, unknown>;
+  // The std serializer returns an object with a custom prototype, so copy it into a plain one first.
+  return scrubValue({ ...plain }, MAX_SCRUB_DEPTH);
 }
 
 /** File descriptor for console logs: 1 (stdout) by default, 2 (stderr) for the MCP stdio server. */
@@ -67,12 +104,13 @@ export function createLogger(destination?: DestinationStream, level = config.LOG
     level,
     redact: { paths: REDACT_PATHS, censor: '[redacted]' },
     formatters: {
-      log: (obj) => scrubValue(obj, 6) as Record<string, unknown>,
+      log: (obj) => scrubValue(obj, MAX_SCRUB_DEPTH) as Record<string, unknown>,
     },
+    serializers: { err: serializeError },
     hooks: {
       logMethod(args, method) {
         // Scrub the message string (and printf-style string arguments).
-        const scrubbed = args.map((a) => (typeof a === 'string' ? scrubSecrets(a) : a));
+        const scrubbed = args.map((a) => (typeof a === 'string' ? scrubText(a) : a));
         return method.apply(this, scrubbed as Parameters<typeof method>);
       },
     },

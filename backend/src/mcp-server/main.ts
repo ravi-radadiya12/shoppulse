@@ -12,6 +12,7 @@ import { config } from '../config.js';
 import { closePools, pool, readonlyPool } from '../db/index.js';
 import { logger } from '../logger.js';
 import { createMcpServer } from './server.js';
+import { installProcessGuards } from './processGuards.js';
 
 function fail(message: string): never {
   process.stderr.write(`shoppulse-mcp: ${message}\n`);
@@ -47,6 +48,7 @@ async function main(): Promise<void> {
   };
   server.onclose = () => void shutdown('transport closed');
   process.stdin.on('end', () => void shutdown('stdin closed'));
+  installProcessGuards(log, shutdown);
   process.on('SIGINT', () => void shutdown('SIGINT'));
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
 
