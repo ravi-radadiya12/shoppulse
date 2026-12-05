@@ -19,7 +19,7 @@ The tasks run in order because each one relies on the ones before it. For exampl
 | R06 | RAG                                      | R05        | done | 2026-12-05 | 0/0/0/3/2 |
 | R07 | Other AI features and PDF reports        | R05        | done | 2026-12-05 | 0/0/1/6/2 |
 | R08 | MCP server                               | R05        | done | 2026-12-05 | 0/0/1/4/2 |
-| R09 | Frontend                                 | R01        | todo   |      |          |
+| R09 | Frontend                                 | R01        | done | 2026-12-05 | 0/0/2/7/4 |
 | R10 | Tests, evals and docs                    | R00–R09    | todo   |      |          |
 | R11 | Fix pass                                 | R10        | todo   |      |          |
 
