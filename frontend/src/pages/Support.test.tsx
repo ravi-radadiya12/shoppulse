@@ -88,4 +88,33 @@ describe('Support page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Draft reply' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/Could not draft/);
   });
+
+  it('lists generated drafts in a table that survives a remount, and can reopen or delete one', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      json(200, {
+        draft: 'Saved draft text',
+        sources: [{ document: 'return-policy', section: 'A' }],
+      }),
+    );
+    const first = renderPage();
+    expect(screen.getByText(/No drafts yet/)).toBeTruthy();
+    await userEvent.type(screen.getByLabelText('Customer message'), 'Where is my order?');
+    await userEvent.click(screen.getByRole('button', { name: 'Draft reply' }));
+    await screen.findByTestId('support-draft');
+    const table = screen.getByRole('table', { name: 'Past support reply drafts' });
+    expect(table.textContent).toContain('Where is my order?');
+    expect(table.textContent).toContain('Saved draft text');
+
+    first.unmount();
+    renderPage();
+    expect(screen.queryByTestId('support-draft')).toBeNull();
+    expect(screen.getByRole('table', { name: 'Past support reply drafts' })).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'View' }));
+    expect(screen.getByLabelText<HTMLTextAreaElement>('Draft text').value).toBe('Saved draft text');
+    expect(screen.getByLabelText<HTMLTextAreaElement>('Customer message').value).toBe(
+      'Where is my order?',
+    );
+    await userEvent.click(screen.getByRole('button', { name: /Delete draft/ }));
+    expect(screen.getByText(/No drafts yet/)).toBeTruthy();
+  });
 });

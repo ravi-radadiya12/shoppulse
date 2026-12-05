@@ -1,9 +1,21 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { SUPPORT_MESSAGE_MAX_CHARS, supportReplyResponseSchema } from '@shoppulse/shared';
+import {
+  SUPPORT_MESSAGE_MAX_CHARS,
+  supportReplyResponseSchema,
+  type SupportReplyResponse,
+} from '@shoppulse/shared';
 import { Badge } from '../components/ui/Badge';
 import { Skeleton } from '../components/ui/Skeleton';
+import { SupportHistory } from '../features/support/SupportHistory';
 import { ApiError, apiFetch } from '../lib/apiClient';
+import {
+  addSupportEntry,
+  clearSupportHistory,
+  deleteSupportEntry,
+  loadSupportHistory,
+  type SupportHistoryEntry,
+} from '../lib/supportHistory';
 
 const errorText = (err: unknown): string =>
   err instanceof ApiError && err.status === 429
@@ -22,6 +34,8 @@ export function Support() {
   const [message, setMessage] = useState('');
   const [draft, setDraft] = useState('');
   const [copied, setCopied] = useState<'yes' | 'failed' | null>(null);
+  const [result, setResult] = useState<SupportReplyResponse | null>(null);
+  const [history, setHistory] = useState<SupportHistoryEntry[]>(() => loadSupportHistory());
 
   const mutation = useMutation({
     mutationFn: (customerMessage: string) =>
@@ -30,14 +44,24 @@ export function Support() {
         body: { customerMessage },
         schema: supportReplyResponseSchema,
       }),
-    onSuccess: (data) => {
+    onSuccess: (data, customerMessage) => {
+      setResult(data);
       setDraft(data.draft);
       setCopied(null);
+      setHistory(addSupportEntry({ customerMessage, draft: data.draft, sources: data.sources }));
     },
   });
 
+  /** Show a past draft in the drafter above. */
+  function view(entry: SupportHistoryEntry) {
+    mutation.reset();
+    setMessage(entry.customerMessage);
+    setResult({ draft: entry.draft, sources: entry.sources });
+    setDraft(entry.draft);
+    setCopied(null);
+  }
+
   const trimmed = message.trim();
-  const result = mutation.data;
 
   async function copy() {
     try {
@@ -50,7 +74,7 @@ export function Support() {
   }
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-4xl space-y-6">
       <div>
         <h1 className="text-xl font-semibold">Support reply drafter</h1>
         <p className="mt-1 text-sm text-slate-600">
@@ -152,6 +176,16 @@ export function Support() {
           )}
         </section>
       ) : null}
+
+      <SupportHistory
+        entries={history}
+        onView={view}
+        onDelete={(id) => setHistory(deleteSupportEntry(id))}
+        onClear={() => {
+          clearSupportHistory();
+          setHistory([]);
+        }}
+      />
     </div>
   );
 }
