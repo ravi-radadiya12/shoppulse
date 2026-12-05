@@ -17,7 +17,7 @@ The tasks run in order because each one relies on the ones before it. For exampl
 | R04 | Agent harness and chat guards            | R03        | done | 2026-12-05 | 0/1/2/8/2 |
 | R05 | Chat tools                               | R04        | done | 2026-12-05 | 0/1/1/2/1 |
 | R06 | RAG                                      | R05        | done | 2026-12-05 | 0/0/0/3/2 |
-| R07 | Other AI features and PDF reports        | R05        | todo   |      |          |
+| R07 | Other AI features and PDF reports        | R05        | done | 2026-12-05 | 0/0/1/6/2 |
 | R08 | MCP server                               | R05        | todo   |      |          |
 | R09 | Frontend                                 | R01        | todo   |      |          |
 | R10 | Tests, evals and docs                    | R00–R09    | todo   |      |          |
