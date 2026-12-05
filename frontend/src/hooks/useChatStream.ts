@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
-import { MAX_MESSAGE_CHARS } from '@shoppulse/shared';
+import { MAX_MESSAGE_CHARS, type ChatFeedbackRequest } from '@shoppulse/shared';
 import { handleUnauthorized } from '../lib/apiClient';
 import { readSseStream } from '../lib/sse';
 import { getToken } from '../lib/session';
@@ -103,7 +103,24 @@ export function useChatStream() {
     dispatch({ type: 'reset' });
   }, []);
 
+  /** Thumbs up or down on an answer. Fire and forget: a failure must not disturb the chat. */
+  const sendFeedback = useCallback((messageId: string, rating: ChatFeedbackRequest['rating']) => {
+    const body: ChatFeedbackRequest = {
+      conversationId: conversationId.current,
+      messageId,
+      rating,
+    };
+    void fetch('/api/chat/feedback', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${getToken() ?? ''}`,
+      },
+      body: JSON.stringify(body),
+    }).catch(() => undefined);
+  }, []);
+
   useEffect(() => () => abort.current?.abort(), []);
 
-  return { state, send, stop, retry, newChat };
+  return { state, send, stop, retry, newChat, sendFeedback };
 }

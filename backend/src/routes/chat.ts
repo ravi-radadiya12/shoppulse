@@ -1,9 +1,17 @@
 import { Router, type RequestHandler } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { chatRequestSchema, type ChatRequest } from '@shoppulse/shared';
+import {
+  chatFeedbackRequestSchema,
+  chatRequestSchema,
+  type ChatFeedbackRequest,
+  type ChatRequest,
+} from '@shoppulse/shared';
 import { createAnthropicModelClient } from '../agent/modelClient.js';
 import { conversationStore } from '../agent/conversations.js';
+import { guardInput } from '../agent/inputGuard.js';
 import { runAgent, type AgentDeps } from '../agent/loop.js';
+import { LEAK_NOTE, leaksSystemPrompt } from '../agent/outputGuard.js';
+import { UsageLedger, usageLedger } from '../agent/usageLedger.js';
 import { createSseWriter } from '../agent/stream.js';
 import { totalInputTokens } from '../agent/pricing.js';
 import { config } from '../config.js';
@@ -19,6 +27,8 @@ export interface ChatRouterOptions {
   rateLimiter?: RequestHandler;
   /** Full agent dependencies; tests inject a fake model here. */
   agent?: AgentDeps;
+  /** Daily quotas, kill switch and repeat-offender counters; tests inject their own. */
+  ledger?: UsageLedger;
   limits?: {
     perMinute?: number;
     concurrent?: number;
@@ -88,6 +98,17 @@ export function chatRouter(options: ChatRouterOptions = {}): Router {
   let agent = options.agent;
 
   const perUser = options.rateLimiter ?? createChatRateLimit(options.limits?.perMinute);
+  const ledger = options.ledger ?? usageLedger;
+
+  // Thumbs up or down on an answer. Only ids and the rating are logged, never message text.
+  router.post('/feedback', validate({ body: chatFeedbackRequestSchema }), perUser, (req, res) => {
+    const { conversationId, messageId, rating } = validated<ChatFeedbackRequest>(req, 'body');
+    logger.info(
+      { userId: req.user!.id, conversationId, messageId, rating },
+      'chat answer feedback',
+    );
+    res.status(204).end();
+  });
 
   router.post(
     '/',
@@ -97,7 +118,30 @@ export function chatRouter(options: ChatRouterOptions = {}): Router {
     async (req, res, next) => {
       try {
         const user = req.user!;
-        const { conversationId, message } = validated<ChatRequest>(req, 'body');
+        const { conversationId, message: rawMessage } = validated<ChatRequest>(req, 'body');
+        // Kill switch, daily quotas and cooldown: throws before any streaming starts.
+        ledger.admit(user.id);
+
+        const guard = guardInput(rawMessage);
+        if (guard.blocked) {
+          ledger.recordBlocked(user.id);
+          logger.warn(
+            { userId: user.id, requestId: req.id, code: guard.blocked.code },
+            'chat message refused by the input guard',
+          );
+          const refusal = createSseWriter(res, options.limits?.heartbeatMs);
+          refusal.emit({ type: 'error', code: guard.blocked.code, message: guard.blocked.message });
+          refusal.close();
+          return;
+        }
+        if (guard.masked.length > 0) {
+          logger.info(
+            { userId: user.id, requestId: req.id, masked: guard.masked },
+            'personal data masked before the model call',
+          );
+        }
+        const message = guard.text;
+
         agent ??= defaultAgentDeps();
         // Throws NotFound for another user's conversation, before any streaming starts.
         const conversation = agent.store.getOrCreate(conversationId, user.id);
@@ -114,6 +158,7 @@ export function chatRouter(options: ChatRouterOptions = {}): Router {
         });
 
         const sse = createSseWriter(res, options.limits?.heartbeatMs);
+        let answer = '';
         try {
           const outcome = await runAgent(
             agent,
@@ -126,8 +171,19 @@ export function chatRouter(options: ChatRouterOptions = {}): Router {
               signal: controller.signal,
               requestId: typeof req.id === 'string' ? req.id : undefined,
             },
-            (event) => sse.emit(event),
+            (event) => {
+              if (event.type === 'text') answer += event.delta;
+              sse.emit(event);
+            },
           );
+          ledger.recordCost(user.id, outcome.trace.totalCostUsd());
+          if (leaksSystemPrompt(answer)) {
+            logger.warn(
+              { userId: user.id, requestId: req.id },
+              'answer repeated the system prompt',
+            );
+            sse.emit({ type: 'text', delta: LEAK_NOTE });
+          }
           if (outcome.status === 'aborted' && timedOut) {
             sse.emit({
               type: 'error',

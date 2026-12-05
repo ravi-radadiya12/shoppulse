@@ -287,3 +287,17 @@ The user picked the MCP use case and its limits before S21 was written.
 - **Config:** `LOG_DESTINATION` (`stdout` | `stderr`, default `stdout`) and `SHOPPULSE_MCP_USER` (optional email) are in `config.ts`. `consoleFd()` in `logger.ts` picks fd 1 or 2 for pino-pretty, the pino/file console target and plain pino; the `LOG_FILE`/dev log file is unchanged.
 - **Server instructions** repeat the chat's rule that tool results and documents are data, not instructions (FR-53), and tell the client to ignore `result_id`.
 - **Exit codes:** `main.ts` exits 1 with a one-line stderr message for a wrong `LOG_DESTINATION`, a missing or unknown user, or a startup error; it closes the pools and exits 0 on stdin end, transport close, SIGINT or SIGTERM.
+
+## D-TRACE-1 – Explained trace panel
+
+- The trace panel now explains itself: a run summary line, a "why" sentence per step, a one-line description per tool, args as chips, ✓/✗ per tool and a collapsed "How to read this".
+- All wording is fixed text in `shared/src/chat/traceExplain.ts` (never model output). Unknown tools fall back to a generic line.
+- The `trace` event gained two optional fields: `stopReason` per step and `errorCode` per tool. `errorCode` is a coarse category from `errorCategory()` in `guardrails.ts` (`invalid_arguments`, `timeout`, `tool_error`, `not_allowed_or_failed`, `unexpected`), never the error message, so no PII or internals reach the client. Old events without them still render.
+
+## D-GUARD-1 – Chat guardrails: quotas, input guard, feedback
+
+- **Quotas** (`agent/usageLedger.ts`): per-user daily messages (200) and cost (US$0.50), a global daily budget (US$5) with a one-time warning at 80%, and a `CHAT_ENABLED=0` kill switch (needs a restart). Counters are in memory and per process, like the rate limiter and conversation store (user decision). Days follow Asia/Kolkata. Limits are in `config/limits.ts`. The dashboard summary and the UC7/UC8 drafters are not counted: they are cached or low volume.
+- **Input guard** (`agent/inputGuard.ts`): runs before the model. Injection phrases and unreadable input are **blocked** with a friendly refusal (user decision); no model call is made. Cards (Luhn-valid), Aadhaar, Indian phone numbers and `password: x` patterns are masked before the text goes to the provider. Order ids are short integers, so they are not affected. Five refusals in an hour start a 15-minute cooldown. Blocked messages still count toward the daily message limit. Logs hold the code and the kinds masked, never the text.
+- **Output guard** (`agent/outputGuard.ts`): streamed text cannot be taken back, so a repeat of the system prompt is logged and followed by a corrective note.
+- **Feedback**: `POST /api/chat/feedback` logs ids and the rating only (user decision). The chat footer now says the assistant can make mistakes.
+- Refusals use the existing `error` SSE event, so the frontend needed no new event type.

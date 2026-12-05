@@ -10,7 +10,7 @@ import { TracePanel } from './chat/TracePanel';
  * State stays while the panel is closed.
  */
 export function ChatPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { state, send, stop, retry, newChat } = useChatStream();
+  const { state, send, stop, retry, newChat, sendFeedback } = useChatStream();
   const [showTrace, setShowTrace] = useState(false);
 
   if (!open) return null;
@@ -45,6 +45,7 @@ export function ChatPanel({ open, onClose }: { open: boolean; onClose: () => voi
         streaming={state.streaming}
         onPick={send}
         onRetry={retry}
+        onFeedback={sendFeedback}
       />
       {showTrace ? <TracePanel steps={state.trace} totalCostUsd={state.totalCostUsd} /> : null}
       <Composer streaming={state.streaming} onSend={send} onStop={stop} />

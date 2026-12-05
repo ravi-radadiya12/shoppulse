@@ -34,6 +34,8 @@ const envSchema = z.object({
   ANALYST_EMAIL: z.string().email().optional(),
   ANALYST_PASSWORD: z.string().min(1).optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
+  /** Kill switch: '0' turns the chat off (needs a restart to change). */
+  CHAT_ENABLED: z.enum(['0', '1']).default('1'),
   CHAT_MODEL: z.string().default('claude-haiku-5-5'),
   VOYAGE_API_KEY: z.string().optional(),
   VOYAGE_MODEL: z.string().default('voyage-4'),

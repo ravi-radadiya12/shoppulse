@@ -65,7 +65,7 @@ export function Composer({
         )}
       </div>
       <div className="mt-1.5 flex justify-between gap-2 text-xs text-slate-600">
-        <span>The assistant is read-only and can create reports.</span>
+        <span>Read-only assistant. It can make mistakes: check important figures.</span>
         {text.length >= COUNTER_FROM ? (
           <span className={tooLong ? 'font-semibold text-red-700' : ''}>
             {text.length}/{MAX_MESSAGE_CHARS}

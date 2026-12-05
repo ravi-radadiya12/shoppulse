@@ -15,8 +15,9 @@ export interface TraceStep {
   inputTokens: number;
   outputTokens: number;
   durationMs: number;
-  tools: { name: string; args: string; ok: boolean; ms: number }[];
+  tools: { name: string; args: string; ok: boolean; ms: number; errorCode?: string }[];
   costUsd?: number;
+  stopReason?: string | null;
 }
 
 export type MessageStatus = 'streaming' | 'done' | 'error';
@@ -88,6 +89,7 @@ function applyEvent(state: ChatState, event: ChatEvent): ChatState {
         durationMs: event.durationMs,
         tools,
         costUsd: event.costUsd,
+        stopReason: event.stopReason,
       };
       return { ...state, trace: [...state.trace, step] };
     }

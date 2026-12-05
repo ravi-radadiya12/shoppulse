@@ -71,6 +71,15 @@ export function summarizeZodError(err: ZodError): string {
  * The text of an error that is safe to hand to the model. Known error types keep their message;
  * anything else becomes a generic sentence so stack traces, SQL and paths never reach the model.
  */
+/** Coarse failure category that is safe to show in the trace panel. */
+export function errorCategory(err: unknown): string {
+  if (err instanceof ZodError) return 'invalid_arguments';
+  if (err instanceof ToolTimeoutError) return 'timeout';
+  if (err instanceof ToolError) return 'tool_error';
+  if (err instanceof AppError) return 'not_allowed_or_failed';
+  return 'unexpected';
+}
+
 export function safeMessage(err: unknown): string {
   if (err instanceof ZodError) return summarizeZodError(err);
   if (err instanceof AppError || err instanceof ToolTimeoutError || err instanceof ToolError) {

@@ -8,6 +8,8 @@ export interface ToolTrace {
   ok: boolean;
   ms: number;
   error?: string;
+  /** Coarse, safe category of a failure (shown in the trace panel). */
+  errorCode?: string;
 }
 
 export interface StepRecord {

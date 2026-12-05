@@ -51,12 +51,16 @@ export function MessageBubble({
   message,
   onRetry,
   canRetry,
+  onFeedback,
 }: {
   message: ChatMessage;
   onRetry: () => void;
   canRetry: boolean;
+  /** When given, completed answers show thumbs up and down buttons. */
+  onFeedback?: (messageId: string, rating: 'up' | 'down') => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const [rated, setRated] = useState<'up' | 'down' | null>(null);
 
   if (message.role === 'user') {
     return (
@@ -123,13 +127,34 @@ export function MessageBubble({
         </div>
       ) : null}
       {message.status === 'done' && message.text ? (
-        <button
-          type="button"
-          onClick={() => void copy()}
-          className="rounded-md px-1.5 py-0.5 text-xs text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600"
-        >
-          {copied ? 'Copied' : 'Copy'}
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => void copy()}
+            className="rounded-md px-1.5 py-0.5 text-xs text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600"
+          >
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+          {onFeedback
+            ? (['up', 'down'] as const).map((rating) => (
+                <button
+                  key={rating}
+                  type="button"
+                  disabled={rated !== null}
+                  aria-pressed={rated === rating}
+                  aria-label={rating === 'up' ? 'Good answer' : 'Bad answer'}
+                  onClick={() => {
+                    setRated(rating);
+                    onFeedback(message.id, rating);
+                  }}
+                  className={`rounded-md px-1.5 py-0.5 text-xs hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600 disabled:cursor-default disabled:hover:bg-transparent ${rated === rating ? 'bg-slate-200 font-semibold text-slate-900' : 'text-slate-600'}`}
+                >
+                  {rating === 'up' ? '👍' : '👎'}
+                </button>
+              ))
+            : null}
+          {rated ? <span className="text-xs text-slate-600">Thanks for the feedback</span> : null}
+        </div>
       ) : null}
     </div>
   );

@@ -34,6 +34,15 @@ export const LIMITS = Object.freeze({
   voyagePricePerMillionTokensUsd: 0.06,
   chatRequestsPerMinutePerUser: 15,
   concurrentChatsPerUser: 2,
+  /** Daily quotas (in-memory, per process, IST day). Cost is the estimate from agent/pricing.ts. */
+  chatMessagesPerDayPerUser: 200,
+  chatCostUsdPerDayPerUser: 0.5,
+  chatCostUsdPerDayGlobal: 5,
+  /** A warning is logged once a day when global spend reaches this share of the budget. */
+  globalBudgetAlertShare: 0.8,
+  /** Repeat offenders: this many blocked messages in an hour starts a cooldown. */
+  maxBlockedPerHour: 5,
+  blockCooldownMinutes: 15,
   /** UC6 dashboard summary: one short model call, cached per role and range. */
   summaryMaxTokens: 400,
   summaryMaxAttempts: 2,

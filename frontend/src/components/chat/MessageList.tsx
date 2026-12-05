@@ -10,11 +10,13 @@ export function MessageList({
   streaming,
   onPick,
   onRetry,
+  onFeedback,
 }: {
   messages: ChatMessage[];
   streaming: boolean;
   onPick: (prompt: string) => void;
   onRetry: () => void;
+  onFeedback?: (messageId: string, rating: 'up' | 'down') => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
@@ -54,6 +56,7 @@ export function MessageList({
           key={m.id}
           message={m}
           onRetry={onRetry}
+          onFeedback={onFeedback}
           canRetry={i === lastAssistantIndex && !streaming}
         />
       ))}

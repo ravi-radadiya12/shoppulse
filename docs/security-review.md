@@ -23,6 +23,13 @@ Principle: a prompt instruction is never the only defense. Every row below has a
 
 `POST /api/ai/dashboard-summary` (`routes/ai.ts`) is a second AI entry point. It sends the model only application-computed figures (no tools, no customer data, `ai/dashboardSummary.ts: collectFigures`), reads through the read-only pool, sits behind `requireAuth`, shares the per-user chat rate limit, and its text is checked against the figures before it is returned (`ai/figureCheck.ts`). Tests: `backend/src/ai/ai.test.ts` (figures contain no customer data and are identical for both roles; shared rate limit; the checker; the template fallback). The frontend renders the text as plain text (`SummaryCard.test.tsx`).
 
+## Added after the review (guardrails pass, D-GUARD-1)
+
+- Daily per-user and global spend caps, a daily message limit, a budget warning and a `CHAT_ENABLED` kill switch (`agent/usageLedger.ts`). Tests: `agent/usageLedger.test.ts`, `routes/chatGuards.test.ts`.
+- Input guard before the model (`agent/inputGuard.ts`): prompt-injection phrases and unreadable input are refused; card, Aadhaar, phone and password text is masked before it reaches the provider. Repeat refusals start a cooldown. This narrows the row 12 risk for text typed by users. Tests: `agent/inputGuard.test.ts`, `routes/chatGuards.test.ts`.
+- Output check for system-prompt repeats (`agent/outputGuard.ts`) and thumbs up/down feedback (`POST /api/chat/feedback`, log only).
+- Still open: quotas are in memory and per process; the pattern list catches only known phrases; there is no toxicity filter, no CAPTCHA and no CI gate on the evals.
+
 ## Gaps found and fixed in S16
 
 - No single test tied the §14.3 checklist together. Added `backend/src/security.test.ts` (8 tests) and `backend/src/sqlSafety.test.ts` (2 tests).

@@ -27,9 +27,19 @@ export const traceEventSchema = z.object({
   toolNames: z.array(z.string()),
   /** Optional detail for the trace panel (D-S11-1): PII-free argument summaries and step cost. */
   tools: z
-    .array(z.object({ name: z.string(), args: z.string(), ok: z.boolean(), ms: z.number().min(0) }))
+    .array(
+      z.object({
+        name: z.string(),
+        args: z.string(),
+        ok: z.boolean(),
+        ms: z.number().min(0),
+        errorCode: z.string().optional(),
+      }),
+    )
     .optional(),
   costUsd: z.number().min(0).optional(),
+  /** Why the model stopped this step (e.g. tool_use, end_turn, max_tokens). */
+  stopReason: z.string().nullable().optional(),
 });
 export const errorEventSchema = z.object({
   type: z.literal('error'),

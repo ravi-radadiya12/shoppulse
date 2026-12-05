@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { ChatMessage } from '../../hooks/chatReducer';
 import { MessageBubble } from './MessageBubble';
@@ -48,5 +49,27 @@ describe('MessageBubble', () => {
     );
     expect(screen.getByRole('alert')).toHaveTextContent('Boom');
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
+});
+
+describe('MessageBubble feedback', () => {
+  it('shows no feedback buttons unless a handler is given', () => {
+    render(<MessageBubble message={message('Hi')} onRetry={() => {}} canRetry />);
+    expect(screen.queryByRole('button', { name: 'Good answer' })).toBeNull();
+  });
+
+  it('sends one rating and then disables the buttons', async () => {
+    const calls: [string, string][] = [];
+    render(
+      <MessageBubble
+        message={message('Hi')}
+        onRetry={() => {}}
+        canRetry
+        onFeedback={(id, rating) => calls.push([id, rating])}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Bad answer' }));
+    expect(calls).toEqual([['a', 'down']]);
+    expect(screen.getByRole('button', { name: 'Good answer' })).toBeDisabled();
   });
 });

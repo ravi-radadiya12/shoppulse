@@ -11,7 +11,14 @@ import type { ChatEvent, UserContext } from '@shoppulse/shared';
 import { LIMITS } from '../config/limits.js';
 import type { Queryable } from '../db/index.js';
 import { ConversationStore, type Conversation } from './conversations.js';
-import { ToolError, assertAllowed, raceAbort, safeMessage, withTimeout } from './guardrails.js';
+import {
+  ToolError,
+  assertAllowed,
+  errorCategory,
+  raceAbort,
+  safeMessage,
+  withTimeout,
+} from './guardrails.js';
 import type { AssistantBlock, ModelClient, ModelResponse } from './modelClient.js';
 import { totalInputTokens, type TokenUsage } from './pricing.js';
 import { buildSystemPrompt } from './systemPrompt.js';
@@ -136,6 +143,7 @@ export async function runAgent(
       const message = safeMessage(err);
       record.ok = false;
       record.error = message;
+      record.errorCode = errorCategory(err);
       log.warn(
         { tool: call.name, err: err instanceof Error ? err.name : 'unknown' },
         'tool failed',
@@ -260,8 +268,15 @@ function recordStep(
     outputTokens: record.usage.outputTokens,
     durationMs: record.durationMs,
     toolNames: record.tools.map((t) => t.name),
-    tools: record.tools.map((t) => ({ name: t.name, args: t.argsSummary, ok: t.ok, ms: t.ms })),
+    tools: record.tools.map((t) => ({
+      name: t.name,
+      args: t.argsSummary,
+      ok: t.ok,
+      ms: t.ms,
+      ...(t.errorCode ? { errorCode: t.errorCode } : {}),
+    })),
     costUsd: record.costUsd,
+    stopReason: record.stopReason,
   });
   log.info(
     {
