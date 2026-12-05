@@ -5,6 +5,7 @@ import { customersRouter } from './customers.js';
 import { dashboardRouter } from './dashboard.js';
 import { aiRouter, type AiRouterOptions } from './ai.js';
 import { chatRouter, createChatRateLimit, type ChatRouterOptions } from './chat.js';
+import { knowledgeRouter } from './knowledge.js';
 import { ordersRouter } from './orders.js';
 import { productsRouter } from './products.js';
 import { reportsRouter } from './reports.js';
@@ -24,6 +25,7 @@ export function apiRouter(
   router.use('/orders', auth, ordersRouter(db));
   router.use('/products', auth, productsRouter(db));
   router.use('/reports', auth, reportsRouter(db));
+  router.use('/knowledge', auth, knowledgeRouter(readonlyPool));
   // One per-user limiter for both AI routes: the summary card shares the chat budget.
   const rateLimiter = chat.rateLimiter ?? createChatRateLimit(chat.limits?.perMinute);
   router.use('/chat', auth, chatRouter({ ...chat, rateLimiter }));

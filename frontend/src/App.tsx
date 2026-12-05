@@ -3,6 +3,7 @@ import { RequireAuth } from './components/RequireAuth';
 import { AppShell } from './components/layout/AppShell';
 import { Customers } from './pages/Customers';
 import { Dashboard } from './pages/Dashboard';
+import { Knowledge } from './pages/Knowledge';
 import { Login } from './pages/Login';
 import { NotFound } from './pages/NotFound';
 import { Orders } from './pages/Orders';
@@ -20,6 +21,7 @@ export function App() {
           <Route path="orders" element={<Orders />} />
           <Route path="products" element={<Products />} />
           <Route path="reports" element={<Reports />} />
+          <Route path="knowledge" element={<Knowledge />} />
           <Route element={<RequireAuth role="admin" />}>
             <Route path="customers" element={<Customers />} />
             <Route path="support" element={<Support />} />
