@@ -96,7 +96,7 @@ For a plain-language walkthrough of all the AI code (agent loop, tools, RAG, gua
 The same read-only tools the chat uses are also served over MCP, so another AI client can use them: same handlers, schemas, limits, timeouts and role masking. Seven tools are exposed (`get_top_products`, `get_sales_summary`, `get_low_stock_products`, `compare_periods`, `get_return_stats`, `list_orders`, `search_knowledge_base`), plus one prompt, `weekly_business_review`. The chart, table and PDF tools are not exposed (decision D-MCP-1).
 
 1. `npm run db:up` (the server reads Postgres and loads `.env` itself).
-2. `npm run mcp:config` prints a JSON block with absolute paths and two env vars: the user to act as and `LOG_DESTINATION=stderr`. It contains no secrets. Add `-- --role analyst` to act as the analyst.
+2. `npm run -s mcp:config` prints a JSON block (use `-s`, otherwise npm adds a banner before the JSON) with absolute paths and two env vars: the user to act as and `LOG_DESTINATION=stderr`. It contains no secrets. Add `-- --role analyst` to act as the analyst.
 3. Claude Desktop → Settings → Developer → Edit Config: merge the block into `mcpServers`, save, quit and reopen Claude Desktop. "shoppulse" should show 7 tools.
 4. In a new chat: "+" → shoppulse → `weekly_business_review`, send, and allow the tool calls. Claude builds a one-page review of last month as an artifact.
 

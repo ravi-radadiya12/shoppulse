@@ -67,4 +67,14 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   return envSchema.parse(source);
 }
 
-export const config: Env = parseEnv(process.env);
+/** Short startup message that names the variables but never prints their values (R01-12). */
+export function parseEnvOrExit(source: Record<string, string | undefined>): Env {
+  const parsed = envSchema.safeParse(source);
+  if (parsed.success) return parsed.data;
+  const names = [...new Set(parsed.error.issues.map((i) => String(i.path[0] ?? 'env')))];
+  throw new Error(
+    `Missing or invalid environment variables: ${names.join(', ')}. See .env.example.`,
+  );
+}
+
+export const config: Env = parseEnvOrExit(process.env);

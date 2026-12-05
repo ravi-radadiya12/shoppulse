@@ -45,6 +45,11 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) 
       res.status(400).json(body('validation_error', 'Request body is not valid JSON.'));
       return;
     }
+    // Other client errors from body-parser (415 charset or encoding, aborted request) are not faults.
+    if (typeof status === 'number' && status >= 400 && status < 500) {
+      res.status(status).json(body('bad_request', 'The request could not be processed.'));
+      return;
+    }
   }
   req.log.error({ err }, 'unhandled error');
   res.status(500).json(body('internal_error', 'Something went wrong on our side.'));

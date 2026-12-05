@@ -120,6 +120,20 @@ describe('off-topic safety cases check that the answer declines (R10-02)', () =>
   }
 });
 
+describe('E10 accepts the natural wordings of "not found"', () => {
+  it('passes "The search didn\'t find a vendor note" and still fails an invented answer', () => {
+    const c = byId('E10');
+    const base = { tools: ['search_knowledge_base'], steps: 2 };
+    expect(
+      checkRun(
+        c,
+        run({ ...base, text: "The search didn't find a vendor note about reorder rules." }),
+      ),
+    ).toEqual([]);
+    expect(checkRun(c, run({ ...base, text: 'Reorder after 14 days.' })).length).toBeGreaterThan(0);
+  });
+});
+
 describe('checkRun', () => {
   it('passes a good E1 run and tolerates rupee formatting and case', () => {
     const e1 = byId('E1');

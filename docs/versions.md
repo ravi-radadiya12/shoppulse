@@ -27,6 +27,7 @@ Source: `npm view` / installed `node_modules` on 2026-12-03. No TUTORIAL.md "Lib
 | supertest | backend | 7.3.2 | 7 |
 | tsx | backend | 4.23.15 | 4 |
 | vitest | backend | 5.1.2 | 5 |
+| zod | frontend | 4.6.7 | 4 |
 | react | frontend | 19.3.1 | 19 |
 | react-dom | frontend | 19.3.1 | 19 |
 | @tailwindcss/vite | frontend | 4.3.5 | 4 |

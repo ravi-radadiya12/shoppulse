@@ -22,4 +22,14 @@ describe('format', () => {
     expect(formatPercent(0.0912)).toBe('9.1%');
     expect(formatDate('2026-12-03')).toBe('3 Dec 2026');
   });
+
+  it('does not print NaN, infinity or -0, and does not throw on an invalid date (R01-08)', () => {
+    for (const bad of [Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(formatINR(bad)).toBe('\u2014');
+      expect(formatNumber(bad)).toBe('\u2014');
+      expect(formatPercent(bad)).toBe('\u2014');
+    }
+    expect(formatINR(-0.4)).toBe('₹0');
+    expect(formatDate('not a date')).toBe('\u2014');
+  });
 });

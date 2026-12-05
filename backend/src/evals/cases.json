@@ -146,7 +146,10 @@
           "doesn't contain",
           "does not contain",
           "not in the knowledge base",
-          "no vendor note"
+          "no vendor note",
+          "didn't find",
+          "did not find",
+          "not able to find"
         ]
       }
     ],

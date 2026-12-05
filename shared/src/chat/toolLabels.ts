@@ -15,5 +15,5 @@ export const TOOL_LABELS = {
 export type ToolName = keyof typeof TOOL_LABELS;
 
 export function toolLabel(name: string): string {
-  return name in TOOL_LABELS ? TOOL_LABELS[name as ToolName] : 'Working';
+  return Object.hasOwn(TOOL_LABELS, name) ? TOOL_LABELS[name as ToolName] : 'Working';
 }

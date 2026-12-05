@@ -17,7 +17,7 @@ interface DataTableProps<Row> {
   caption: string;
   columns: readonly Column<Row>[];
   rows: readonly Row[];
-  rowKey: (row: Row) => string | number;
+  rowKey: (row: Row, index: number) => string | number;
   onRowClick?: (row: Row) => void;
   emptyMessage?: string;
   /** Limits height and enables the sticky header's scroll area. */
@@ -54,9 +54,9 @@ export function DataTable<Row>({
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 bg-white">
-          {rows.map((row) => (
+          {rows.map((row, index) => (
             <tr
-              key={rowKey(row)}
+              key={rowKey(row, index)}
               className={onRowClick ? 'cursor-pointer hover:bg-slate-50' : undefined}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
             >

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { explainStep, parseArgs, summarizeRun, toolDescription } from './traceExplain.js';
+import { toolLabel } from './toolLabels.js';
+import {
+  errorExplanation,
+  explainStep,
+  parseArgs,
+  summarizeRun,
+  toolDescription,
+} from './traceExplain.js';
 
 describe('trace explanations', () => {
   it('explains tool steps, direct answers and final answers', () => {
@@ -20,6 +27,11 @@ describe('trace explanations', () => {
     ]);
     expect(parseArgs('')).toEqual([]);
     expect(toolDescription('nope')).toContain('helper');
+    for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+      expect(toolDescription(name), name).toContain('helper');
+      expect(toolLabel(name), name).toBe('Working');
+      expect(errorExplanation(name), name).toContain('unexpectedly');
+    }
   });
 
   it('summarizes a run', () => {

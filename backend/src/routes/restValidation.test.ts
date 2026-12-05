@@ -36,3 +36,14 @@ describe('values Postgres would reject are 4xx, never 500 (R03-01)', () => {
     }
   });
 });
+
+describe('other client errors are 4xx, not 500 (R03-03)', () => {
+  it('answers an unsupported charset with 415 and the standard error shape', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json; charset=iso-8859-1')
+      .send('{"email":"a@b.co","password":"x"}');
+    expect(res.status).toBe(415);
+    expect((res.body as { error: { code: string } }).error.code).toBe('bad_request');
+  });
+});

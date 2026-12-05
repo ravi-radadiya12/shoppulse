@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseEnv } from './config.js';
+import { parseEnv, parseEnvOrExit } from './config.js';
 
 const base = {
   DEMO_TODAY: '2026-12-15',
@@ -13,6 +13,22 @@ const base = {
   DATABASE_URL_READONLY: 'postgres://x',
   JWT_SECRET: 'a-long-random-secret-value',
 };
+
+describe('parseEnvOrExit', () => {
+  it('names the bad variables in one line and never prints their values (R01-12)', () => {
+    const secret = 'tooshort1';
+    let message = '';
+    try {
+      parseEnvOrExit({ ...base, JWT_SECRET: secret, DEMO_TODAY: 'nope' });
+    } catch (err) {
+      message = err instanceof Error ? err.message : '';
+    }
+    expect(message).toContain('JWT_SECRET');
+    expect(message).toContain('DEMO_TODAY');
+    expect(message).not.toContain(secret);
+    expect(message.split('\n')).toHaveLength(1);
+  });
+});
 
 describe('parseEnv', () => {
   it('accepts a complete environment', () => {

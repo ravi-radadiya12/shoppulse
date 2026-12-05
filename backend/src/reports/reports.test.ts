@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
@@ -345,6 +345,39 @@ describe('REST: list and download', () => {
 });
 
 describe('cleanup', () => {
+  it('one file that cannot be unlinked does not block the other expired rows (R07-05)', async () => {
+    const stuck = await reportService.generate(readonlyPool, admin, {
+      type: 'inventory_status',
+      params: lastMonth,
+      appDb: pool,
+      dir,
+    });
+    const fine = await reportService.generate(readonlyPool, admin, {
+      type: 'inventory_status',
+      params: lastMonth,
+      appDb: pool,
+      dir,
+    });
+    // A directory where the file should be: unlink fails with EISDIR or EPERM, not ENOENT.
+    await rm(path.join(dir, `${stuck.id}.pdf`));
+    await mkdir(path.join(dir, `${stuck.id}.pdf`));
+    await query(
+      pool,
+      "UPDATE reports SET expires_at = now() - interval '1 hour' WHERE id = ANY($1::uuid[])",
+      [[stuck.id, fine.id]],
+    );
+    await deleteExpiredReports(pool, dir);
+    const left = await query<{ id: string }>(
+      pool,
+      'SELECT id FROM reports WHERE id = ANY($1::uuid[])',
+      [[stuck.id, fine.id]],
+    );
+    expect(left.map((r) => r.id)).toEqual([stuck.id]);
+    expect(existsSync(path.join(dir, `${fine.id}.pdf`))).toBe(false);
+    await rm(path.join(dir, `${stuck.id}.pdf`), { recursive: true });
+    await query(pool, 'DELETE FROM reports WHERE id = $1', [stuck.id]);
+  });
+
   it('deletes expired files and rows but keeps live ones', async () => {
     const live = await reportService.generate(readonlyPool, admin, {
       type: 'inventory_status',

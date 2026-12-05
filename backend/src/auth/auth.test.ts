@@ -165,6 +165,13 @@ describe('requireAuth and GET /api/me', () => {
     expect(res.status).toBe(401);
   });
 
+  it('401 for a correctly signed token that has no expiry (R03-08)', async () => {
+    const { body } = await login(admin);
+    const forever = jwt.sign({ role: 'admin' }, config.JWT_SECRET, { subject: body.user.id });
+    const res = await request(app).get('/api/me').set('Authorization', `Bearer ${forever}`);
+    expect(res.status).toBe(401);
+  });
+
   it('401 when the token names a user that does not exist', async () => {
     const ghost = jwt.sign({ role: 'admin' }, config.JWT_SECRET, {
       subject: '00000000-0000-4000-8000-000000000000',

@@ -14,6 +14,18 @@ const message = (text: string): ChatMessage => ({
 });
 
 describe('MessageBubble', () => {
+  it('renders a blocked javascript: link as plain text, not as an anchor (R09-10)', () => {
+    const { container } = render(
+      <MessageBubble
+        message={message('Click [here](javascript:alert(1)) now')}
+        onRetry={() => undefined}
+        canRetry={false}
+      />,
+    );
+    expect(container.querySelector('a')).toBeNull();
+    expect(container.textContent).toContain('here');
+  });
+
   it('does not render markdown images, which would load a remote URL with no click (R09-01)', () => {
     const { container } = render(
       <MessageBubble

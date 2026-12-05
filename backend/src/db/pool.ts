@@ -22,15 +22,22 @@ export async function withTransaction<T>(
   target: pg.Pool = pool,
 ): Promise<T> {
   const client = await target.connect();
+  // Set when ROLLBACK fails: the client is released with the error so the pool discards it (R02-06).
+  let brokenWith: Error | undefined;
   try {
     await client.query('BEGIN');
     const result = await fn(client);
     await client.query('COMMIT');
     return result;
   } catch (err) {
-    await client.query('ROLLBACK');
+    // A failed ROLLBACK (broken connection) must not hide the original error.
+    try {
+      await client.query('ROLLBACK');
+    } catch (rollbackErr) {
+      brokenWith = rollbackErr instanceof Error ? rollbackErr : new Error('rollback failed');
+    }
     throw err;
   } finally {
-    client.release();
+    client.release(brokenWith);
   }
 }

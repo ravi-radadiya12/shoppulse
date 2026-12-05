@@ -5,7 +5,8 @@ import { config } from '../config.js';
 import { LIMITS } from '../config/limits.js';
 import { AuthError } from '../errors.js';
 
-const claimsSchema = z.object({ sub: z.string().uuid(), role: roleSchema });
+// `exp` is required: a token signed with the right secret but no expiry must not live for ever.
+const claimsSchema = z.object({ sub: z.string().uuid(), role: roleSchema, exp: z.number() });
 export type TokenClaims = { sub: string; role: Role };
 
 /** HS256 is pinned on both sign and verify, so an `alg: none` token is never accepted. */

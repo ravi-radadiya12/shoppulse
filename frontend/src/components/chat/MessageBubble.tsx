@@ -31,16 +31,20 @@ export function MarkdownText({ text }: { text: string }) {
         components={{
           // Images would be fetched with no click, a one-way data channel to any host (R09-01).
           img: () => null,
-          a: ({ href, children }) => (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sky-800 underline"
-            >
-              {children}
-            </a>
-          ),
+          // A blocked link (javascript:, data:) arrives with an empty href: show plain text (R09-10).
+          a: ({ href, children }) =>
+            href ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sky-800 underline"
+              >
+                {children}
+              </a>
+            ) : (
+              <span>{children}</span>
+            ),
         }}
       >
         {text}

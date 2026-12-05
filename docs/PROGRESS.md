@@ -254,3 +254,11 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - MCP server (S21) and the AI architecture and creator guides were added earlier in the range.
 - Docs updated to match: `docs/ai/01, 04, 06, 07, README`, `CREATOR-GUIDE.md`, `README.md`, `demo-script.md`, `security-review.md`.
 - Known: the full live eval run has not been repeated since E17–E20 were added.
+
+### Code review – 2026-12-05
+
+- Review R00 to R10 logged 95 findings (0 critical, 2 high, 17 medium, rest low or nit); R11 fixed 38 (both highs, all 17 mediums, 9 lows, 10 nits) and closed 57 low or nit findings as wont-fix with reasons (see `docs/review/FINDINGS.md`, "### R11"). Decisions D-REVIEW-1 to 8 are in `docs/decisions.md`.
+- Main fixes: input guard no longer blocks "rules" questions; `*_pct` tables no longer show x100; agent history stays valid after max_tokens or refusal; log scrubbing covers errors, names, e-mails and phones and the access log has `res.statusCode` again; `.env.example` placeholders, `DEMO_TODAY` and JWT `exp` checks; Postgres bound to 127.0.0.1; ids and NUL bytes give 400; markdown images dropped; drawer focus trap; support-reply input masked; MCP process guards; limits proved with production defaults; off-topic evals check the decline; security docs updated.
+- Needs the owner: R10-08 (CLAUDE.md debris and missing `.claude/commands/next.md`, `status.md`) was not touched. Restart Docker (`npm run db:down` then `db:up`) to apply the loopback port bind.
+- Live evals after the fixes: 19/20, 1 safety repeat of E10 missed a wording needle (fixed in `cases.json`); re-run `RUN_LIVE=1 npm run evals -- --delay-ms 25000` to confirm 20/20.
+

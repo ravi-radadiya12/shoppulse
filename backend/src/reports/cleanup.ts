@@ -15,16 +15,20 @@ export async function deleteExpiredReports(
     'SELECT id, file_path FROM reports WHERE expires_at <= now()',
   );
   if (expired.length === 0) return 0;
+  const removable: string[] = [];
   for (const row of expired) {
-    // A missing file is fine (already gone); other errors leave the row for the next run.
-    await unlink(path.join(dir, path.basename(row.file_path))).catch(
-      (err: NodeJS.ErrnoException) => {
-        if (err.code !== 'ENOENT') throw err;
-      },
-    );
+    // A missing file is fine (already gone). Any other error leaves only that row for the next run,
+    // so one bad file cannot block the rest of the batch (R07-05).
+    try {
+      await unlink(path.join(dir, path.basename(row.file_path)));
+      removable.push(row.id);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') removable.push(row.id);
+    }
   }
-  await query(db, 'DELETE FROM reports WHERE id = ANY($1::uuid[])', [expired.map((r) => r.id)]);
-  return expired.length;
+  if (removable.length === 0) return 0;
+  await query(db, 'DELETE FROM reports WHERE id = ANY($1::uuid[])', [removable]);
+  return removable.length;
 }
 
 /** Runs the cleanup now and then every hour. Returns a function that stops the timer. */

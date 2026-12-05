@@ -23,14 +23,16 @@ const UNIT: Record<string, number> = {
   k: 1_000,
   l: 100_000,
   lakh: 100_000,
+  lakhs: 100_000,
   cr: 10_000_000,
   crore: 10_000_000,
+  crores: 10_000_000,
 };
 
 // Optional rupee marker, digits with commas and decimals, optional % or compact unit. The final
 // lookahead keeps "1st" or "5x" from being read as numbers.
 const TOKEN =
-  /(₹|Rs\.?\s?|INR\s?)?(\d[\d,]*(?:\.\d+)?)(?:(%)|\s?(Cr|crore|lakh|L|K)\b)?(?![A-Za-z0-9])/gi;
+  /((?<![A-Za-z])(?:₹|Rs\.?\s?|INR\s?))?(\d[\d,]*(?:\.\d+)?)(?:(%)|\s?(Cr|crores?|lakhs?|L|K)\b)?(?![A-Za-z0-9])/gi;
 
 export function extractNumbers(text: string): NumberToken[] {
   const out: NumberToken[] = [];

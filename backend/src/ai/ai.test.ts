@@ -32,6 +32,12 @@ describe('figure checker', () => {
     aov: '₹5,293',
   });
 
+  it('reads "Orders" as a plain count and "lakhs"/"crores" as units (R07-03)', () => {
+    expect(extractNumbers('Orders 359')[0]).toMatchObject({ value: 359, kind: 'plain' });
+    expect(extractNumbers('about 20 lakhs')[0]).toMatchObject({ value: 20, multiplier: 100_000 });
+    expect(extractNumbers('1.2 crores')[0]).toMatchObject({ value: 1.2, multiplier: 10_000_000 });
+  });
+
   it('accepts text whose rupee amounts, percentages and counts all match', () => {
     const check = checkFigures(
       'Revenue was ₹20,18,222 from 359 orders, up 6.8%. The return rate is 8.4% and AOV is ₹5,293.',

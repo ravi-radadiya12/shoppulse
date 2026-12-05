@@ -22,9 +22,9 @@ const schema = z.object({
     ),
 });
 
-/** Keeps retrieved text from closing the wrapper tag or faking an attribute. */
+/** Keeps retrieved text from closing or opening a wrapper tag, or faking an attribute. */
 const attr = (s: string): string => s.replace(/["<>&]/g, ' ');
-const body = (s: string): string => s.replace(/<\/document/gi, '<\\/document');
+const body = (s: string): string => s.replace(/<(\/?)document/gi, '<\\$1document');
 
 export function wrapHit(hit: SearchHit): string {
   return `<document name="${attr(hit.docName)}" section="${attr(hit.section)}">\n${body(hit.content)}\n</document>`;

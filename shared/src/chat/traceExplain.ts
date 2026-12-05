@@ -15,7 +15,10 @@ export const TOOL_DESCRIPTIONS: Record<string, string> = {
 };
 
 export function toolDescription(name: string): string {
-  return TOOL_DESCRIPTIONS[name] ?? 'Runs a helper the assistant has access to.';
+  // hasOwn: a model-chosen name such as `constructor` must not hit Object.prototype (R01-07).
+  return Object.hasOwn(TOOL_DESCRIPTIONS, name)
+    ? (TOOL_DESCRIPTIONS[name] as string)
+    : 'Runs a helper the assistant has access to.';
 }
 
 const UNEXPECTED_ERROR = 'The tool failed unexpectedly. The model may retry or answer without it.';
@@ -30,7 +33,10 @@ export const ERROR_EXPLANATIONS: Record<string, string> = {
 };
 
 export function errorExplanation(code: string | undefined): string {
-  return (code && ERROR_EXPLANATIONS[code]) || UNEXPECTED_ERROR;
+  return (
+    (code && Object.hasOwn(ERROR_EXPLANATIONS, code) && ERROR_EXPLANATIONS[code]) ||
+    UNEXPECTED_ERROR
+  );
 }
 
 export interface StepInput {

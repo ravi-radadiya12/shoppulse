@@ -24,7 +24,7 @@ export function TableArtifact({ artifact }: { artifact: TableArtifactData }) {
         caption={artifact.title}
         columns={columns}
         rows={artifact.rows}
-        rowKey={(row) => JSON.stringify(row)}
+        rowKey={(row, index) => `${index}:${JSON.stringify(row)}`}
         maxHeightClass="max-h-72"
       />
       {cut ? (
