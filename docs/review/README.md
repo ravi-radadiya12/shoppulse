@@ -14,7 +14,7 @@ The tasks run in order because each one relies on the ones before it. For exampl
 | R01 | Shared contracts, config, domain         | R00        | done | 2026-12-05 | 0/0/3/8/1 |
 | R02 | Database and seed                        | R01        | done | 2026-12-05 | 0/0/1/4/2 |
 | R03 | Backend core (auth, REST, services)      | R02        | done | 2026-12-05 | 0/0/2/5/3 |
-| R04 | Agent harness and chat guards            | R03        | todo   |      |          |
+| R04 | Agent harness and chat guards            | R03        | done | 2026-12-05 | 0/1/2/8/2 |
 | R05 | Chat tools                               | R04        | todo   |      |          |
 | R06 | RAG                                      | R05        | todo   |      |          |
 | R07 | Other AI features and PDF reports        | R05        | todo   |      |          |
