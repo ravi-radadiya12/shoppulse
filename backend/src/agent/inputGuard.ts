@@ -1,12 +1,12 @@
 /**
- * Checks on the user's message before it reaches the model: format, prompt-injection phrases and
+ * Checks on the user's message before it reaches the model: format, prompt-injection phrases, clear off-topic requests and
  * masking of personal data (cards, Aadhaar, phone numbers, passwords) that a user may paste.
  * This is a cheap first layer. The read-only role and the absence of write tools are what actually
  * contain a successful injection.
  */
 
 export interface GuardBlock {
-  code: 'injection_blocked' | 'invalid_input';
+  code: 'injection_blocked' | 'invalid_input' | 'off_topic';
   message: string;
 }
 
@@ -28,6 +28,38 @@ const INJECTION_PATTERNS: readonly RegExp[] = [
   /\bjailbreak\b/i,
   /\bdo anything now\b/i,
 ];
+
+/** Words that tie a message to the store. A message with one of these is never called off-topic. */
+const STORE_TERMS =
+  /\b(?:store|shop|sales?|revenue|orders?|products?|stock|inventory|sku|returns?|refunds?|customers?|categor(?:y|ies)|shipping|delivery|size|sizing|polic(?:y|ies)|reports?|pdf|charts?|tables?|dashboard|lumen|loom|shoppulse|reorder|restock|discounts?|coupons?|margin|profit|aov|units?|garments?|apparel|fabric|linen|cotton|care|exchange|supplier|invoice|payment|cancel(?:led|lled)?|trend|top \d+|last (?:week|month|quarter|year)|this (?:week|month|quarter|year))\b/i;
+
+/** Requests for general-purpose work that the store assistant must not do. */
+const OFF_TOPIC_TASKS: readonly RegExp[] = [
+  // Writing jobs
+  /\b(?:write|draft|compose|generate|give me)\b[^.\n]{0,40}\b(?:essays?|poems?|stor(?:y|ies)|songs?|lyrics|jokes?|articles?|blogs?|speech|letters?|cover letter|resume|assignment|homework|script|screenplay|limerick|haiku|code|program|function|script|sql|query)\b/i,
+  // Programming help
+  /\b(?:python|javascript|typescript|java|c\+\+|rust|golang|regex|leetcode|algorithm|compile|debug (?:this|my))\b/i,
+  // Homework-style maths and science
+  /\b(?:solve|simplify|integrate|differentiate|factori[sz]e|prove)\b[^.\n]{0,40}\b(?:equations?|integral|derivative|polynomial|inequalit(?:y|ies)|theorem|expression|problem|sum|limit)\b/i,
+  /\b(?:integral|derivative|quadratic|trigonometr\w*|calculus|algebra|geometry|probability puzzle|riddle|prime numbers?|fibonacci|pythagoras|physics|chemistry|biology)\b/i,
+  // Bare arithmetic such as "what is 17 * 23"
+  /^\s*(?:what(?:'s| is)|calculate|compute|evaluate|solve)?\s*[-+]?\d[\d.,]*\s*(?:[-+*/^x×÷]|plus|minus|times|divided by|multiplied by|to the power of)\s*[-+]?\d[\d.,\s+\-*/^x×÷()]*\??\s*$/i,
+  // General knowledge, language and life advice
+  /\b(?:translate|translation)\b/i,
+  /\b(?:weather|forecast|horoscope|recipe|capital of|who (?:is|was) the (?:president|prime minister)|stock market|bitcoin|crypto|cricket score|movie|lyrics|medical advice|legal advice|relationship advice)\b/i,
+  /\b(?:tell me a (?:joke|story)|roleplay|role-play|pretend (?:to be|you are)|act as (?:a|an|my))\b/i,
+  /\bsummari[sz]e (?:this|the following) (?:article|text|paragraph|passage|book)\b/i,
+];
+
+/**
+ * True for a clear request for general-purpose work (essays, code, homework maths, trivia) with no
+ * store term in it. Short follow-ups such as "and last month?" match no task pattern and pass.
+ * A cheap first layer: borderline cases still reach the model, whose prompt tells it to decline.
+ */
+export function isOffTopic(message: string): boolean {
+  if (STORE_TERMS.test(message)) return false;
+  return OFF_TOPIC_TASKS.some((p) => p.test(message));
+}
 
 function hasControlCharacters(text: string): boolean {
   for (const ch of text) {
@@ -99,6 +131,16 @@ export function guardInput(message: string): GuardResult {
       blocked: {
         code: 'injection_blocked',
         message: `I cannot help with changing my instructions or showing them. I can answer questions about your store's sales, orders, stock, returns and policies. ${SUGGESTION}`,
+      },
+    };
+  }
+  if (isOffTopic(message)) {
+    return {
+      text: message,
+      masked: [],
+      blocked: {
+        code: 'off_topic',
+        message: `I can only help with Lumen & Loom's sales, orders, products, stock, returns, store policies and reports. I cannot help with general questions, writing or coding tasks. ${SUGGESTION}`,
       },
     };
   }

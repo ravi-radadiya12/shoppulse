@@ -79,6 +79,18 @@ describe('chat input guard, quota and feedback', () => {
     expect(model.requests).toHaveLength(0);
   });
 
+  it('refuses an off-topic request without calling the model', async () => {
+    model = fakeModel([]);
+    const res = await post('', {
+      conversationId: randomUUID(),
+      message: 'Write an essay on the French Revolution',
+    });
+    const body = await res.text();
+    expect(body).toContain('off_topic');
+    expect(body).not.toContain('event: text');
+    expect(model.requests).toHaveLength(0);
+  });
+
   it('masks personal data before the model sees it', async () => {
     model = fakeModel([say(reply([text('Noted.')]))]);
     const res = await post('', {

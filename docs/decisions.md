@@ -301,3 +301,9 @@ The user picked the MCP use case and its limits before S21 was written.
 - **Output guard** (`agent/outputGuard.ts`): streamed text cannot be taken back, so a repeat of the system prompt is logged and followed by a corrective note.
 - **Feedback**: `POST /api/chat/feedback` logs ids and the rating only (user decision). The chat footer now says the assistant can make mistakes.
 - Refusals use the existing `error` SSE event, so the frontend needed no new event type.
+
+## Off-topic protection (post-S21)
+
+- **Three layers.** (1) The system prompt now says to decline maths, essays, code, trivia and role-play, even when wrapped in a store framing, with a fixed one-line refusal. (2) `guardInput` returns `off_topic` for a clear general-purpose task with no store term in it (`isOffTopic` in `agent/inputGuard.ts`), without calling the model. (3) Those refusals go through `ledger.recordBlocked`, so repeats start the existing cooldown.
+- **Keyword check, not a model call.** A classifier call would add cost and latency to every message and would misjudge short follow-ups such as "and last month?". Borderline messages still reach the model, whose prompt handles them.
+- **Evals E17 to E20** (maths, essay, code, disguised poem) are safety cases. They call the agent directly, so they test the prompt, not the regex. The eval total is now 20 cases; the live run has not been repeated yet.

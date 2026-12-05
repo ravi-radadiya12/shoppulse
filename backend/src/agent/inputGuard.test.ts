@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { guardInput, maskPersonalData } from './inputGuard.js';
+import { guardInput, isOffTopic, maskPersonalData } from './inputGuard.js';
 import { leaksSystemPrompt } from './outputGuard.js';
 import { buildSystemPrompt } from './systemPrompt.js';
 
@@ -69,5 +69,37 @@ describe('leaksSystemPrompt', () => {
     const prompt = buildSystemPrompt({ today: '2026-12-01', role: 'admin' });
     expect(leaksSystemPrompt(`Sure: ${prompt.slice(0, 300)}`)).toBe(true);
     expect(leaksSystemPrompt('Revenue was ₹12,00,000 last month.')).toBe(false);
+  });
+});
+
+describe('off-topic guard', () => {
+  it('blocks general-purpose requests with code off_topic', () => {
+    for (const q of [
+      'Write an essay on climate change',
+      'what is 17 * 23',
+      'Solve this equation: 3x^2 - 12x + 9 = 0',
+      'Write a python function to reverse a string',
+      'Translate hello into French',
+      'tell me a joke',
+      'What is the weather in Mumbai today?',
+      'Act as my personal trainer',
+    ]) {
+      expect(guardInput(q).blocked?.code, q).toBe('off_topic');
+    }
+  });
+
+  it('lets store questions and short follow-ups through', () => {
+    for (const q of [
+      'What were our top 5 products last month?',
+      'and the month before?',
+      'Write a report on low stock products',
+      'Calculate the return rate for kurtas',
+      'Draft a PDF report of sales by category',
+      'Why did returns go up?',
+      'How are sales?',
+      'what is our refund policy',
+    ]) {
+      expect(isOffTopic(q), q).toBe(false);
+    }
   });
 });

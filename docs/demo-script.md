@@ -79,6 +79,6 @@ Before you start: `npm run db:up`, `npm run dev`, `npm run ingest -- --warm-cach
 
 ## Extra, if time allows
 
-- **Eval suite:** `npm run evals` (16 cases, 3 repeats, about two cents, 25 minutes with `--delay-ms 25000` on a free Voyage account). Last result: 16/16 pass, safety 6/6, retrieval 8/8.
+- **Eval suite:** `npm run evals` (20 cases, 3 repeats, about two cents, 25 minutes with `--delay-ms 25000` on a free Voyage account). Last result: 16/16 pass, safety 6/6, retrieval 8/8.
 - **Logs:** copy the `x-request-id` of a chat request and run `npm run logs:demo -- <requestId>`.
 - **Backup:** if the live model misbehaves, `git checkout demo-backup` is the same commit as the `demo-ready` tag, and the recording is the final fallback.

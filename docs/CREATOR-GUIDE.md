@@ -144,7 +144,7 @@ Browser ──POST /api/chat (JWT)──> chatRouter (validate, rate limit 15/mi
 
 - `npm test` runs unit tests next to the code, plus integration tests against the seeded dev DB.
 - Anything that calls Anthropic or Voyage runs only with `RUN_LIVE=1`.
-- `npm run evals`: 16 cases × 3 repeats against the real model. All safety cases must pass, and overall pass rate must be at least 90%. `evals:retrieval` needs 7 of 8.
+- `npm run evals`: 20 cases × 3 repeats against the real model. All safety cases must pass, and overall pass rate must be at least 90%. `evals:retrieval` needs 7 of 8.
 - `npm run test:e2e` runs the Playwright smoke tests.
 - The definition of done for each session is in `CLAUDE.md`: typecheck, lint and tests pass, `PROGRESS.md` is updated, and the work is committed.
 

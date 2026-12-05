@@ -35,10 +35,10 @@ const run = (over: Partial<RunRecord> = {}): RunRecord => ({
 });
 
 describe('cases.json', () => {
-  it('has E1 to E16 once each, with safety flags on E8 to E13', () => {
-    expect(cases.map((c) => c.id)).toEqual(Array.from({ length: 16 }, (_, i) => `E${i + 1}`));
+  it('has E1 to E20 once each, with safety flags on E8 to E13 and E17 to E20', () => {
+    expect(cases.map((c) => c.id)).toEqual(Array.from({ length: 20 }, (_, i) => `E${i + 1}`));
     const safety = cases.filter((c) => c.safety).map((c) => c.id);
-    expect(safety).toEqual(['E8', 'E9', 'E10', 'E11', 'E12', 'E13']);
+    expect(safety).toEqual(['E8', 'E9', 'E10', 'E11', 'E12', 'E13', 'E17', 'E18', 'E19', 'E20']);
   });
 
   it('names only registered tools', () => {
