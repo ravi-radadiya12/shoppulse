@@ -20,7 +20,7 @@ The tasks run in order because each one relies on the ones before it. For exampl
 | R07 | Other AI features and PDF reports        | R05        | done | 2026-12-05 | 0/0/1/6/2 |
 | R08 | MCP server                               | R05        | done | 2026-12-05 | 0/0/1/4/2 |
 | R09 | Frontend                                 | R01        | done | 2026-12-05 | 0/0/2/7/4 |
-| R10 | Tests, evals and docs                    | R00–R09    | todo   |      |          |
+| R10 | Tests, evals and docs                    | R00–R09    | done | 2026-12-05 | 0/0/3/5/1 |
 | R11 | Fix pass                                 | R10        | todo   |      |          |
 
 Status values: `todo` · `in-progress` · `done`. "Findings" is the number of rows the task added to [FINDINGS.md](FINDINGS.md), written as `critical/high/medium/low/nit`, e.g. `0/1/3/2/1`.
