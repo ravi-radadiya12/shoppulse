@@ -11,7 +11,7 @@ The tasks run in order because each one relies on the ones before it. For exampl
 | ID  | Title                                    | Depends on | Status | Date | Findings |
 | --- | ---------------------------------------- | ---------- | ------ | ---- | -------- |
 | R00 | Baseline and drift scan                  | –          | done | 2026-12-05 | 0/0/1/3/1 |
-| R01 | Shared contracts, config, domain         | R00        | todo   |      |          |
+| R01 | Shared contracts, config, domain         | R00        | done | 2026-12-05 | 0/0/3/8/1 |
 | R02 | Database and seed                        | R01        | todo   |      |          |
 | R03 | Backend core (auth, REST, services)      | R02        | todo   |      |          |
 | R04 | Agent harness and chat guards            | R03        | todo   |      |          |
