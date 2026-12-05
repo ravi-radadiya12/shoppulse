@@ -96,6 +96,15 @@ export const getSalesSummary = defineTool({
         row_count: rows.length,
         rows: rows.slice(0, LIMITS.modelPreviewRows),
         truncated: rows.length > LIMITS.modelPreviewRows,
+        ...(rows.length > LIMITS.modelPreviewRows
+          ? {
+              note:
+                `Only the first ${LIMITS.modelPreviewRows} of ${rows.length} rows are shown here. ` +
+                'The stored result_id holds all rows: pass it to create_chart or create_table as is. ' +
+                'Do not call this tool again to fetch the rest. ' +
+                'Do not state highs, lows or trends from these rows alone: rely on totals, or just describe the chart.',
+            }
+          : {}),
       },
     };
   },
