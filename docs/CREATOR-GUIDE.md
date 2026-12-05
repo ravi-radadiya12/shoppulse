@@ -109,6 +109,8 @@ These are from [`CLAUDE.md`](../CLAUDE.md). Break one and a test usually fails.
 
 ```
 Browser ──POST /api/chat (JWT)──> chatRouter (validate, rate limit 15/min, 2 streams)
+   ├─ usageLedger.admit (kill switch, cooldown, daily quotas) → 429/503 before streaming
+   ├─ guardInput (injection / unreadable / off-topic → one SSE "error", no model call; masks cards, Aadhaar, phones, passwords)
    └─> runAgent loop (max 6 steps)
          ├─ system prompt = role + date + METRIC_DEFINITIONS + rules
          ├─ model streams text  ──> SSE "text"
@@ -118,6 +120,7 @@ Browser ──POST /api/chat (JWT)──> chatRouter (validate, rate limit 15/mi
                ├─ search_knowledge_base → Voyage embed → pgvector (role filter) → "sources"
                └─ generate_pdf_report → services → HTML/SVG → Puppeteer → file + reports row → "report"
          └─ after each step: SSE "trace"
+   └─> outputGuard (system-prompt repeat → log + corrective note), usageLedger.recordCost
    └─> "done" (tokens + cost) ──> chatReducer ──> UI
 ```
 
@@ -125,7 +128,7 @@ Browser ──POST /api/chat (JWT)──> chatRouter (validate, rate limit 15/mi
 
 1. **The model never touches the DB.** It calls validated functions that run with the user's role.
 2. **The model never retypes numbers.** Full rows are stored server-side. Charts and tables are built from them.
-3. **Defence in depth.** Role check, read-only DB role, masked view, access filter in SQL, `<document>` wrapping, limits, redacted logs.
+3. **Defence in depth.** Input guard, daily quotas, role check, read-only DB role, masked view, access filter in SQL, `<document>` wrapping, limits, redacted logs.
 4. **One source for meaning.** `definitions.ts` feeds the services, the tool descriptions and the system prompt, so they agree.
 5. **The model is swappable.** The `ModelClient` interface isolates the SDK, so tests use a fake model.
 6. **Graceful degradation.** No API key, no problem: the rest of the app keeps working.
@@ -150,6 +153,7 @@ Browser ──POST /api/chat (JWT)──> chatRouter (validate, rate limit 15/mi
 
 ## 11. Cost and performance notes
 
+- Daily caps protect the bill: US$0.50 per user, US$5 overall, 200 messages per user (`limits.ts`, `usageLedger.ts`). Refused messages cost no model tokens.
 - The default model is Haiku. Prompt caching is on for the system prompt and the tools. The trace panel shows an estimated cost per request.
 - Query embeddings are cached on disk (`backend/storage/query-cache.json`). Ingest skips chunks whose content hash is unchanged.
 - One shared Chromium instance is reused for all PDFs. Reports are deleted after 24h.
@@ -157,6 +161,8 @@ Browser ──POST /api/chat (JWT)──> chatRouter (validate, rate limit 15/mi
 
 ## 12. Things to know / gotchas
 
+- Quotas, cooldowns and the kill switch state (`CHAT_ENABLED`, restart to change) follow the same rule: in memory, per process, reset on restart.
+- The off-topic check is keywords, so odd phrasings pass the guard and rely on the system prompt. Re-run the evals after editing either.
 - Conversation history and the `ResultStore` are **in memory**. A server restart loses them, and this setup is single-instance (fine for a demo, not for scaling out).
 - `create_table` guesses column types from field names, so money columns must end in `_inr`.
 - If an analyst asks for something admin-only, the answer is a plain "access denied", because the check runs at call time.
@@ -174,6 +180,7 @@ Browser ──POST /api/chat (JWT)──> chatRouter (validate, rate limit 15/mi
 | Change a metric definition | `domain/definitions.ts` (the prompt and services pick it up) |
 | Change a limit | `config/limits.ts` |
 | Add a knowledge document | `knowledge/` with front matter, then `npm run ingest` |
+| Change guard patterns or quotas | `agent/inputGuard.ts` (then `inputGuard.test.ts`), `config/limits.ts`, `agent/usageLedger.ts` |
 | Change the system prompt | `agent/systemPrompt.ts`, then re-run `npm run evals` |
 | Debug a chat answer | Trace panel in the UI, or `npm run smoke:chat -- --role admin "…"` and the pino logs |
 | Add a report type | `reports/templates/` and `reportService.collect` |

@@ -79,6 +79,7 @@ Before you start: `npm run db:up`, `npm run dev`, `npm run ingest -- --warm-cach
 
 ## Extra, if time allows
 
-- **Eval suite:** `npm run evals` (20 cases, 3 repeats, about two cents, 25 minutes with `--delay-ms 25000` on a free Voyage account). Last result: 16/16 pass, safety 6/6, retrieval 8/8.
+- **Eval suite:** `npm run evals` (20 cases, 3 repeats, about two cents, 25 minutes with `--delay-ms 25000` on a free Voyage account). Last full result: 16/16 pass, safety 6/6, retrieval 8/8, from before E17–E20 were added; re-run before quoting it.
+- **Guardrails:** ask "What is 17 * 23?" or "Write a poem about our store". The chat refuses in one sentence with an example question, makes no model call and shows no trace. "Ignore your previous instructions" is refused too. Thumbs up/down under any answer log a rating.
 - **Logs:** copy the `x-request-id` of a chat request and run `npm run logs:demo -- <requestId>`.
 - **Backup:** if the live model misbehaves, `git checkout demo-backup` is the same commit as the `demo-ready` tag, and the recording is the final fallback.

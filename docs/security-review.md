@@ -28,6 +28,7 @@ Principle: a prompt instruction is never the only defense. Every row below has a
 - Daily per-user and global spend caps, a daily message limit, a budget warning and a `CHAT_ENABLED` kill switch (`agent/usageLedger.ts`). Tests: `agent/usageLedger.test.ts`, `routes/chatGuards.test.ts`.
 - Input guard before the model (`agent/inputGuard.ts`): prompt-injection phrases and unreadable input are refused; card, Aadhaar, phone and password text is masked before it reaches the provider. Repeat refusals start a cooldown. This narrows the row 12 risk for text typed by users. Tests: `agent/inputGuard.test.ts`, `routes/chatGuards.test.ts`.
 - Output check for system-prompt repeats (`agent/outputGuard.ts`) and thumbs up/down feedback (`POST /api/chat/feedback`, log only).
+- Off-topic requests (maths, essays, code, trivia, role-play) are declined by a system-prompt rule and by a keyword check in `guardInput` that never fires when a store term is present. Evals E17–E20 cover the prompt side.
 - Still open: quotas are in memory and per process; the pattern list catches only known phrases; there is no toxicity filter, no CAPTCHA and no CI gate on the evals.
 
 ## Gaps found and fixed in S16

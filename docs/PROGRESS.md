@@ -245,3 +245,12 @@ Status values: `todo` · `in-progress` · `done` · `skipped`
 - Pending (needs TODO §8): the Claude Desktop live check, admin `weekly_business_review` and the analyst role switch. Not run.
 - Docs: README section and troubleshooting entry, CLAUDE.md commands, demo-script step 10, plan Phase 10 ticked, versions.md.
 
+
+### Post-S21 changes – 2026-12-05 (documented from the last 10 commits)
+
+- Guardrails pass (D-GUARD-1): input guard, output check, daily usage ledger and kill switch, feedback endpoint. Off-topic protection on top (prompt rule, `off_topic` guard, evals E17–E20, 20 cases total).
+- Explained trace panel (D-TRACE-1), thumbs up/down, honest composer footer, viewport-height app shell, 404 page.
+- Dashboard summary now names out-of-stock and low-stock products; seed phones are 10 digits.
+- MCP server (S21) and the AI architecture and creator guides were added earlier in the range.
+- Docs updated to match: `docs/ai/01, 04, 06, 07, README`, `CREATOR-GUIDE.md`, `README.md`, `demo-script.md`, `security-review.md`.
+- Known: the full live eval run has not been repeated since E17–E20 were added.

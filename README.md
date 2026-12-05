@@ -77,7 +77,7 @@ For a plain-language walkthrough of all the AI code (agent loop, tools, RAG, gua
 | `npm run rag:show -- <doc> [index]`                           | show one chunk and its first embedding numbers                  |
 | `npm run typecheck` / `lint` / `format` / `test`              | quality gates                                                   |
 | `npm run test:e2e`                                            | Playwright smoke tests (`RUN_LIVE=1` adds the live chat test)   |
-| `npm run evals` (`-- --case E5 --repeats 3 --delay-ms N`)     | the 16-case eval suite and retrieval checks                     |
+| `npm run evals` (`-- --case E5 --repeats 3 --delay-ms N`)     | the 20-case eval suite and retrieval checks                     |
 | `npm run evals:retrieval`                                     | retrieval checks only (8 questions, hits@4)                     |
 | `npm run smoke:chat -- --role admin "question"`               | stream one real chat request in the terminal                    |
 | `npm run smoke:ai -- summary \| support "msg" \| description` | try the dashboard summary and the two drafters                  |
@@ -106,6 +106,7 @@ Why it is safe: the identity comes from `SHOPPULSE_MCP_USER` and is resolved onc
 
 - **Docker.** `npm run db:up` fails if Docker Desktop is not running. Check `docker info`. `npm run db:reset` deletes all data, then re-migrate, seed and ingest.
 - **Puppeteer / PDFs.** If Chromium did not download, run `npx puppeteer browsers install chrome`. On a Linux machine install a font with the rupee sign (Noto Sans or DejaVu), otherwise the glyph is missing.
+- **Chat refuses or is limited.** `off_topic`, `injection_blocked` and `invalid_input` are the input guard working as intended (no model call, no cost). `quota_exceeded` (429) means the daily per-user or global cap was hit; the counters reset at midnight IST or on a backend restart. `CHAT_ENABLED=0` in `.env` turns the chat off (503 `chat_disabled`).
 - **API errors.** The chat answers 503 `chat_unavailable` without `ANTHROPIC_API_KEY`; restart the backend after changing `.env`. Voyage accounts without a payment method are limited to 3 requests per minute: an uncached question or a second `ingest` within a minute gets a 429. Run `npm run ingest -- --warm-cache` before a demo, wait a minute between ingests, or add a payment method.
 - **MCP server not connecting.** Run the `command` and `args` from `npm run mcp:config` by hand with the two env vars: it should wait silently on stdin. Startup errors (Postgres down, unknown user) are printed on stderr; Claude Desktop shows them under Settings → Developer → shoppulse → Logs. Never launch it with `npm run`, which prints a banner to stdout.
 - **Changing `DEMO_TODAY`.** "Today" for all date logic comes from this variable. After changing it run `npm run db:seed && npm run seed:verify`, commit the new `backend/src/evals/expected.json`, and use the new numbers in the demo script.

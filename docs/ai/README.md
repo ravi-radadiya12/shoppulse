@@ -23,8 +23,9 @@ Start here. The other files in this folder go one level deeper. Decision ids (e.
 | Charts and tables in chat | `createChart.ts`, `createTable.ts`, `ResultStore`, `shared/chat/artifacts.ts` | [02](02-tools.md), [05](05-reports-and-artifacts.md) |
 | Policy and SOP answers (RAG) | `rag/*`, `searchKnowledgeBase.ts`, `knowledge/` | [03](03-rag.md) |
 | PDF reports | `generatePdfReport.ts` → `reportService` → `reports/*` | [05](05-reports-and-artifacts.md) |
+| Input/output guards, off-topic refusal, daily quotas | `inputGuard.ts`, `outputGuard.ts`, `usageLedger.ts` | [04](04-guardrails-security.md) |
 | Role safety, masking, injection defence | `guardrails.ts`, `chat_readonly` DB role, `search` access filter | [04](04-guardrails-security.md) |
-| Live chat UI and trace panel | `frontend/src/hooks`, `components/chat` | [06](06-frontend-chat.md) |
+| Live chat UI, explained trace panel, feedback | `frontend/src/hooks`, `components/chat` | [06](06-frontend-chat.md) |
 | Dashboard summary, support reply, product descriptions | `ai/*`, `routes/ai.ts` | [07](07-other-ai-features-evals-mcp.md) |
 | Quality checks | `evals/*` | [07](07-other-ai-features-evals-mcp.md) |
 | Claude Desktop access | `mcp-server/*` | [07](07-other-ai-features-evals-mcp.md) |
