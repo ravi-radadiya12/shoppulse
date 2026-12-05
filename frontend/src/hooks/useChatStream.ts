@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { MAX_MESSAGE_CHARS, type ChatFeedbackRequest } from '@shoppulse/shared';
 import { handleUnauthorized } from '../lib/apiClient';
 import { readSseStream } from '../lib/sse';
+import { deleteChat as removeChat, loadChats, saveChat, type StoredChat } from '../lib/chatHistory';
 import { getToken } from '../lib/session';
 import { chatReducer, initialChatState } from './chatReducer';
 
@@ -23,10 +24,23 @@ async function errorMessageFor(res: Response): Promise<string> {
   return GENERIC_ERROR;
 }
 
-/** Chat state and streaming. The conversation id and messages live in memory only. */
+/**
+ * Chat state and streaming. Finished chats are saved in sessionStorage (browser only, never the
+ * backend). After a reload the latest saved chat is shown read-only; only a chat started in this
+ * page load can be continued.
+ */
 export function useChatStream() {
-  const [state, dispatch] = useReducer(chatReducer, initialChatState);
-  const conversationId = useRef<string>(crypto.randomUUID());
+  const [initial] = useState<StoredChat | null>(() => loadChats()[0] ?? null);
+  const [firstId] = useState(() => crypto.randomUUID());
+  const [state, dispatch] = useReducer(chatReducer, initial, (c) =>
+    c
+      ? { messages: c.messages, trace: c.trace, totalCostUsd: c.totalCostUsd, streaming: false }
+      : initialChatState,
+  );
+  const [activeId, setActiveId] = useState(initial?.id ?? firstId);
+  const [readOnly, setReadOnly] = useState(initial !== null);
+  const [, setVersion] = useState(0);
+  const conversationId = useRef<string>(firstId);
   const abort = useRef<AbortController | null>(null);
   const lastUserText = useRef<string>('');
 
@@ -100,8 +114,36 @@ export function useChatStream() {
     abort.current = null;
     conversationId.current = crypto.randomUUID();
     lastUserText.current = '';
+    setActiveId(conversationId.current);
+    setReadOnly(false);
     dispatch({ type: 'reset' });
   }, []);
+
+  /** Show a saved chat, read-only. Ignored while an answer is streaming. */
+  const openChat = useCallback((id: string) => {
+    if (abort.current) return;
+    const chat = loadChats().find((c) => c.id === id);
+    if (!chat) return;
+    setActiveId(id);
+    setReadOnly(true);
+    dispatch({ type: 'load', chat });
+  }, []);
+
+  const deleteChat = useCallback(
+    (id: string) => {
+      if (id === activeId && abort.current) return;
+      removeChat(id);
+      setVersion((v) => v + 1);
+      if (id === activeId) newChat();
+    },
+    [activeId, newChat],
+  );
+
+  // Save the live chat whenever it settles (not while tokens are streaming in).
+  useEffect(() => {
+    if (readOnly || state.streaming) return;
+    saveChat(conversationId.current, state);
+  }, [readOnly, state]);
 
   /** Thumbs up or down on an answer. Fire and forget: a failure must not disturb the chat. */
   const sendFeedback = useCallback((messageId: string, rating: ChatFeedbackRequest['rating']) => {
@@ -122,5 +164,16 @@ export function useChatStream() {
 
   useEffect(() => () => abort.current?.abort(), []);
 
-  return { state, send, stop, retry, newChat, sendFeedback };
+  return {
+    state,
+    send,
+    stop,
+    retry,
+    newChat,
+    sendFeedback,
+    openChat,
+    deleteChat,
+    activeId,
+    readOnly,
+  };
 }

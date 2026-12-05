@@ -52,7 +52,8 @@ export type ChatAction =
   | { type: 'fail'; message: string }
   | { type: 'abort' }
   | { type: 'retry'; assistantId: string }
-  | { type: 'reset' };
+  | { type: 'reset' }
+  | { type: 'load'; chat: Pick<ChatState, 'messages' | 'trace' | 'totalCostUsd'> };
 
 function updateLast(state: ChatState, fn: (m: ChatMessage) => ChatMessage): ChatState {
   const last = state.messages[state.messages.length - 1];
@@ -173,5 +174,12 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       };
     case 'reset':
       return initialChatState;
+    case 'load':
+      return {
+        messages: action.chat.messages,
+        trace: action.chat.trace,
+        totalCostUsd: action.chat.totalCostUsd,
+        streaming: false,
+      };
   }
 }

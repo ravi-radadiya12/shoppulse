@@ -11,12 +11,15 @@ export function MessageList({
   onPick,
   onRetry,
   onFeedback,
+  readOnly = false,
 }: {
   messages: ChatMessage[];
   streaming: boolean;
   onPick: (prompt: string) => void;
   onRetry: () => void;
   onFeedback?: (messageId: string, rating: 'up' | 'down') => void;
+  /** A saved chat: no retry and no feedback. */
+  readOnly?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
@@ -56,8 +59,8 @@ export function MessageList({
           key={m.id}
           message={m}
           onRetry={onRetry}
-          onFeedback={onFeedback}
-          canRetry={i === lastAssistantIndex && !streaming}
+          onFeedback={readOnly ? undefined : onFeedback}
+          canRetry={!readOnly && i === lastAssistantIndex && !streaming}
         />
       ))}
     </div>

@@ -7,6 +7,10 @@ export function ReportArtifact({ artifact }: { artifact: ReportArtifactData }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // A saved chat can outlive its report: don't offer a download that will fail.
+  const [now] = useState(() => Date.now());
+  const expired = new Date(artifact.expiresAt).getTime() < now;
+
   async function download() {
     setBusy(true);
     setError(null);
@@ -26,7 +30,9 @@ export function ReportArtifact({ artifact }: { artifact: ReportArtifactData }) {
     >
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{artifact.filename}</p>
-        <p className="text-xs text-slate-600">Expires {formatDate(artifact.expiresAt)}</p>
+        <p className="text-xs text-slate-600">
+          {expired ? 'Expired' : 'Expires'} {formatDate(artifact.expiresAt)}
+        </p>
         {error ? (
           <p role="alert" className="text-xs text-red-700">
             {error}
@@ -36,7 +42,7 @@ export function ReportArtifact({ artifact }: { artifact: ReportArtifactData }) {
       <button
         type="button"
         onClick={() => void download()}
-        disabled={busy}
+        disabled={busy || expired}
         className="shrink-0 rounded-md bg-sky-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-900 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
       >
         {busy ? 'Downloading…' : 'Download'}

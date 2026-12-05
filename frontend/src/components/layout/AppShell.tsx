@@ -10,7 +10,9 @@ interface LocationState {
 
 /**
  * Fixed-height app shell: the window never scrolls. The main area and the chat
- * panel each scroll on their own, so a long chat cannot stretch the page.
+ * panel each scroll on their own, so a long chat cannot stretch the page. `main` is
+ * `relative` so absolutely positioned children (e.g. sr-only table captions) stay
+ * clipped inside it instead of extending the document.
  */
 export function AppShell() {
   const [chatOpen, setChatOpen] = useState(false);
@@ -31,7 +33,7 @@ export function AppShell() {
           onToggleMenu={() => setMenuOpen((v) => !v)}
         />
         <div className="flex min-h-0 flex-1">
-          <main className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
+          <main className="relative min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
             {notice ? (
               <p
                 role="status"

@@ -37,7 +37,7 @@ export function DataTable<Row>({
     return <p className="py-8 text-center text-sm text-slate-600">{emptyMessage}</p>;
   }
   return (
-    <div className={`overflow-auto rounded-md border border-slate-200 ${maxHeightClass}`}>
+    <div className={`relative overflow-auto rounded-md border border-slate-200 ${maxHeightClass}`}>
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="sticky top-0 z-10 bg-slate-100 text-left text-xs uppercase text-slate-600">

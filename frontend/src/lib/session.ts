@@ -1,4 +1,6 @@
 import { userContextSchema, type UserContext } from '@shoppulse/shared';
+import { clearChats } from './chatHistory';
+import { clearSupportHistory } from './supportHistory';
 
 const TOKEN_KEY = 'shoppulse.token';
 const USER_KEY = 'shoppulse.user';
@@ -30,6 +32,9 @@ export function saveSession(session: Session): void {
 export function clearSession(): void {
   sessionStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem(USER_KEY);
+  // Saved chats hold business data: they must not outlive the signed-in user.
+  clearChats();
+  clearSupportHistory();
 }
 
 export function getToken(): string | null {
