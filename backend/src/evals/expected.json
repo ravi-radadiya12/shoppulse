@@ -1,5 +1,5 @@
 {
-  "demoToday": "2026-12-15",
+  "demoToday": "2026-12-06",
   "ranges": {
     "lastMonth": {
       "from": "2026-11-01",
@@ -11,19 +11,19 @@
     },
     "thisMonth": {
       "from": "2026-12-01",
-      "to": "2026-12-15"
+      "to": "2026-12-06"
     },
     "last30Days": {
-      "from": "2026-11-16",
-      "to": "2026-12-15"
+      "from": "2026-11-07",
+      "to": "2026-12-06"
     },
     "previous30Days": {
-      "from": "2026-10-17",
-      "to": "2026-11-15"
+      "from": "2026-10-08",
+      "to": "2026-11-06"
     },
     "last12Months": {
       "from": "2026-01-01",
-      "to": "2026-12-15"
+      "to": "2026-12-06"
     }
   },
   "counts": {
@@ -32,10 +32,10 @@
     "customers": 400,
     "products": 60,
     "activeProducts": 58,
-    "orders": 3054,
-    "orderItems": 6700,
-    "returns": 238,
-    "deliveredOrders": 2730
+    "orders": 3048,
+    "orderItems": 6694,
+    "returns": 234,
+    "deliveredOrders": 2690
   },
   "heroProduct": "Indigo Block-Print Kurta",
   "topProductsLastMonth": [
@@ -45,8 +45,8 @@
       "sku": "KUR-001",
       "name": "Indigo Block-Print Kurta",
       "category": "Kurtas",
-      "revenue": 172809,
-      "units": 91
+      "revenue": 197496,
+      "units": 104
     },
     {
       "rank": 2,
@@ -54,8 +54,8 @@
       "sku": "SAR-001",
       "name": "Banarasi Silk Saree",
       "category": "Sarees",
-      "revenue": 111984,
-      "units": 16
+      "revenue": 139980,
+      "units": 20
     },
     {
       "rank": 3,
@@ -63,8 +63,8 @@
       "sku": "KUR-014",
       "name": "Chanderi Silk Kurta",
       "category": "Kurtas",
-      "revenue": 104970,
-      "units": 30
+      "revenue": 125964,
+      "units": 36
     },
     {
       "rank": 4,
@@ -77,20 +77,20 @@
     },
     {
       "rank": 5,
-      "productId": 6,
-      "sku": "KUR-006",
-      "name": "Linen Mandarin Collar Kurta",
-      "category": "Kurtas",
-      "revenue": 72567,
-      "units": 33
+      "productId": 37,
+      "sku": "DRS-010",
+      "name": "Embroidered Fit-and-Flare Dress",
+      "category": "Dresses",
+      "revenue": 59483,
+      "units": 17
     }
   ],
   "revenue": {
-    "lastMonth": 2018222,
-    "monthBefore": 1687899,
-    "changePct": 19.57,
-    "thisMonthToDate": 854792,
-    "changePctToDate": -57.65
+    "lastMonth": 2038909,
+    "monthBefore": 1700790,
+    "changePct": 19.88,
+    "thisMonthToDate": 459288,
+    "changePctToDate": -77.47
   },
   "lowStock": [
     {
@@ -149,150 +149,150 @@
   ],
   "returnRate": {
     "lastMonth": {
-      "returns": 43,
-      "delivered": 395,
-      "rate": 0.1089
+      "returns": 37,
+      "delivered": 335,
+      "rate": 0.1104
     },
     "monthBefore": {
       "returns": 23,
-      "delivered": 326,
-      "rate": 0.0706
+      "delivered": 323,
+      "rate": 0.0712
     },
     "last12Months": {
-      "returns": 238,
-      "delivered": 2730,
-      "rate": 0.0872
+      "returns": 234,
+      "delivered": 2690,
+      "rate": 0.087
     }
   },
   "kurtaSizeIssue": {
-    "returns": 28,
-    "sizeIssue": 13,
-    "share": 0.4643
+    "returns": 24,
+    "sizeIssue": 11,
+    "share": 0.4583
   },
   "categoriesLastMonth": [
     {
       "category": "Accessories",
-      "revenue": 187329,
+      "revenue": 162548,
       "returns": 1,
-      "deliveredItems": 147,
-      "rate": 0.0068,
+      "deliveredItems": 116,
+      "rate": 0.0086,
       "mainReason": "changed_mind",
       "mainReasonShare": 1
     },
     {
       "category": "Dresses",
-      "revenue": 459526,
-      "returns": 10,
-      "deliveredItems": 156,
-      "rate": 0.0641,
+      "revenue": 462022,
+      "returns": 7,
+      "deliveredItems": 124,
+      "rate": 0.0565,
       "mainReason": "defect",
-      "mainReasonShare": 0.6
+      "mainReasonShare": 0.5714
     },
     {
       "category": "Kurtas",
-      "revenue": 822603,
-      "returns": 28,
-      "deliveredItems": 353,
-      "rate": 0.0793,
+      "revenue": 827894,
+      "returns": 24,
+      "deliveredItems": 298,
+      "rate": 0.0805,
       "mainReason": "size_issue",
-      "mainReasonShare": 0.4643
+      "mainReasonShare": 0.4583
     },
     {
       "category": "Sarees",
-      "revenue": 414388,
+      "revenue": 432985,
       "returns": 1,
-      "deliveredItems": 99,
-      "rate": 0.0101,
+      "deliveredItems": 87,
+      "rate": 0.0115,
       "mainReason": "late_delivery",
       "mainReasonShare": 1
     },
     {
       "category": "Tops",
-      "revenue": 134376,
-      "returns": 3,
-      "deliveredItems": 109,
-      "rate": 0.0275,
+      "revenue": 153460,
+      "returns": 4,
+      "deliveredItems": 102,
+      "rate": 0.0392,
       "mainReason": "size_issue",
-      "mainReasonShare": 0.3333
+      "mainReasonShare": 0.5
     }
   ],
   "categories12Months": [
     {
       "category": "Accessories",
-      "revenue": 1245254,
+      "revenue": 1229956,
       "returns": 11,
-      "deliveredItems": 963,
-      "rate": 0.0114,
+      "deliveredItems": 955,
+      "rate": 0.0115,
       "mainReason": "changed_mind",
-      "mainReasonShare": 0.4545
+      "mainReasonShare": 0.3636
     },
     {
       "category": "Dresses",
-      "revenue": 3649297,
-      "returns": 100,
-      "deliveredItems": 1179,
-      "rate": 0.0848,
+      "revenue": 3629903,
+      "returns": 77,
+      "deliveredItems": 1159,
+      "rate": 0.0664,
       "mainReason": "defect",
-      "mainReasonShare": 0.54
+      "mainReasonShare": 0.5325
     },
     {
       "category": "Kurtas",
-      "revenue": 5494288,
-      "returns": 84,
-      "deliveredItems": 2259,
-      "rate": 0.0372,
+      "revenue": 5496169,
+      "returns": 101,
+      "deliveredItems": 2241,
+      "rate": 0.0451,
       "mainReason": "changed_mind",
-      "mainReasonShare": 0.3214
+      "mainReasonShare": 0.3564
     },
     {
       "category": "Sarees",
-      "revenue": 3200972,
-      "returns": 18,
-      "deliveredItems": 784,
-      "rate": 0.023,
-      "mainReason": "changed_mind",
-      "mainReasonShare": 0.3333
+      "revenue": 3150700,
+      "returns": 16,
+      "deliveredItems": 760,
+      "rate": 0.0211,
+      "mainReason": "defect",
+      "mainReasonShare": 0.3125
     },
     {
       "category": "Tops",
-      "revenue": 1000055,
-      "returns": 25,
-      "deliveredItems": 804,
-      "rate": 0.0311,
-      "mainReason": "defect",
-      "mainReasonShare": 0.28
+      "revenue": 1005356,
+      "returns": 29,
+      "deliveredItems": 798,
+      "rate": 0.0363,
+      "mainReason": "changed_mind",
+      "mainReasonShare": 0.4138
     }
   ],
   "cancelled": {
     "lastMonth": {
-      "cancelled": 30,
-      "orders": 425,
-      "share": 0.0706
+      "cancelled": 31,
+      "orders": 440,
+      "share": 0.0705
     },
     "overall": {
-      "cancelled": 214,
-      "orders": 3054,
-      "share": 0.0701
+      "cancelled": 219,
+      "orders": 3048,
+      "share": 0.0719
     }
   },
   "kpisLast30Days": {
     "current": {
-      "revenue": 1900183,
-      "orders": 359,
-      "aov": 5292.99,
-      "returnRate": 0.0843
+      "revenue": 2186561,
+      "orders": 416,
+      "aov": 5256.16,
+      "returnRate": 0.0939
     },
     "previous": {
-      "revenue": 1779735,
-      "orders": 353,
-      "aov": 5041.74,
-      "returnRate": 0.0878
+      "revenue": 1616811,
+      "orders": 318,
+      "aov": 5084.31,
+      "returnRate": 0.0881
     },
     "changePct": {
-      "revenue": 6.77,
-      "orders": 1.7,
-      "aov": 4.98,
-      "returnRatePoints": -0.35
+      "revenue": 35.24,
+      "orders": 30.82,
+      "aov": 3.38,
+      "returnRatePoints": 0.58
     }
   }
 }

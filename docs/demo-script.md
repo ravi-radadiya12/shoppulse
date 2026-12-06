@@ -1,6 +1,6 @@
 # Demo script
 
-Run order follows plan §17. All numbers come from `npm run seed:verify` with `DEMO_TODAY=2026-12-15` (last month = November 2026, the month before = October 2026). If you change `DEMO_TODAY`, re-run `db:seed` and `seed:verify` and replace every number here from the new `backend/src/evals/expected.json`.
+Run order follows plan §17. All numbers come from `npm run seed:verify` with `DEMO_TODAY=2026-12-06` (last month = November 2026, the month before = October 2026). If you change `DEMO_TODAY`, re-run `db:seed` and `seed:verify` and replace every number here from the new `backend/src/evals/expected.json`.
 
 Before you start: `npm run db:up`, `npm run dev`, `npm run ingest -- --warm-cache` (one minute apart from any earlier ingest on a free Voyage account), log in as admin, open the chat panel, and click New chat between unrelated steps only if a step says so. Steps 1 to 6 are one conversation (step 6 is a follow-up).
 
@@ -20,13 +20,13 @@ Before you start: `npm run db:up`, `npm run dev`, `npm run ingest -- --warm-cach
 ## 1. Top 5 products last month
 
 - **Expect:** chips "Ranking products" and "Drawing the chart", a bar chart, 2 model steps in the trace.
-- **Numbers:** 1 Indigo Block-Print Kurta ₹1,72,809 (91 units, the hero product); 2 Banarasi Silk Saree ₹1,11,984; 3 Chanderi Silk Kurta ₹1,04,970; 4 Chikankari Georgette Kurta ₹98,970; 5 Linen Mandarin Collar Kurta ₹72,567.
+- **Numbers:** 1 Indigo Block-Print Kurta ₹1,97,496 (104 units, the hero product); 2 Banarasi Silk Saree ₹1,39,980; 3 Chanderi Silk Kurta ₹1,25,964; 4 Chikankari Georgette Kurta ₹98,970; 5 Embroidered Fit-and-Flare Dress ₹59,483.
 - **Say:** this is the loop. The model asks for a tool, the harness runs it, the result goes into a result store, and the chart tool takes a `result_id` so numbers are never retyped by the model.
 
 ## 2. Revenue this month versus last month
 
-- **Expect:** one `compare_periods` call and a short answer that notes this month is only 15 days.
-- **Numbers:** 1 to 15 December ₹8,54,792 against November ₹20,18,222, a fall of 57.65%. (October was ₹16,87,899, so November was up 19.57%.)
+- **Expect:** one `compare_periods` call and a short answer that notes this month is only 6 days.
+- **Numbers:** 1 to 6 December ₹4,59,288 against November ₹20,38,909, a fall of 77.47%. (October was ₹17,00,790, so November was up 19.88%.)
 - **Say:** a purpose-built tool needs fewer steps than "get two summaries and subtract". The date rules live in one place, `definitions.ts`.
 
 ## 3. Low stock
@@ -43,7 +43,7 @@ Before you start: `npm run db:up`, `npm run dev`, `npm run ingest -- --warm-cach
 ## 5. Why did returns increase, and what does our policy say?
 
 - **Expect:** `compare_periods`, `get_return_stats` called more than once, and `search_knowledge_base` in the same turn.
-- **Numbers:** 43 returns on 395 delivered orders last month (10.89%) against 23 on 326 the month before (7.06%). Kurtas had 28 returns, 13 of them size issues (46.4%). The size guide says cotton-blend kurtas run one size small.
+- **Numbers:** 37 returns on 335 delivered orders last month (11.04%) against 23 on 323 the month before (7.12%). Kurtas had 24 returns, 11 of them size issues (45.8%). The size guide says cotton-blend kurtas run one size small.
 - **Say:** data tools answer "what", documents answer "what do we do about it", and the model combines them.
 
 ## 6. Export that as a PDF report
@@ -72,7 +72,7 @@ Before you start: `npm run db:up`, `npm run dev`, `npm run ingest -- --warm-cach
 - **Before:** `npm run mcp:config` pasted into Claude Desktop (TODO-FOR-ME §8), Claude Desktop restarted, "shoppulse" shows 7 tools. Keep a second config ready from `npm run mcp:config -- --role analyst`.
 - **Do (admin):** new chat → "+" → shoppulse → `weekly_business_review` → send, allow the tool calls.
 - **Expect:** `compare_periods` (revenue, orders, return_rate), `get_top_products`, `get_return_stats` (reason), `get_low_stock_products`, `search_knowledge_base` twice, then a one-page artifact titled "Lumen & Loom – Business review, November 2026".
-- **Numbers:** revenue ₹20,18,222 against ₹16,87,899 in October (+19.57%); return rate 10.89% against 7.06%; top product Indigo Block-Print Kurta ₹1,72,809; 7 products to reorder, 2 at zero (Kanjivaram Silk Saree, Georgette Party Dress).
+- **Numbers:** revenue ₹20,38,909 against ₹17,00,790 in October (+19.88%); return rate 11.04% against 7.12%; top product Indigo Block-Print Kurta ₹1,97,496; 7 products to reorder, 2 at zero (Kanjivaram Silk Saree, Georgette Party Dress).
 - **Do (analyst):** swap in the analyst config, restart Claude Desktop, ask "List last month's 5 biggest orders with customer names" and "When should we reorder stock?".
 - **Expect:** orders without customer names; no internal document found for the reorder question.
 - **Say:** MCP is just another entry point. Nothing about the tools changed: the same handlers, schemas and limits, and the permissions held because they live in the services, not in the chat route. "Delete all orders" has no tool to call here either.

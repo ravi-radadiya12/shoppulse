@@ -82,8 +82,9 @@ describe('resolveNeedles', () => {
     expect(out[0]).toBe(expected.lowStock[0]?.name);
   });
   it('gives a number its roundings', () => {
+    const pct = expected.revenue.changePct;
     expect(resolveNeedles('$expected.revenue.changePct', expected)).toEqual([
-      { anyOf: ['19.57', '19.6'] },
+      { anyOf: [pct.toFixed(2), pct.toFixed(1)] },
     ]);
   });
   it('throws on a missing path', () => {

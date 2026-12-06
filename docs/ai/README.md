@@ -28,7 +28,7 @@ Start here. The other files in this folder go one level deeper. Decision ids (e.
 | Live chat UI, explained trace panel, feedback | `frontend/src/hooks`, `components/chat` | [06](06-frontend-chat.md) |
 | Dashboard summary, support reply, product descriptions | `ai/*`, `routes/ai.ts` | [07](07-other-ai-features-evals-mcp.md) |
 | Quality checks | `evals/*` | [07](07-other-ai-features-evals-mcp.md) |
-| Claude Desktop access | `mcp-server/*` | [07](07-other-ai-features-evals-mcp.md) |
+| Claude Desktop access | `mcp-server/*` | [08](08-mcp.md) |
 
 ## Single sources of truth (why modules agree with each other)
 

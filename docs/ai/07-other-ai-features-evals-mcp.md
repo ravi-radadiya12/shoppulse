@@ -26,6 +26,7 @@ Code: [`backend/src/mcp-server/`](../../backend/src/mcp-server). It runs over st
 - It reuses the chat tool handlers, services and roles. The user is fixed by `SHOPPULSE_MCP_USER`.
 - It exposes 7 data and knowledge tools. Chart, table and PDF tools are left out, because the Desktop client renders its own output.
 - It includes a `weekly_business_review` prompt.
+- Full walkthrough: [08 · MCP server](08-mcp.md).
 
 ## Handy scripts
 
