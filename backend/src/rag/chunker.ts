@@ -199,6 +199,8 @@ export function embeddingText(title: string, section: string, content: string): 
   return `${title} > ${section}\n\n${content}`;
 }
 
+// [FLOW 2.15] Splits one document by markdown headings, further splits long sections, merges tiny ones, and builds
+// embeddingText ("Title > Section\n\ncontent") so each vector carries its context -> Chunk[] back to ingest() (FLOW 2.16)
 export function chunkDocument(doc: KnowledgeDoc): Chunk[] {
   const pieces = mergeSmall(splitSections(doc.body).flatMap(splitSection));
   return pieces.map((piece, chunkIndex) => {

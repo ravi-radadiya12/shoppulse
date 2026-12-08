@@ -1,4 +1,5 @@
 /** Base class for errors that map to an HTTP response `{ error: { code, message } }`. */
+// [FLOW 4.13.1] errors that carry a stable code + HTTP status; routes/services throw subclasses (AuthError 401, ForbiddenError 403, ValidationError 400, NotFoundError 404...) and never build responses themselves -> errorHandler (FLOW 4.13.2)
 export class AppError extends Error {
   constructor(
     readonly code: string,

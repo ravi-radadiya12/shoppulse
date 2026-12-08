@@ -30,6 +30,7 @@ export const tableArtifactSchema = z.object({
 });
 export type TableArtifact = z.infer<typeof tableArtifactSchema>;
 
+// [FLOW 3.5.1] report artifact contract: emitted by tools/generatePdfReport.ts (FLOW 3.1.5), carried in the SSE artifact event, validated on both sides -> hooks/chatReducer.ts -> components/chat/ReportArtifact.tsx. Only an id + download path, never the PDF bytes.
 export const reportArtifactSchema = z.object({
   kind: z.literal('report'),
   reportId: z.string().uuid(),

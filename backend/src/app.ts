@@ -39,6 +39,7 @@ export function createApp(deps: AppDeps = {}): express.Express {
   const app = express();
   app.disable('x-powered-by');
 
+  // [FLOW 4.5.1] middleware order matters, a request runs top to bottom: requestId -> pino log -> helmet headers -> CORS -> JSON body parser
   app.use(requestId);
   app.use(pinoHttp({ logger, genReqId: (req) => (req as express.Request).id }));
   app.use(helmet());
@@ -55,6 +56,7 @@ export function createApp(deps: AppDeps = {}): express.Express {
     }
   });
 
+  // [FLOW 4.5.2] per-IP rate limits: general for all /api, and a stricter one just for login (brute-force guard); numbers come from config/limits.ts
   app.use('/api', ipRateLimit(limits?.restPerMinute ?? LIMITS.restRequestsPerMinutePerIp));
   app.use(
     '/api/auth/login',
@@ -63,10 +65,13 @@ export function createApp(deps: AppDeps = {}): express.Express {
       'Too many sign-in attempts. Please wait a minute and try again.',
     ),
   );
+  // [FLOW 4.5.3] authRouter is public (login) so it is mounted before apiRouter -> auth/routes.ts POST /auth/login (FLOW 4.6)
   app.use('/api', authRouter());
+  // [FLOW 4.5.4] apiRouter holds every protected REST route (dashboard, orders, ...) -> routes/index.ts (FLOW 4.10)
   app.use('/api', apiRouter(pool, chat, ai));
   if (routes) app.use('/api', routes);
 
+  // [FLOW 4.5.5] last two: unknown path -> 404, and the catch-all error handler that every next(err) ends in -> middleware/errorHandler.ts (FLOW 4.13)
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

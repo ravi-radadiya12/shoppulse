@@ -24,11 +24,13 @@ export function loadSession(): Session | null {
   }
 }
 
+// [FLOW 4.7.1] from useAuth.login: token + user go to sessionStorage (tab-scoped, gone on tab close); getToken() feeds apiFetch's Bearer header (FLOW 4.3.1)
 export function saveSession(session: Session): void {
   sessionStorage.setItem(TOKEN_KEY, session.token);
   sessionStorage.setItem(USER_KEY, JSON.stringify(session.user));
 }
 
+// [FLOW 4.14.2] called on logout and on any 401 from apiClient (4.14): removes token+user and saved chat/support history so data never outlives the user
 export function clearSession(): void {
   sessionStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem(USER_KEY);

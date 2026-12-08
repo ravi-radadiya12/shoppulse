@@ -12,6 +12,10 @@ export function createSseParser(onEvent: (event: ChatEvent) => void): {
 } {
   let buffer = '';
 
+  // [FLOW 1.10.1] One SSE frame -> one validated ChatEvent. Skips `: ping` heartbeats, joins
+  // [FLOW 1.10.1]   `data:` lines, JSON.parse, then chatEventSchema.safeParse (shared/src/chat/
+  // [FLOW 1.10.1]   events.ts). The backend only type-checks events at compile time, so THIS is
+  // [FLOW 1.10.1]   where a malformed event is dropped. Valid events -> onEvent (useChatStream).
   const handleFrame = (frame: string): void => {
     const data: string[] = [];
     for (const rawLine of frame.split('\n')) {
@@ -35,6 +39,8 @@ export function createSseParser(onEvent: (event: ChatEvent) => void): {
     onEvent(parsed.data);
   };
 
+  // [FLOW 1.10.2] Network chunks do not align with frames: buffer text and split on blank
+  // [FLOW 1.10.2]   lines (\n\n); the last partial frame stays in the buffer until more arrives.
   const drain = (final: boolean): void => {
     const normalized = buffer.replace(/\r\n/g, '\n');
     const frames = normalized.split('\n\n');

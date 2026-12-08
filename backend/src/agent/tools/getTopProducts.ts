@@ -23,6 +23,13 @@ export const getTopProducts = defineTool({
     'create_chart or create_table. Do not use it for returns or stock questions.',
   schema,
   roles: ['admin', 'analyst'],
+  // [FLOW 1.8.5] EXAMPLE TOOL: "top 5 products last month". The model picked this tool from its
+  // [FLOW 1.8.5]   description + Zod schema above. Handler steps:
+  // [FLOW 1.8.5.1]   assertRange (domain/definitions.ts): the single place for date-range limits.
+  // [FLOW 1.8.5.2]   productService.topProducts (FLOW 1.8.5.3) with ctx.db = READ-ONLY pool and
+  // [FLOW 1.8.5.2]     ctx.user, so permissions/masking live in the service, not the tool.
+  // [FLOW 1.8.5.4]   results.save keeps ALL rows under a result_id for create_chart/create_table.
+  // [FLOW 1.8.5.5]   forModel returns only a small preview (LIMITS.modelPreviewRows) to the model.
   handler: async (args, ctx) => {
     const range = assertRange({ from: args.from, to: args.to });
     const products = await productService.topProducts(ctx.db, ctx.user, {

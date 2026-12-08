@@ -17,13 +17,13 @@ All links below are relative to this file, so they work from VS Code (Cmd-click)
 | 1 AI fundamentals | 4–6 | 6 min |
 | 2 Agents and tools | 7–9 | 8 min |
 | 3 RAG | 10–11 | 6 min |
-| 4 Safety | 12–16 | 9 min |
-| 5 Engineering | 17–20 | 5 min |
-| 6 Streaming and UI | 21–22 | 3 min |
-| 7 Beyond chat | 23–24 | 4 min |
-| 8 Quality, takeaways | 25–28 | 5 min |
+| 4 Safety | 12–17 | 10 min |
+| 5 Engineering | 18–21 | 5 min |
+| 6 Streaming and UI | 22–23 | 3 min |
+| 7 Beyond chat | 24–25 | 4 min |
+| 8 Quality, takeaways | 26–29 | 5 min |
 
-Demos are sprinkled inside the section times above (the green "▶ Demo N" badge on a slide = switch to the app). If you are short on time, drop Demo 3, Demo 10 (MCP) and slides 20 and 26.
+Demos are sprinkled inside the section times above (the green "▶ Demo N" badge on a slide = switch to the app). If you are short on time, drop Demo 3, Demo 10 (MCP) and slides 21 and 27.
 
 ### Pre-flight checklist (do 30 min before)
 
@@ -247,7 +247,20 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 13. Slide 13: Input guard and PII masking
+## 13. Slide 13: Types of guards and their purpose
+
+**What to say:** "Eight guards, each with one job. No single one has to be perfect."
+- Walk the table by colour tag:
+  - **Before the model** (amber): input guard, limits and budgets. $0 spent.
+  - **Around the model** (blue): prompt rules, `<document>` wrapping.
+  - **Below the model** (green): access control, data guards (masking, read-only role, parameterized SQL).
+  - **After the model** (red): output guard, grounding guard (numbers from tools, link-only report claims).
+- Open gaps to admit: quotas reset on restart, no toxicity filter (see `docs/security-review.md`).
+- The next slides go deeper on the main ones.
+
+---
+
+## 14. Slide 14: Input guard and PII masking
 
 **What to say:**
 - Cheap regex/heuristic checks run *before* any model call: [inputGuard.ts](../backend/src/agent/inputGuard.ts).
@@ -269,7 +282,7 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 14. Slide 14: Prompt injection · ▶ Demo 8
+## 15. Slide 15: Prompt injection · ▶ Demo 8
 
 **What to say:**
 - Direct injection (user types it) vs **indirect** (hidden in a document or tool result). No prompt fully prevents it, so you limit what a fooled model *can do*.
@@ -285,7 +298,7 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 15. Slide 15: RBAC, masking, filtering in SQL · ▶ Demo 7 · 9
+## 16. Slide 16: RBAC, masking, filtering in SQL · ▶ Demo 7 · 9
 
 **What to say:** "Same question, two roles, two correct answers." Walk the four table rows.
 
@@ -301,7 +314,7 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 16. Slide 16: Rate limits, budgets, kill switch
+## 17. Slide 17: Rate limits, budgets, kill switch
 
 **What to say:**
 - Tiles: 15 req/min, 2 concurrent streams, 200 msgs/day, **US$0.50/day per user**, **US$5/day global** (warn at 80%), 5 blocked → 15 min cooldown, 6 steps · 8 s · 60 s, kill switch `CHAT_ENABLED=0`.
@@ -311,7 +324,7 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 17. Slide 17: Zod (Section 5)
+## 18. Slide 18: Zod (Section 5)
 
 **What to say:**
 - TypeScript only checks at build time. Network, user and **model** data arrives untyped.
@@ -321,7 +334,7 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 18. Slide 18: SQL injection prevention
+## 19. Slide 19: SQL injection prevention
 
 **What to say:**
 - Never paste values into SQL text. Send the query and values separately (`$1`). Plain `pg`, no ORM.
@@ -331,7 +344,7 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 19. Slide 19: Services and single sources of truth
+## 20. Slide 20: Services and single sources of truth
 
 **What to say:**
 - Four entry points (REST, chat tools, PDF reports, MCP) call **one** layer: services with the signature `fn(db, user, args)`. Masking and permissions live there. Folder: [services/](../backend/src/services/).
@@ -340,7 +353,7 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 20. Slide 20: Logging and error shape
+## 21. Slide 21: Logging and error shape
 
 **What to say:**
 - pino structured logs, `x-request-id` on every request ([requestId.ts](../backend/src/middleware/requestId.ts)). Redaction by key at any depth + text scrubbing: [logger.ts:19](../backend/src/logger.ts#L19) and [logger.ts:50](../backend/src/logger.ts#L50).
@@ -352,7 +365,7 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 21. Slide 21: Server-Sent Events (Section 6) · ▶ Demo 1
+## 22. Slide 22: Server-Sent Events (Section 6) · ▶ Demo 1
 
 **What to say:**
 - One open HTTP response, many named events. A multi-second answer feels alive: chips, then chart, then text typing.
@@ -364,7 +377,7 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 22. Slide 22: Trace panel, safe rendering, charts · ▶ Demo 1
+## 23. Slide 23: Trace panel, safe rendering, charts · ▶ Demo 1
 
 **What to say (three cards):**
 1. **Trace panel**: tools with arguments, steps, tokens, estimated cost, plain-language explanation. Code: [TracePanel.tsx:16](../frontend/src/components/chat/TracePanel.tsx#L16), explanations [traceExplain.ts](../shared/src/chat/traceExplain.ts). 👍/👎 are logged as ratings.
@@ -375,7 +388,7 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 23. Slide 23: Beyond chat · ▶ Demo 6
+## 24. Slide 24: Beyond chat · ▶ Demo 6
 
 **What to say:** "Same building blocks, four more features."
 - **PDF reports** (`generate_pdf_report`): HTML → PDF via headless Chromium. 20 s tool budget, 15 s render, stored 24 h, **only the owner can download**. The `reports` row is the chat's *only* write (decision D21 in [decisions.md](../docs/decisions.md)). Code: [generatePdfReport.ts:21](../backend/src/agent/tools/generatePdfReport.ts#L21), [generatePdf.ts:48](../backend/src/reports/generatePdf.ts#L48), templates [reports/templates/](../backend/src/reports/templates/), download route [routes/reports.ts:20](../backend/src/routes/reports.ts#L20), cleanup [cleanup.ts](../backend/src/reports/cleanup.ts).
@@ -391,7 +404,7 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 24. Slide 24: MCP · ▶ Demo 10 (bonus)
+## 25. Slide 25: MCP · ▶ Demo 10 (bonus)
 
 **What to say:**
 - **MCP** = a standard for a client to discover and call tools from a separate program. Here: Claude Desktop (with its own model) talks over **stdio** to our local Node process, which reuses the **same tool handlers**.
@@ -410,7 +423,7 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 25. Slide 25: Deterministic seed and evals (Section 8)
+## 26. Slide 26: Deterministic seed and evals (Section 8)
 
 **What to say:**
 - LLM answers vary, so you test **behaviour with pass rates**. That needs a world where the right answers are known: a **deterministic seed** (f(DEMO_TODAY, seed) → 60 products, 11 months). Code: [seed/generate.ts](../backend/src/seed/generate.ts), planted facts [plantedFacts.ts](../backend/src/seed/plantedFacts.ts) (hero product, size-driven return spike, low stock).
@@ -424,7 +437,7 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 26. Slide 26: How it was built
+## 27. Slide 27: How it was built
 
 **What to say:**
 - 22 sessions (S00–S21), one per conversation. Each: session file → `/next` → build → typecheck + lint + test + session checks → handoff note → commit.
@@ -435,7 +448,7 @@ Commands come from [demo-script.md](../docs/demo-script.md) and [CLAUDE.md](../C
 
 ---
 
-## 27. Slide 27: Live demo script (table)
+## 28. Slide 28: Live demo script (table)
 
 Use as your menu. If you are demoing inline (recommended), say "we already did most of these" and run only what's left (usually 7, 9, 10). If demoing here, run in this order, all admin except 9:
 
@@ -456,7 +469,7 @@ Full expected output per step: [docs/demo-script.md](../docs/demo-script.md).
 
 ---
 
-## 28. Slide 28: Takeaways and questions
+## 29. Slide 29: Takeaways and questions
 
 **Say the five takeaways slowly, one breath each:**
 1. Model **chooses and explains**; code **computes, filters, enforces**.
@@ -485,11 +498,11 @@ Then pause on "Questions?". Docs to point at: [docs/ai/README.md](../docs/ai/REA
 | --- | --- | --- |
 | Why not let the model write SQL? | Unbounded, hard to permission and test. Purpose-built tools = fewer steps, enforced masking, parameterised SQL. | [tools/](../backend/src/agent/tools/) |
 | What stops the model inventing numbers? | Tools + result store + figure checker; charts built from stored rows. | [resultStore.ts](../backend/src/agent/resultStore.ts) |
-| Is the input guard enough against injection? | No, it's layer 1 of 5. The real protection is that there's nothing dangerous to call. | slide 14, [security.test.ts](../backend/src/security.test.ts) |
+| Is the input guard enough against injection? | No, it's layer 1 of 5. The real protection is that there's nothing dangerous to call. | slide 15, [security.test.ts](../backend/src/security.test.ts) |
 | How do you know it works? | Deterministic seed + 20 evals × 3 repeats + unit/integration tests. | [evals/](../backend/src/evals/) |
 | What does it cost? | Ingest ≈ $0.0006; full eval run ≈ $0.02; per-user cap $0.50/day. | [pricing.ts](../backend/src/agent/pricing.ts), [limits.ts:39](../backend/src/config/limits.ts#L39) |
 | Why Voyage + pgvector, not a vector DB? | One database to run; 82 chunks doesn't need more. HNSW index is enough. | [003_pgvector.ts](../backend/src/db/migrations/003_pgvector.ts) |
-| How would this scale to many instances? | Move quotas/ledger/result store to Redis; everything else is stateless. | slide 16 |
+| How would this scale to many instances? | Move quotas/ledger/result store to Redis; everything else is stateless. | slide 17 |
 | Why no `temperature`? | Decision D-S08-2: the installed SDK has no such field for this model family. | [decisions.md](../docs/decisions.md) |
 | Can it write to the DB? | Only the `reports` metadata row (D21). DB role is SELECT-only. | [security.test.ts:136](../backend/src/security.test.ts#L136) |
 | Where do the "last month" rules live? | One file, used by SQL, tools and prompt. | [definitions.ts:90](../backend/src/domain/definitions.ts#L90) |

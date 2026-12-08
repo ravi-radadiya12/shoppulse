@@ -44,6 +44,10 @@ export function useChatStream() {
   const abort = useRef<AbortController | null>(null);
   const lastUserText = useRef<string>('');
 
+  // [FLOW 1.4] Open the streaming request. Chat uses raw fetch (not apiFetch / react-query)
+  // [FLOW 1.4]   because the response is an SSE stream, not JSON. The Bearer token comes from
+  // [FLOW 1.4]   sessionStorage (lib/session.ts, see FLOW 4.7.1). Vite proxies /api to :3001.
+  // [FLOW 1.4]   Body matches chatRequestSchema. -> backend routes/index.ts mount `/chat` (FLOW 1.5).
   const run = useCallback(async (text: string) => {
     const controller = new AbortController();
     abort.current = controller;
@@ -67,6 +71,10 @@ export function useChatStream() {
         dispatch({ type: 'fail', message: await errorMessageFor(res) });
         return;
       }
+      // [FLOW 1.10] The 200 response body is an SSE stream. readSseStream (lib/sse.ts) decodes
+      // [FLOW 1.10]   bytes, splits frames, and Zod-validates each with chatEventSchema, then calls
+      // [FLOW 1.10]   this callback once per event. Each event goes to the reducer (FLOW 1.11).
+      // [FLOW 1.10]   `finished` flags a clean end (done/error) vs a dropped connection.
       let finished = false;
       await readSseStream(res.body, (event) => {
         if (event.type === 'done' || event.type === 'error') finished = true;
@@ -85,6 +93,9 @@ export function useChatStream() {
     (raw: string) => {
       const text = raw.trim();
       if (!text || text.length > MAX_MESSAGE_CHARS || abort.current) return;
+      // [FLOW 1.2] Validate again (hook can be called from suggested prompts too), remember the
+      // [FLOW 1.2]   text for Retry, then dispatch 'send' (FLOW 1.3) to show the user bubble and
+      // [FLOW 1.2]   an empty streaming assistant bubble immediately. Then run(text) (FLOW 1.4).
       lastUserText.current = text;
       dispatch({
         type: 'send',
@@ -139,6 +150,9 @@ export function useChatStream() {
     [activeId, newChat],
   );
 
+  // [FLOW 1.13] Browser-side history: when streaming settles, saveChat (lib/chatHistory.ts)
+  // [FLOW 1.13]   writes the chat to sessionStorage (key shoppulse.chats, max 30 chats). It is
+  // [FLOW 1.13]   wiped on logout/401 (lib/session.ts clearSession). Nothing is stored server-side.
   // Save the live chat whenever it settles (not while tokens are streaming in).
   useEffect(() => {
     if (readOnly || state.streaming) return;

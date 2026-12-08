@@ -97,6 +97,7 @@ export function section(heading: string, html: string): string {
 }
 
 /** Wraps a body (already-escaped HTML) in the shared A4 print document. */
+// [FLOW 3.3.2] Shared shell used by every template: store name, title, period/who/when header, inline CSS (system fonts, no network) and the metric definitions footer -> HTML string back to templates/index.ts:renderReport
 export function htmlDocument(
   meta: ReportMeta,
   body: string,

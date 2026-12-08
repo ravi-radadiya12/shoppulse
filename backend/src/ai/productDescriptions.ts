@@ -82,6 +82,7 @@ export async function draftProductDescriptions(
   productId: number,
   signal: AbortSignal,
 ): Promise<ProductDescriptionsResponse> {
+  // [FLOW 5.3.3] Load the product through the service (same masking/permissions as REST, NotFoundError for unknown id) so the prompt uses real facts -> model loop below
   const product = await productService.getById(db, user, { id: productId });
   const facts: ProductFacts = {
     name: product.name,
@@ -90,6 +91,7 @@ export async function draftProductDescriptions(
   };
   let problems: string[] = [];
   let costUsd = 0;
+  // [FLOW 5.3.4] Up to 2 tool-less model calls; on retry the previous problems are fed back via descriptionPrompt -> parseDrafts validates (5.3.5)
   for (let attempt = 1; attempt <= 2; attempt++) {
     const response = await deps.model.stream(
       {
@@ -103,6 +105,7 @@ export async function draftProductDescriptions(
     );
     costUsd += estimateCostUsd(deps.modelName, response.usage);
     const raw = response.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
+    // [FLOW 5.3.5] Validate the text (exactly two drafts, word cap, no price talk, not identical); valid -> { drafts } returns to routes/ai.ts then DescriptionDrafter.tsx (FLOW 5.3.6), invalid -> retry or DraftFormatError
     const parsed = parseDrafts(raw);
     if (parsed.problems.length === 0) {
       deps.log.info({ productId, attempt, costUsd }, 'product descriptions drafted');

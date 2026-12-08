@@ -14,6 +14,9 @@ const errorText = (err: unknown): string =>
 
 /** UC8 (FR-42): two draft descriptions to copy. Drafts live only in this component's state. */
 export function DescriptionDrafter({ productId }: { productId: number }) {
+  // [FLOW 5.3] PRODUCT DESCRIPTIONS: admin drafts two descriptions for a product. Files in order:
+  // frontend features/products/DescriptionDrafter.tsx -> backend routes/ai.ts -> ai/productDescriptions.ts -> back to DescriptionDrafter. Shared: shared/src/api/ai.ts.
+  // [FLOW 5.3.1] Button click POSTs { productId } to /api/ai/product-descriptions; drafts live only in component state -> backend/src/routes/ai.ts (FLOW 5.3.2)
   const mutation = useMutation({
     mutationFn: () =>
       apiFetch('/api/ai/product-descriptions', {
@@ -59,6 +62,7 @@ export function DescriptionDrafter({ productId }: { productId: number }) {
           data-testid="description-drafts"
           className="space-y-2"
         >
+          {/* [FLOW 5.3.6] End of flow: the two validated drafts from { drafts } render as plain text with per-draft Copy buttons; nothing is stored */}
           <div className="flex items-center gap-2">
             <Badge tone="blue">AI-generated</Badge>
             <span className="text-xs text-slate-600">Drafts are not saved.</span>

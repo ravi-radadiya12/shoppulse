@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+// [FLOW 4.15.1] the one error shape { error: { code, message } }: produced by backend errorHandler (4.13.2), parsed by frontend apiClient:toApiError (4.3.3)
 export const errorResponseSchema = z.object({
   error: z.object({ code: z.string(), message: z.string() }),
 });
@@ -23,6 +24,7 @@ export const filterTextSchema = z
 
 export const dateRangeQuerySchema = z.object({ from: isoDateSchema, to: isoDateSchema });
 
+// [FLOW 4.15.2] page/pageSize query shape (and `paginated` envelope below) reused by orders; validated in routes/orders.ts (4.11.2), consumed by services/common.ts:pageBounds (4.11.6)
 export const paginationQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),

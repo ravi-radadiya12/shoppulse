@@ -15,6 +15,7 @@ export interface OrderFilters {
   q?: string | undefined;
 }
 
+// [FLOW 4.11.5] ROLE MASKING: admin joins the real `customers` table, analyst joins the `customers_masked` view (no name/email/phone). Fixed constants, so safe to put in the SQL text; used by list (4.11.4) and getById (4.11.8)
 // Analysts read the masked view; admins read the full table. Both names are fixed constants.
 const customerSource = (user: UserContext): string =>
   user.role === 'admin' ? 'customers' : 'customers_masked';
@@ -49,6 +50,7 @@ export async function list(
   user: UserContext,
   args: { filters: OrderFilters; page: PageArgs },
 ): Promise<Paginated<OrderSummary>> {
+  // [FLOW 4.11.4] from routes/orders.ts (4.11.3); pageBounds (services/common.ts, FLOW 4.11.6) turns page/pageSize into LIMIT/OFFSET and caps pageSize from config/limits.ts
   const { limit, offset } = pageBounds(args.page);
   const { status, from, to, city, q, minTotal } = args.filters;
 
@@ -72,9 +74,11 @@ export async function list(
     AND ($5::int IS NULL OR o.id = $5)
     AND ($6::numeric IS NULL OR o.total_inr >= $6)`;
   const params = [status ?? null, fromTs, toTs, city ?? null, orderId, minTotal ?? null];
+  // [FLOW 4.11.5a] only admins get the customer_name column; for analysts the key is absent from the JSON entirely (toSummary), not null
   const nameColumn = isAdmin(user) ? ', c.name AS customer_name' : '';
   const source = customerSource(user);
 
+  // [FLOW 4.11.5b] rows + total count in parallel through db/pool.ts:query; filters are bound params ($1..$8), never interpolated
   const [rows, count] = await Promise.all([
     query<SummaryRow>(
       db,
@@ -88,6 +92,7 @@ export async function list(
     ),
     query<{ n: string }>(db, `SELECT COUNT(*) AS n FROM orders o WHERE ${where}`, params),
   ]);
+  // [FLOW 4.11.6a] wrap as { items, page, pageSize, totalCount } (common.ts:paginate, shared Paginated type) -> res.json in routes/orders.ts -> browser Orders page / RecentOrders
   return paginate(rows.map(toSummary), args.page, num(count[0]?.n));
 }
 
@@ -103,6 +108,7 @@ export async function getById(
   user: UserContext,
   args: { id: number },
 ): Promise<OrderDetail> {
+  // [FLOW 4.11.8] from routes/orders.ts (4.11.7); admin also selects email + phone, analyst gets neither (masked view has no such columns)
   const admin = isAdmin(user);
   const personal = admin
     ? ', c.name AS customer_name, c.email AS customer_email, c.phone AS customer_phone'
@@ -117,6 +123,7 @@ export async function getById(
     [args.id],
   );
   const row = rows[0];
+  // [FLOW 4.11.9] unknown id -> NotFoundError (404) -> errorHandler (FLOW 4.13.2)
   if (!row) throw new NotFoundError('Order not found.');
 
   const [items, returns] = await Promise.all([
@@ -158,6 +165,7 @@ export async function getById(
       createdAt: r.created_at.toISOString(),
     })),
   };
+  // [FLOW 4.11.10] personal fields attached only for admin, so the analyst response never contains customerEmail/customerPhone keys
   if (admin) {
     detail.customerEmail = row.customer_email ?? null;
     detail.customerPhone = row.customer_phone ?? null;

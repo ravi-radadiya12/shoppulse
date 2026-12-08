@@ -5,6 +5,8 @@ import { ErrorNote, TableSkeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../hooks/useAuth';
 import { apiFetch } from '../lib/apiClient';
 
+// [FLOW 2.11] One collapsible card per document (title, access badge, chunk count) listing each chunk's section and
+// text, as returned by FLOW 2.10 -> end of the browse path
 function DocCard({ doc }: { doc: KnowledgeDoc }) {
   return (
     <details className="rounded-lg border border-slate-200 bg-white p-4">
@@ -35,6 +37,8 @@ function DocCard({ doc }: { doc: KnowledgeDoc }) {
 export function Knowledge() {
   const { user } = useAuth();
   const role = user?.role ?? 'none';
+  // [FLOW 2.8] Browse path starts here: the page fetches GET /api/knowledge via apiFetch (JWT attached, response checked
+  // with the shared Zod schema) -> backend routes/knowledge.ts (FLOW 2.9). queryKey includes role so cache is per role
   const { data, isPending, error } = useQuery({
     queryKey: ['knowledge', role],
     queryFn: () => apiFetch('/api/knowledge', { schema: knowledgeResponseSchema }),

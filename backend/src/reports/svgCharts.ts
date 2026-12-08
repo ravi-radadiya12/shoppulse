@@ -1,6 +1,7 @@
 import { formatINR, formatNumber, formatPercent } from '@shoppulse/shared';
 import { esc } from './escape.js';
 
+// [FLOW 3.3.3] Charts are hand-built inline SVG strings (lineChart/verticalBarChart/horizontalBarChart below), so Chromium needs no JS or chart library; called by templates/*.ts -> embedded in the report HTML
 export interface ChartPoint {
   label: string;
   value: number;

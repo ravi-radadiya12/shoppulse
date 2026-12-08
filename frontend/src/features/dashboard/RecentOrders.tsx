@@ -8,6 +8,8 @@ import { orderColumns } from '../orders/orderColumns';
 export function RecentOrders({ role }: { role: string }) {
   const { data, isPending, error } = useQuery({
     queryKey: ['dashboard', 'recent-orders', role],
+    // [FLOW 4.11.0] from Dashboard.tsx (4.11); GET /api/orders?pageSize=10 via apiFetch (FLOW 4.3) -> routes/orders.ts (4.11.1); role in queryKey keeps admin/analyst caches apart
+    // [FLOW 4.11.11] reply items carry customerName only for admin; orderColumns(isAdmin) shows that column accordingly -> DataTable render
     queryFn: () =>
       apiFetch('/api/orders', { query: { pageSize: 10 }, schema: ordersResponseSchema }),
   });

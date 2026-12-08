@@ -40,6 +40,7 @@ export async function collectFigures(
   user: UserContext,
   range: DateRange,
 ): Promise<SummaryFigure[]> {
+  // [FLOW 5.1.5a] Run the three service reads in parallel (KPIs, top product, low stock), same services/masking as REST (see FLOW 4 salesService.kpis) -> build the formatted figures list, back to routes/ai.ts (FLOW 5.1.6)
   const [kpis, top, low] = await Promise.all([
     salesService.kpis(db, user, { range }),
     productService.topProducts(db, user, { range, metric: 'revenue', limit: 1 }),
@@ -180,6 +181,7 @@ async function generateText(
   signal: AbortSignal,
   retryNote?: string,
 ): Promise<{ text: string; costUsd: number }> {
+  // [FLOW 5.1.8] One tool-less model call: the figures are pre-formatted so the model only writes words (retryNote added on the 2nd attempt) -> text returns to generateDashboardSummary for checking
   const content = retryNote ? `${figuresPrompt(figures)}\n\n${retryNote}` : figuresPrompt(figures);
   const response = await deps.model.stream(
     {
@@ -211,9 +213,11 @@ export async function generateDashboardSummary(
   let retryNote: string | undefined;
   let totalCost = 0;
 
+  // [FLOW 5.1.7] Bounded attempt loop (LIMITS.summaryMaxAttempts): generate -> verify every number against the figures -> generateText (5.1.8) then checkFigures (5.1.9)
   for (let attempt = 1; attempt <= LIMITS.summaryMaxAttempts; attempt++) {
     const { text, costUsd } = await generateText(deps, figures, signal, retryNote);
     totalCost += costUsd;
+    // [FLOW 5.1.9] Guardrail: reject text containing any number not in the figures -> ai/figureCheck.ts:checkFigures; pass returns source:'ai', fail retries with a retryNote
     const check = checkFigures(text, figures);
     if (text && check.ok) {
       deps.log.info({ attempt, costUsd: totalCost }, 'dashboard summary generated');
@@ -228,6 +232,7 @@ export async function generateDashboardSummary(
     }. Write it again using only the figures above, copied exactly.`;
   }
 
+  // [FLOW 5.1.10] All attempts failed the figure check: fall back to the template (source:'template') -> returns to routes/ai.ts (FLOW 5.1.11)
   deps.log.warn({ costUsd: totalCost }, 'dashboard summary fell back to the template');
   return { ...templateResponse(figures), generatedAt };
 }
@@ -242,6 +247,7 @@ export class SummaryCache {
     private readonly now: () => number = Date.now,
   ) {}
 
+  // [FLOW 5.1.4a] Cache key used by routes/ai.ts: role|from|to, so each role and range has its own entry (TTL + max entries from LIMITS)
   static key(role: string, range: DateRange): string {
     return `${role}|${range.from}|${range.to}`;
   }

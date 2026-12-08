@@ -9,6 +9,7 @@ export async function list(
   user: UserContext,
   args: { page: PageArgs },
 ): Promise<Paginated<Customer>> {
+  // [FLOW 4.12.6] second admin check, inside the service: even if a route forgot requireRole (4.12) or a chat tool/report calls this, analysts get ForbiddenError (403) -> errorHandler (FLOW 4.13.2)
   if (user.role !== 'admin')
     throw new ForbiddenError('Customer details are available to admins only.');
   const { limit, offset } = pageBounds(args.page);

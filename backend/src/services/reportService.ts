@@ -59,6 +59,8 @@ export function reportFilename(type: ReportType, range: DateRange): string {
   return `${type.replace(/_/g, '-')}-${range.from}-to-${range.to}.pdf`;
 }
 
+// [FLOW 3.2.3] collect* helpers: each one only calls existing services (sales/product/return/order), so masking, definitions and date logic are inherited, not re-implemented -> back to collect() below.
+// [FLOW 3.2.3a] sales_summary: KPIs + trend + category split + top products, fetched in parallel -> returns SalesSummaryData for templates/salesSummary.ts
 async function collectSalesSummary(
   db: Queryable,
   user: UserContext,
@@ -95,6 +97,7 @@ async function collectSalesSummary(
   };
 }
 
+// [FLOW 3.2.3b] inventory_status: pages through productService.list (dates are not used), low-stock via productService.lowStock, days-of-cover from domain/definitions.ts -> InventoryStatusData
 async function collectInventory(db: Queryable, user: UserContext): Promise<InventoryStatusData> {
   const windowDays = daysInRange(last30Days());
   const all: Product[] = [];
@@ -144,6 +147,7 @@ async function collectInventory(db: Queryable, user: UserContext): Promise<Inven
   };
 }
 
+// [FLOW 3.2.3c] returns_analysis: returnService.stats by reason/category/product plus the previous period (previousPeriod) for comparison -> ReturnsAnalysisData
 async function collectReturns(
   db: Queryable,
   user: UserContext,
@@ -167,6 +171,7 @@ async function collectReturns(
   };
 }
 
+// [FLOW 3.2.3d] order_list: pages through orderService.list (role masking applied there) up to LIMITS.maxReportRows -> OrderListData
 async function collectOrders(
   db: Queryable,
   user: UserContext,
@@ -191,6 +196,7 @@ async function collectOrders(
       .filter((o) => o.status !== 'cancelled')
       .reduce((sum, o) => sum + o.totalInr, 0),
     // Names come from the service, which leaves them out for analysts.
+    // [FLOW 3.2.3e] showCustomer tells templates/orderList.ts whether to render the customer column at all (admin only), matching the masking already done in the service.
     showCustomer: user.role === 'admin',
   };
 }
@@ -202,6 +208,7 @@ export async function collect<T extends ReportType>(
   type: T,
   range: DateRange,
 ): Promise<ReportDataByType[T]> {
+  // [FLOW 3.2.2] collect: dispatch on report type to the matching collect* helper above; this is the only data-gathering step -> buildHtml continues with renderReport (FLOW 3.3)
   const data: ReportDataByType[ReportType] = await (() => {
     switch (type) {
       case 'sales_summary':
@@ -232,8 +239,10 @@ export async function buildHtml(
   user: UserContext,
   args: { type: ReportType; params: ReportParams },
 ): Promise<{ html: string; range: DateRange }> {
+  // [FLOW 3.2.1a] buildHtml: re-validate the range (service is also called by tests/REST), then gather data -> collect (FLOW 3.2.2)
   const range = assertRange({ from: args.params.from, to: args.params.to });
   const data = await collect(db, user, args.type, range);
+  // [FLOW 3.2.1b] header metadata (title, range, who, when) is passed with the data -> reports/templates/index.ts:renderReport (FLOW 3.3)
   const meta: ReportMeta = {
     title: args.params.title?.trim() || DEFAULT_TITLES[args.type],
     range,
@@ -261,15 +270,19 @@ export async function generate(
   if (title && title.length > LIMITS.reportTitleMaxChars) {
     throw new ValidationError(`title must be at most ${LIMITS.reportTitleMaxChars} characters.`);
   }
+  // [FLOW 3.2.1] generate (from tools/generatePdfReport.ts:handler): HTML first -> buildHtml (FLOW 3.2.1a..3.2.3)
   const { html, range } = await buildHtml(db, user, args);
+  // [FLOW 3.4] HTML -> PDF buffer using the shared headless Chromium -> reports/generatePdf.ts:htmlToPdf
   const pdf = await htmlToPdf(html);
 
+  // [FLOW 3.2.4] File name is a random UUID (not user input), stored under backend/storage/reports (git-ignored) -> row insert below
   const dir = args.dir ?? REPORTS_DIR;
   const id = randomUUID();
   const fileName = `${id}.pdf`;
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, fileName), pdf);
   try {
+    // [FLOW 3.2.5] The only DB write in chat (decision D21): metadata row via appDb (writable pool), expires_at = now + LIMITS.reportExpiryHours; the PDF is deleted if this fails -> result returned to the tool (FLOW 3.1.5)
     const rows = await query<{ expires_at: Date }>(
       args.appDb ?? db,
       `INSERT INTO reports (id, user_id, report_type, params, file_path, expires_at)
@@ -314,6 +327,7 @@ const filenameOf = (r: ReportRow): string =>
     : `${r.report_type.replace(/_/g, '-')}.pdf`;
 
 /** The user's own reports that have not expired, newest first. */
+// [FLOW 3.7.2] list: only the caller's own, unexpired rows (user_id + expires_at filter) -> back to routes/reports.ts GET / -> JSON to pages/Reports.tsx
 export async function list(db: Queryable, user: UserContext): Promise<Report[]> {
   const rows = await query<ReportRow>(
     db,
@@ -335,6 +349,7 @@ export async function list(db: Queryable, user: UserContext): Promise<Report[]> 
 }
 
 /** The PDF for a report the user owns that has not expired; anything else is a 404. */
+// [FLOW 3.6.4] getFile: ownership (user_id) and expiry checked in SQL; wrong owner/expired/missing all give the same 404 so ids can't be probed -> returns Buffer to routes/reports.ts:/:id/download
 export async function getFile(
   db: Queryable,
   user: UserContext,

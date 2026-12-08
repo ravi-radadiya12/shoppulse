@@ -73,6 +73,7 @@ export function aiRouter(db: Queryable = readonlyPool, options: AiRouterOptions 
   let deps = options.summary;
   const passThrough: RequestHandler = (_req, _res, next) => next();
 
+  // [FLOW 5.1.3] Backend entry for the summary, from SummaryCard.tsx (mounted /api/ai after requireAuth): validate body, then the shared per-user rate limiter -> handler below
   router.post(
     '/dashboard-summary',
     validate({ body: dashboardSummaryRequestSchema }),
@@ -86,6 +87,7 @@ export function aiRouter(db: Queryable = readonlyPool, options: AiRouterOptions 
           from: body.from ?? defaults.from,
           to: body.to ?? defaults.to,
         });
+        // [FLOW 5.1.4] Cache key is role + range (roles see different figures); a hit (unless refresh:true) returns without calling the model -> else continue to collectFigures
         const key = SummaryCache.key(user.role, range);
 
         if (!body.refresh) {
@@ -110,19 +112,23 @@ export function aiRouter(db: Queryable = readonlyPool, options: AiRouterOptions 
           if (!res.writableFinished) controller.abort();
         });
         try {
+          // [FLOW 5.1.5] Gather the real numbers first (services, same masking/role rules as REST) -> ai/dashboardSummary.ts:collectFigures
           const figures = await collectFigures(db, user, range);
           let summary: DashboardSummaryResponse;
           if (active) {
+            // [FLOW 5.1.6] Model configured: ask it to write the summary from the figures -> ai/dashboardSummary.ts:generateDashboardSummary
             summary = await generateDashboardSummary(
               { ...active, log },
               figures,
               controller.signal,
             );
           } else {
+            // [FLOW 5.1.10] No ANTHROPIC_API_KEY: skip the model and use the deterministic template (source:'template') -> ai/dashboardSummary.ts:templateResponse
             // No model configured: the card still works from the deterministic template (D-S17-3).
             log.warn('ANTHROPIC_API_KEY is not set: dashboard summary uses the template');
             summary = templateResponse(figures);
           }
+          // [FLOW 5.1.11] Store in the server cache and reply -> back to frontend SummaryCard.tsx (FLOW 5.1.12)
           cache.set(key, summary);
           res.json(summary);
         } catch (err) {
@@ -146,6 +152,7 @@ export function aiRouter(db: Queryable = readonlyPool, options: AiRouterOptions 
   );
 
   let support = options.support;
+  // [FLOW 5.2.2] Backend entry for support reply, from Support.tsx: admin-only guard, body validated by supportReplyRequestSchema (shared/src/api/ai.ts), rate limit -> handler below
   router.post(
     '/support-reply',
     requireRole('admin'),
@@ -171,6 +178,7 @@ export function aiRouter(db: Queryable = readonlyPool, options: AiRouterOptions 
           if (!res.writableFinished) controller.abort();
         });
         try {
+          // [FLOW 5.2.3] Handler: 503 if no model configured, abort timer from LIMITS.supportTimeoutMs, then draft -> ai/supportReply.ts:draftSupportReply; result goes back as JSON to Support.tsx (FLOW 5.2.8)
           const out = await draftSupportReply(
             db,
             user,
@@ -193,6 +201,7 @@ export function aiRouter(db: Queryable = readonlyPool, options: AiRouterOptions 
   );
 
   let descriptions = options.descriptions;
+  // [FLOW 5.3.2] Backend entry for descriptions, from DescriptionDrafter.tsx: admin-only, body validated by productDescriptionsRequestSchema, rate limit, 503 if no model -> ai/productDescriptions.ts:draftProductDescriptions (FLOW 5.3.3)
   router.post(
     '/product-descriptions',
     requireRole('admin'),

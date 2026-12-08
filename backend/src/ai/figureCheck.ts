@@ -74,6 +74,7 @@ export interface FigureCheck {
   mismatches: string[];
 }
 
+// [FLOW 5.1.9a] Extracts every rupee/percent/plain number from the model text and matches it to the provided figures (compact forms like ₹20.2L allowed) -> { ok, mismatches } back to generateDashboardSummary
 export function checkFigures(text: string, figures: readonly SummaryFigure[]): FigureCheck {
   const allowed = figures.flatMap((f) => extractNumbers(f.value));
   const mismatches = extractNumbers(text)

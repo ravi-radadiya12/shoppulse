@@ -17,6 +17,7 @@ export function monthLabel(range: DateRange): string {
   });
 }
 
+// [FLOW 5.4.10a] Builds the weekly_business_review message: last month vs the month before plus the exact tool calls to make -> returned by server.ts GetPrompt handler (FLOW 5.4.10)
 export function weeklyBusinessReviewText(today: string = demoToday()): string {
   const last = lastMonth(today);
   // The full calendar month before (D-S03-4), not monthBefore(), which shifts both ends and

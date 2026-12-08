@@ -18,6 +18,10 @@ export class ToolError extends Error {
   }
 }
 
+// [FLOW 1.8.3] Guardrail used by loop.ts runTool and the MCP server (FLOW 5.4): each tool lists
+// [FLOW 1.8.3]   its allowed roles; a mismatch throws ForbiddenError, which becomes a tool_result
+// [FLOW 1.8.3]   error the model explains. Other guardrails in this file: withTimeout (a slow tool
+// [FLOW 1.8.3]   cannot hang the turn), raceAbort (Stop button cancels), safeMessage (no stack traces).
 /** Throws a ForbiddenError when the user's role may not call the tool. */
 export function assertAllowed(tool: { name: string; roles: readonly Role[] }, user: UserContext) {
   if (!tool.roles.includes(user.role)) {

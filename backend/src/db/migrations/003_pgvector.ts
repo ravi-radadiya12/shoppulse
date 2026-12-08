@@ -7,6 +7,9 @@ function embeddingDim(): number {
   return dim;
 }
 
+// [FLOW 2.12] (ingest, setup) Creates the pgvector extension and document_chunks table that FLOW 2.2.3 queries and
+// FLOW 2.19 inserts into: embedding vector(EMBEDDING_DIM), access_level check, content_hash for re-ingest skipping,
+// HNSW cosine index for fast nearest-neighbour search. Run by `npm run db:migrate` before `npm run ingest`.
 export function up(pgm: MigrationBuilder): void {
   pgm.sql(`
     CREATE EXTENSION IF NOT EXISTS vector;

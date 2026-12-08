@@ -16,6 +16,7 @@ export const MCP_TOOL_NAMES = [
   'search_knowledge_base',
 ] as const;
 
+// [FLOW 5.4.5] Allow-list: only these 7 read-only chat tools (FLOW 1 registry, same handlers/schemas) are exposed; chart/table/PDF tools are left out -> used by server.ts:createMcpServer (FLOW 5.4.4a)
 /** The allow-listed tools, taken from the chat registry so handlers and schemas are shared. */
 export function mcpTools(all: readonly RegisteredTool[] = defaultTools): RegisteredTool[] {
   return MCP_TOOL_NAMES.map((name) => {

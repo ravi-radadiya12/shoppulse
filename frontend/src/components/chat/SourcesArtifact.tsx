@@ -1,5 +1,7 @@
 import type { SourcesArtifact as SourcesArtifactData } from '@shoppulse/shared';
 
+// [FLOW 2.7] Final hop of the query path: the 'sources' artifact built by sourcesFor (FLOW 2.6) arrives via the chat
+// SSE stream (FLOW 1) and is drawn as "document · section" chips; plain text only, nothing rendered as HTML
 export function SourcesArtifact({ artifact }: { artifact: SourcesArtifactData }) {
   if (artifact.items.length === 0) return null;
   return (

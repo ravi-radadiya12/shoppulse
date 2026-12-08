@@ -54,6 +54,7 @@ export async function draftSupportReply(
   rawCustomerMessage: string,
   signal: AbortSignal,
 ): Promise<SupportReplyResponse> {
+  // [FLOW 5.2.4] Mask personal data first, then retrieve public-only policy chunks (same search as FLOW 2, publicOnly:true) -> rag/search.ts:search (FLOW 2.2 / 5.2.4a)
   // Cards, Aadhaar, phone numbers, e-mails and passwords never go to Voyage or Anthropic (R07-01).
   const customerMessage = maskPersonalData(rawCustomerMessage).text;
   const hits = await search(
@@ -67,6 +68,7 @@ export async function draftSupportReply(
     return { draft: NO_POLICY_DRAFT, sources: [] };
   }
 
+  // [FLOW 5.2.5] Single tool-less model call: policy text and customer message are wrapped in tags and treated as data (injection defence) -> draft + sources (via sourcesFor, as in FLOW 2.1) return to routes/ai.ts (FLOW 5.2.3)
   const response = await deps.model.stream(
     {
       model: deps.modelName,

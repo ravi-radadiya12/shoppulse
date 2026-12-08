@@ -6,6 +6,7 @@ import { query, type Queryable } from '../db/index.js';
 import { REPORTS_DIR } from '../services/reportService.js';
 
 /** Deletes expired report files and rows. Returns how many reports were removed. */
+// [FLOW 3.7.4] deleteExpiredReports: rows past expires_at (set in FLOW 3.2.5) -> unlink the PDF first, then DELETE the row; a failing file only delays its own row
 export async function deleteExpiredReports(
   db: Queryable,
   dir: string = REPORTS_DIR,
@@ -32,6 +33,7 @@ export async function deleteExpiredReports(
 }
 
 /** Runs the cleanup now and then every hour. Returns a function that stops the timer. */
+// [FLOW 3.7.3] startReportCleanup (from server.ts at boot): runs once now, then every LIMITS.reportCleanupIntervalMs on an unref'd timer -> deleteExpiredReports; the stop fn is called on shutdown
 export function startReportCleanup(
   db: Queryable,
   log: Logger,

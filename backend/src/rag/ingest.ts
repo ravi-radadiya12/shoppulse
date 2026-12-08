@@ -23,6 +23,13 @@ const frontMatterSchema = z.object({
   access_level: z.enum(['public', 'internal']),
 });
 
+// [FLOW 2.13 header] Ingest = how knowledge/*.md (8 markdown docs: policies, FAQ, size guide, internal procedures,
+// vendor notes) become searchable rows in document_chunks. Run with `npm run ingest` (add --warm-cache for queries).
+// Order: main (2.13) -> loadDocuments (2.14) -> chunker.ts:chunkDocument (2.15) -> planIngest/hashChunk (2.16)
+//   -> embed.ts:embedDocuments (2.17) -> transaction (2.18) -> insertChunk (2.19) -> warmCache (2.20)
+
+// [FLOW 2.14] Reads every knowledge/*.md, validates front matter (title, access_level public|internal) with Zod,
+// and returns {name, title, accessLevel, body} -> ingest() passes each to chunkDocument (FLOW 2.15)
 export function loadDocuments(dir = KNOWLEDGE_DIR): KnowledgeDoc[] {
   return readdirSync(dir)
     .filter((f) => f.endsWith('.md'))
@@ -39,6 +46,8 @@ export function loadDocuments(dir = KNOWLEDGE_DIR): KnowledgeDoc[] {
     });
 }
 
+// [FLOW 2.16.1] SHA-256 of embeddingText: if a chunk's text is unchanged its hash matches the stored row,
+// so planIngest skips re-embedding (saves Voyage tokens); also written by insertChunk (FLOW 2.19)
 /** Hash of the exact text that gets embedded (title, section and content). */
 export function hashChunk(chunk: Chunk): string {
   return createHash('sha256').update(chunk.embeddingText).digest('hex');
@@ -61,6 +70,9 @@ export interface IngestPlan {
   staleIds: number[];
 }
 
+// [FLOW 2.16] Compares fresh chunks with rows already in the DB by (doc, position, hash, model):
+// same -> keep, otherwise -> toEmbed; anything unmatched -> staleIds. Pure function, no I/O
+// -> plan.toEmbed goes to embedder.embedDocuments (FLOW 2.17), plan.staleIds to the transaction (FLOW 2.18)
 /** Pure planning step: decides what to skip, remove and embed. */
 export function planIngest(chunks: Chunk[], existing: ExistingRow[], model: string): IngestPlan {
   const byPosition = new Map(existing.map((r) => [`${r.doc_name}#${r.chunk_index}`, r]));
@@ -96,6 +108,8 @@ export async function ingest(
   docs: KnowledgeDoc[] = loadDocuments(),
   model: string = config.VOYAGE_MODEL,
 ): Promise<IngestSummary> {
+  // [FLOW 2.13.1] ingest(): called by main with the owner pool (needs write access). Split every doc into chunks
+  // (FLOW 2.15), then read what is already stored so unchanged chunks can be skipped (FLOW 2.16)
   const chunks = docs.flatMap(chunkDocument);
   const existing = (
     await owner.query<ExistingRow>(
@@ -104,11 +118,14 @@ export async function ingest(
   ).rows;
   const plan = planIngest(chunks, existing, model);
 
+  // [FLOW 2.17] Embed only the new/changed chunks, before touching the DB -> rag/embed.ts:Embedder.embedDocuments
   // Embed first: if Voyage fails, nothing in the table has changed.
   const { vectors, tokens } = plan.toEmbed.length
     ? await embedder.embedDocuments(plan.toEmbed.map((c) => c.embeddingText))
     : { vectors: [] as number[][], tokens: 0 };
 
+  // [FLOW 2.18] One transaction: delete stale rows, insert new chunks (FLOW 2.19), refresh access_level on kept rows
+  // (it is not part of the hash). Any error ROLLBACKs, so search never sees a half-updated index
   const client = await owner.connect();
   try {
     await client.query('BEGIN');
@@ -149,6 +166,8 @@ export async function ingest(
   };
 }
 
+// [FLOW 2.19] One parameterized INSERT per chunk: text, metadata, vector (via toVectorLiteral, FLOW 2.4), model and
+// hash -> this row is what FLOW 2.2.3 (search) and FLOW 2.10 (browse) later read from document_chunks
 async function insertChunk(
   db: Queryable,
   chunk: Chunk,
@@ -173,6 +192,8 @@ async function insertChunk(
   );
 }
 
+// [FLOW 2.13] CLI entry (`npm run ingest`, guarded at the bottom of the file): opens an owner-role pool, runs ingest()
+// (FLOW 2.13.1), prints counts/cost, and with --warm-cache pre-embeds demo questions (FLOW 2.20)
 async function main(): Promise<void> {
   const warm = process.argv.includes('--warm-cache');
   const owner = new pg.Pool({ connectionString: config.DATABASE_URL_OWNER });

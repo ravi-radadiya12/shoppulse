@@ -36,6 +36,12 @@ export async function topProducts(
   _user: UserContext,
   args: { range: DateRange; metric: TopMetric; limit: number; category?: string },
 ): Promise<TopProduct[]> {
+  // [FLOW 1.8.5.3] The ONLY place this SQL lives: the chat tool, the REST route
+  // [FLOW 1.8.5.3]   (/api/dashboard/top-products, FLOW 4) and PDF reports all call this function.
+  // [FLOW 1.8.5.3]   Parameterized SQL only; the ORDER BY column comes from the fixed TOP_ORDER
+  // [FLOW 1.8.5.3]   map (never from user input). `db` here is the chat_readonly pool
+  // [FLOW 1.8.5.3]   (db/readonlyPool.ts), so even a bug could not write. Rows go back up to
+  // [FLOW 1.8.5.3]   the tool handler (agent/tools/getTopProducts.ts).
   const order = TOP_ORDER[args.metric];
   if (!order) throw new ValidationError(`Unknown metric "${args.metric}".`);
   const [from, to] = toSqlBounds(args.range);

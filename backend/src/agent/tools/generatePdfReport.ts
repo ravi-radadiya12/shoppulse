@@ -5,6 +5,16 @@ import * as reportService from '../../services/reportService.js';
 import { defineTool } from './defineTool.js';
 import { dateField } from './shared.js';
 
+// [FLOW 3] PDF REPORT: chat asks for a report -> PDF built from DB numbers -> file + metadata row -> download link artifact -> authenticated download.
+// Files in order:
+//   3.1  backend/src/agent/tools/generatePdfReport.ts (this file, tool entry)
+//   3.2  backend/src/services/reportService.ts (generate, collect*, getFile, list)
+//   3.3  backend/src/reports/templates/index.ts + layout.ts + svgCharts.ts + escape.ts (HTML)
+//   3.4  backend/src/reports/generatePdf.ts (Chromium -> PDF buffer)
+//   3.5  shared/src/chat/artifacts.ts (report artifact) -> frontend/src/components/chat/ReportArtifact.tsx
+//   3.6  frontend/src/lib/downloadFile.ts -> lib/apiClient.ts apiDownload -> backend/src/routes/reports.ts
+//   3.7  frontend/src/pages/Reports.tsx (list) + backend/src/reports/cleanup.ts (expiry) + server.ts
+// [FLOW 3.1.1] Tool input is validated by this Zod schema (type + dates + optional title); the model never passes numbers -> handler below.
 const schema = z.object({
   report_type: z
     .enum(['sales_summary', 'inventory_status', 'returns_analysis', 'order_list'])
@@ -31,14 +41,18 @@ export const generatePdfReport = defineTool({
     'ready if this tool returns ok with a download_url. The link works for 24 hours.',
   schema,
   roles: ['admin', 'analyst'],
+  // [FLOW 3.1.2] PDF rendering is slow, so this tool gets a longer timeout than the default, enforced by defineTool (from agent/loop.ts:runTool).
   timeoutMs: LIMITS.reportToolTimeoutMs,
   handler: async (args, ctx) => {
+    // [FLOW 3.1.3] assertRange (domain/definitions.ts) enforces from<=to and maxRangeDays, throws a model-readable error otherwise.
     const range = assertRange({ from: args.from, to: args.to });
+    // [FLOW 3.1.4] Delegate to the service with ctx.db + user (masking/permissions) and ctx.appDb (the writable pool for the reports row) -> services/reportService.ts:generate
     const report = await reportService.generate(ctx.db, ctx.user, {
       type: args.report_type,
       params: { from: range.from, to: range.to, title: args.title },
       appDb: ctx.appDb,
     });
+    // [FLOW 3.1.5] forModel is what Claude sees (only ok + download_url, so it can't claim success without a file); artifacts go to the UI over SSE -> shared/src/chat/artifacts.ts report -> components/chat/ReportArtifact.tsx
     return {
       forModel: {
         ok: true,

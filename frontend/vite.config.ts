@@ -7,6 +7,7 @@ export default defineConfig({
   server: {
     port: 5173,
     // API_PORT lets a second stack run beside the default one (for example in live e2e runs).
+    // [FLOW 4.4] dev proxy: browser calls :5173/api/* (same origin, no CORS), Vite forwards to the Express API on :3001 -> backend/src/server.ts (FLOW 4.5)
     proxy: { '/api': `http://localhost:${process.env.API_PORT ?? '3001'}` },
   },
   test: {

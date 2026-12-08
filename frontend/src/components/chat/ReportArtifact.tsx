@@ -3,10 +3,12 @@ import type { ReportArtifact as ReportArtifactData } from '@shoppulse/shared';
 import { downloadFile } from '../../lib/downloadFile';
 import { formatDate } from '../../lib/format';
 
+// [FLOW 3.5.2] ReportArtifact (rendered by MessageBubble for artifact kind 'report', data from shared reportArtifactSchema): a download card, no PDF content in the chat -> Download click runs download() below
 export function ReportArtifact({ artifact }: { artifact: ReportArtifactData }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // [FLOW 3.5.3] Chat history is kept in the browser, so an old report card may point at a deleted file (FLOW 3.7.4); disable the button once expiresAt has passed.
   // A saved chat can outlive its report: don't offer a download that will fail.
   const [now] = useState(() => Date.now());
   const expired = new Date(artifact.expiresAt).getTime() < now;
@@ -15,6 +17,7 @@ export function ReportArtifact({ artifact }: { artifact: ReportArtifactData }) {
     setBusy(true);
     setError(null);
     try {
+      // [FLOW 3.5.4] Hand the API path (/api/reports/<id>/download) and filename to the shared helper -> lib/downloadFile.ts:downloadFile (FLOW 3.6)
       await downloadFile(artifact.downloadUrl, artifact.filename);
     } catch {
       setError('The download failed. The report may have expired.');

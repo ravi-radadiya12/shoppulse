@@ -11,6 +11,7 @@ import {
   returnStatusSchema,
 } from './common.js';
 
+// [FLOW 4.15.4] orders contract: filters query here; orderSummarySchema/orderDetailSchema below mark customerName/email/phone optional because only admins receive them (masking in orderService, 4.11.5)
 export const ordersQuerySchema = paginationQuerySchema.extend({
   status: orderStatusSchema.optional(),
   from: isoDateSchema.optional(),

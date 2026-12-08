@@ -57,11 +57,14 @@ export class Embedder {
     this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   }
 
+  // [FLOW 2.3.1] Cache key = model|dimension|trimmed text; used by embedQuery (FLOW 2.3) and warmCache (FLOW 2.20)
   /** Cache key: model + dimension + text, so changing the model never returns old vectors. */
   private key(text: string): string {
     return `${this.opts.model}|${this.opts.dimension}|${text.trim()}`;
   }
 
+  // [FLOW 2.17] (ingest) Chunk texts are embedded in batches of LIMITS.embedBatchSize with inputType 'document'
+  // (queries use 'query', Voyage tunes each side) -> this.call (FLOW 2.3.3); vectors return to rag/ingest.ts:ingest (FLOW 2.18)
   /** Documents, in batches, with the `document` input type. Vectors come back in input order. */
   async embedDocuments(texts: string[]): Promise<EmbedResult> {
     const vectors: number[][] = [];
@@ -75,18 +78,25 @@ export class Embedder {
     return { vectors, tokens };
   }
 
+  // [FLOW 2.3] (query) embedQuery: turns the user's question into a vector. Called from rag/search.ts (FLOW 2.2.2)
+  // via the module-level wrapper at the bottom of this file; the vector goes back to search for the pgvector SQL.
   /** One query with the `query` input type. Checks the cache first. */
   async embedQuery(text: string): Promise<number[]> {
     const cache = await this.loadCache();
     const hit = cache.get(this.key(text));
+    // Cache hit (demo prompts are pre-warmed): no Voyage call, no network, no cost.
     if (hit && hit.length === this.opts.dimension) return hit;
+    // [FLOW 2.3.2] Cache miss: one Voyage request with inputType 'query' -> this.call (FLOW 2.3.3)
     const { vectors } = await this.call([text.trim()], 'query');
     const vector = vectors[0];
     if (!vector) throw new Error('Voyage returned no embedding');
+    // [FLOW 2.3.4] Store in memory + storage/query-cache.json (bounded by LIMITS.queryCacheMaxEntries) for next time
     await this.remember(text, vector);
     return vector;
   }
 
+  // [FLOW 2.20] (ingest --warm-cache) Pre-embeds demo prompts and retrieval-check questions into the query cache
+  // so FLOW 2.3 hits the cache at demo time; called from rag/ingest.ts:main (FLOW 2.13)
   /** Embeds queries ahead of time (demo prompts, retrieval questions). Returns how many were new. */
   async warmCache(texts: string[]): Promise<{ added: number; tokens: number }> {
     const cache = await this.loadCache();
@@ -105,6 +115,8 @@ export class Embedder {
     return { added: fresh.length, tokens };
   }
 
+  // [FLOW 2.3.3] The single Voyage call for both query and document embedding: own retry loop with backoff for
+  // 429/5xx/timeouts, then checkVectors enforces EMBEDDING_DIM; only token counts are logged -> returns vectors to the caller
   private async call(texts: string[], inputType: 'query' | 'document'): Promise<EmbedResult> {
     const isQuery = inputType === 'query';
     const maxAttempts = isQuery ? LIMITS.embedQueryMaxAttempts : LIMITS.embedDocMaxAttempts;
@@ -228,6 +240,8 @@ function isRetryable(err: unknown): boolean {
 
 let shared: Embedder | null = null;
 
+// [FLOW 2.3.5] Lazily builds the shared Voyage-backed Embedder (needs VOYAGE_API_KEY); the exported
+// embedQuery/embedDocuments below are what search.ts (FLOW 2.2.2) and ingest (FLOW 2.13) actually import
 /** The app-wide embedder, built on first use so importing this file needs no API key. */
 export function getEmbedder(): Embedder {
   if (shared) return shared;

@@ -60,6 +60,7 @@ export function serverInstructions(user: UserContext, today: string): string {
  * handlers, JSON schemas, role checks, timeouts and masking (which lives in the services).
  */
 export function createMcpServer(deps: McpServerDeps): Server {
+  // [FLOW 5.4.4a] Tools come from the allow-list (mcp-server/tools.ts:mcpTools, FLOW 5.4.5) and are indexed by name; the user fixed at startup is used for every call -> handlers below
   const tools = deps.tools ?? mcpTools();
   const prompts = deps.prompts ?? MCP_PROMPTS;
   const today = deps.today ?? demoToday();
@@ -87,6 +88,7 @@ export function createMcpServer(deps: McpServerDeps): Server {
     })),
   }));
 
+  // [FLOW 5.4.6] A tools/call request arrives from Claude Desktop over stdio: look the tool up in the allow-list (unknown name -> isError result) -> assertAllowed (FLOW 5.4.7)
   server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
     const { name } = request.params;
     const args: unknown = request.params.arguments ?? {};
@@ -114,6 +116,7 @@ export function createMcpServer(deps: McpServerDeps): Server {
       );
     }
     try {
+      // [FLOW 5.4.7] Same role check as the chat agent (agent/guardrails.ts:assertAllowed), then build the ToolContext (user, read-only db, result store, abort signal) -> tool.execute
       assertAllowed(tool, user);
       const ctx: ToolContext = {
         user,
@@ -124,10 +127,12 @@ export function createMcpServer(deps: McpServerDeps): Server {
         signal: extra.signal,
         log,
       };
+      // [FLOW 5.4.8] Run the SAME tool handler as chat (FLOW 1, e.g. getTopProducts -> services -> Postgres, masking inside services) under a timeout -> result returned below
       const out = await withTimeout(
         tool.execute(args, ctx),
         tool.timeoutMs ?? LIMITS.toolTimeoutMs,
       );
+      // [FLOW 5.4.9] End of tool call: only forModel JSON is sent back as text over stdio (artifacts dropped); errors become isError results via safeMessage -> Claude Desktop shows it
       // Artifacts are for the ShopPulse UI; the MCP client gets what the model would see.
       return done(true, { content: [{ type: 'text', text: JSON.stringify(out.forModel) }] });
     } catch (err) {
@@ -143,6 +148,7 @@ export function createMcpServer(deps: McpServerDeps): Server {
     prompts: prompts.map((p) => ({ name: p.name, title: p.title, description: p.description })),
   }));
 
+  // [FLOW 5.4.10] Prompts: the client can fetch a canned prompt (weekly_business_review, mcp-server/prompts.ts) whose text tells the model which tools above to call, with dates from definitions helpers
   server.setRequestHandler(GetPromptRequestSchema, (request) => {
     const prompt = prompts.find((p) => p.name === request.params.name);
     if (!prompt) {

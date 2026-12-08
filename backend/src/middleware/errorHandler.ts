@@ -26,6 +26,8 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) 
     next(err);
     return;
   }
+  // [FLOW 4.13.2] every next(err) lands here (mounted last in app.ts 4.5.5); known AppError -> { error: { code, message } } with its status, the shape shared/src/api/common.ts errorResponseSchema describes
+  // -> browser apiClient.toApiError (FLOW 4.3.3); a 401 here triggers the redirect path (FLOW 4.14)
   if (err instanceof AppError) {
     res.status(err.status).json(body(err.code, err.message));
     return;
@@ -51,6 +53,7 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) 
       return;
     }
   }
+  // [FLOW 4.13.3] anything unexpected: stack goes to the server log only, the client gets a generic 500 (no stack traces leave the server)
   req.log.error({ err }, 'unhandled error');
   res.status(500).json(body('internal_error', 'Something went wrong on our side.'));
 };

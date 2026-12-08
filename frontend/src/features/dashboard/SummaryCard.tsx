@@ -34,6 +34,10 @@ export function SummaryCard({ role, from, to }: SummaryCardProps) {
   const queryClient = useQueryClient();
   const key = ['ai', 'dashboard-summary', role, from, to] as const;
 
+  // [FLOW 5.1] SUMMARY: dashboard AI summary (non-chat endpoint). Files in order:
+  // frontend SummaryCard.tsx -> backend routes/ai.ts -> ai/dashboardSummary.ts -> ai/figureCheck.ts
+  // -> back to SummaryCard (badge). Shared contract: shared/src/api/ai.ts.
+  // [FLOW 5.1.1] On mount (once from/to are known) fetch the summary, cached 10 min client-side -> fetchSummary POSTs /api/ai/dashboard-summary (backend/src/routes/ai.ts:aiRouter)
   const summary = useQuery({
     queryKey: key,
     queryFn: () => fetchSummary({ from, to }),
@@ -42,6 +46,7 @@ export function SummaryCard({ role, from, to }: SummaryCardProps) {
     retry: false,
     refetchOnWindowFocus: false,
   });
+  // [FLOW 5.1.2] Refresh button: same POST with refresh:true so the server skips its cache; the result overwrites the query cache -> backend routes/ai.ts:/dashboard-summary
   const refresh = useMutation({
     mutationFn: () => fetchSummary({ from, to, refresh: true }),
     onSuccess: (data: DashboardSummaryResponse) => queryClient.setQueryData(key, data),
@@ -61,6 +66,7 @@ export function SummaryCard({ role, from, to }: SummaryCardProps) {
     >
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-xs font-medium uppercase text-slate-600">Summary</h2>
+        {/* [FLOW 5.1.12] End of flow: source 'template' (fallback) shows "Auto-generated", otherwise "AI-generated"; text is rendered as plain text lines */}
         <Badge tone="blue">{data?.source === 'template' ? 'Auto-generated' : 'AI-generated'}</Badge>
         <button
           type="button"

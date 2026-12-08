@@ -86,6 +86,10 @@ export async function runAgent(
   input: AgentInput,
   emit: Emit,
 ): Promise<AgentOutcome> {
+  // [FLOW 1.7.1] Setup per turn: step/token/time limits come only from config/limits.ts, the
+  // [FLOW 1.7.1]   tool registry from agent/tools/index.ts, the system prompt from
+  // [FLOW 1.7.1]   agent/systemPrompt.ts (today's date + role), and a Trace to record every step.
+  // [FLOW 1.7.1]   Previous turns are replayed from input.conversation (in memory, per user).
   const { signal } = input;
   const maxSteps = deps.limits?.maxAgentSteps ?? LIMITS.maxAgentSteps;
   const maxTokens = deps.limits?.maxOutputTokens ?? LIMITS.maxOutputTokens;
@@ -106,6 +110,10 @@ export async function runAgent(
     { role: 'user', content: input.message },
   ];
 
+  // [FLOW 1.7.2] ToolContext is what every tool receives: the logged-in user (for masking and
+  // [FLOW 1.7.2]   role checks), the READ-ONLY db pool, appDb (reports only), and `results`, the
+  // [FLOW 1.7.2]   per-conversation result store that lets create_chart / create_table reuse rows
+  // [FLOW 1.7.2]   fetched by an earlier tool via a result_id (agent/resultStore.ts).
   const toolCtx: ToolContext = {
     user: input.user,
     db: deps.db,
@@ -116,6 +124,16 @@ export async function runAgent(
     log,
   };
 
+  // [FLOW 1.8] runTool: executes ONE tool call the model asked for (several run in parallel).
+  // [FLOW 1.8.1]   emit tool_start -> UI shows a "running" chip.
+  // [FLOW 1.8.2]   look the tool up in the registry; unknown name -> error goes back to the model.
+  // [FLOW 1.8.3]   assertAllowed (agent/guardrails.ts): role check, e.g. analysts cannot use admin tools.
+  // [FLOW 1.8.4]   tool.execute (agent/tools/defineTool.ts): Zod-parses the model's args, then calls
+  // [FLOW 1.8.4]     the handler, e.g. get_top_products (FLOW 1.8.5), under withTimeout + raceAbort.
+  // [FLOW 1.8.6]   artifacts (chart/table/sources/report) are emitted as `artifact` events; only
+  // [FLOW 1.8.6]     `forModel` (a small preview) goes back to the model as the tool_result.
+  // [FLOW 1.8.7]   any failure becomes a safe message (no stack traces) the model can explain.
+  // [FLOW 1.8.8]   emit tool_end (ok + ms) -> UI chip turns done/error.
   const runTool = async (call: Extract<AssistantBlock, { type: 'tool_use' }>) => {
     emit({ type: 'tool_start', id: call.id, name: call.name });
     const started = Date.now();
@@ -197,6 +215,15 @@ export async function runAgent(
     }
   };
 
+  // [FLOW 1.7.3] THE LOOP (max LIMITS.maxAgentSteps rounds). Each round:
+  // [FLOW 1.7.3.1]   callModel -> streams the answer; text deltas become `text` SSE events
+  // [FLOW 1.7.3.1]     (retries on transient API errors, but never after text was already sent).
+  // [FLOW 1.7.3.2]   if stop_reason is tool_use -> runTool for every call (FLOW 1.8), append the
+  // [FLOW 1.7.3.2]     tool_results to `messages`, and go round again so the model can read them.
+  // [FLOW 1.7.3.3]   recordStep -> emits a `trace` event (tokens, ms, cost, tools) for the Trace panel.
+  // [FLOW 1.7.3.4]   if no tools were requested the answer is final: commit the turn to the
+  // [FLOW 1.7.3.4]     conversation store and return (route then emits `done`, FLOW 1.9.1).
+  // [FLOW 1.7.3.5]   running out of steps emits a `step_limit` error instead of looping forever.
   for (let step = 1; step <= maxSteps; step++) {
     if (signal.aborted) return { status: 'aborted', trace };
 

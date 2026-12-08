@@ -37,6 +37,10 @@ export function Support() {
   const [result, setResult] = useState<SupportReplyResponse | null>(null);
   const [history, setHistory] = useState<SupportHistoryEntry[]>(() => loadSupportHistory());
 
+  // [FLOW 5.2] SUPPORT REPLY: admin pastes a customer message, gets a policy-grounded draft. Files in order:
+  // frontend pages/Support.tsx -> backend routes/ai.ts -> ai/supportReply.ts -> rag/search.ts (publicOnly, FLOW 2)
+  // -> model -> back to Support.tsx -> lib/supportHistory.ts. Shared contract: shared/src/api/ai.ts.
+  // [FLOW 5.2.1] Form submit calls mutation.mutate; this POSTs { customerMessage } to /api/ai/support-reply -> backend/src/routes/ai.ts (FLOW 5.2.2)
   const mutation = useMutation({
     mutationFn: (customerMessage: string) =>
       apiFetch('/api/ai/support-reply', {
@@ -44,6 +48,8 @@ export function Support() {
         body: { customerMessage },
         schema: supportReplyResponseSchema,
       }),
+    // [FLOW 5.2.8] Response { draft, sources } is validated by supportReplyResponseSchema; the draft is copied into an editable textarea state (plain text, never HTML),
+    // sources render as chips, and the entry is saved -> lib/supportHistory.ts:addSupportEntry (FLOW 5.2.9)
     onSuccess: (data, customerMessage) => {
       setResult(data);
       setDraft(data.draft);

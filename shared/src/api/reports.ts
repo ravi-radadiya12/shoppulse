@@ -8,6 +8,7 @@ export const reportTypeSchema = z.enum([
 ]);
 export type ReportType = z.infer<typeof reportTypeSchema>;
 
+// [FLOW 3.7.1a] Shared list contract: reportSchema/reportsResponseSchema are used by routes/reports.ts (parse before res.json) and pages/Reports.tsx (parse on receipt); reportIdParamSchema guards /:id/download (FLOW 3.6.2)
 export const reportSchema = z.object({
   id: z.string().uuid(),
   reportType: reportTypeSchema,

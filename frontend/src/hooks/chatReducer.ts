@@ -61,6 +61,13 @@ function updateLast(state: ChatState, fn: (m: ChatMessage) => ChatMessage): Chat
   return { ...state, messages: [...state.messages.slice(0, -1), fn(last)] };
 }
 
+// [FLOW 1.11] applyEvent folds each streamed ChatEvent into UI state (pure function):
+// [FLOW 1.11.1]   text       -> append delta to the last assistant bubble (typing effect)
+// [FLOW 1.11.2]   tool_start -> add a "running" tool chip;  tool_end -> mark ok/error + duration
+// [FLOW 1.11.3]   artifact   -> push chart/table/report/sources onto that message's artifacts
+// [FLOW 1.11.4]   trace      -> append a TraceStep to state.trace (read by TracePanel)
+// [FLOW 1.11.5]   error/done -> stop streaming; done also adds costUsd to totalCostUsd
+// [FLOW 1.11]   React re-renders after each dispatch -> MessageList/MessageBubble (FLOW 1.12).
 function applyEvent(state: ChatState, event: ChatEvent): ChatState {
   switch (event.type) {
     case 'text':
@@ -110,6 +117,9 @@ function applyEvent(state: ChatState, event: ChatEvent): ChatState {
 
 export function chatReducer(state: ChatState, action: ChatAction): ChatState {
   switch (action.type) {
+    // [FLOW 1.3] Optimistic UI: append the user's bubble + an EMPTY assistant bubble with
+    // [FLOW 1.3]   status 'streaming' and set streaming:true (disables the composer, shows Stop).
+    // [FLOW 1.3]   Later 'event' actions fill that assistant bubble (FLOW 1.11).
     case 'send':
       return {
         ...state,

@@ -16,6 +16,14 @@ export function Composer({
   const tooLong = text.length > MAX_MESSAGE_CHARS;
   const canSend = !streaming && text.trim().length > 0 && !tooLong;
 
+  // [FLOW 1] ===== CHAT QUESTION -> AGENT LOOP -> TOOLS (POSTGRES) -> SSE -> UI =====
+  // [FLOW 1] File order: Composer.tsx -> hooks/useChatStream.ts -> hooks/chatReducer.ts ->
+  // [FLOW 1]   (HTTP POST /api/chat) -> backend routes/index.ts -> auth/middleware.ts ->
+  // [FLOW 1]   routes/chat.ts -> agent/loop.ts -> agent/tools/* -> services/* -> db/pool.ts ->
+  // [FLOW 1]   agent/stream.ts (SSE) -> lib/sse.ts -> chatReducer.ts -> MessageBubble/Artifacts.
+  // [FLOW 1.1] User presses Send or Enter. canSend guards empty text, in-flight stream and the
+  // [FLOW 1.1]   MAX_MESSAGE_CHARS limit (shared/src/chat/request.ts). -> ChatPanel's `send`,
+  // [FLOW 1.1]   which is useChatStream.send (FLOW 1.2). The text box is then cleared.
   function submit() {
     if (!canSend) return;
     onSend(text);

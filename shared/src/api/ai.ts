@@ -5,6 +5,7 @@ import { isoDateSchema } from './common.js';
  * UC6: `POST /api/ai/dashboard-summary`. The range is optional (the server defaults to the last
  * 30 days, like the dashboard). `refresh` skips the server cache.
  */
+// [FLOW 5.0] Shared contracts for FLOW 5.1-5.3: one request/response Zod schema pair per AI endpoint, imported by backend routes/ai.ts (validate input) and the frontend (parse output)
 export const dashboardSummaryRequestSchema = z.object({
   from: isoDateSchema.optional(),
   to: isoDateSchema.optional(),

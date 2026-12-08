@@ -40,6 +40,7 @@ function write(entries: SupportHistoryEntry[]): void {
   }
 }
 
+// [FLOW 5.2.9] End of flow: prepend the draft to the capped list kept in sessionStorage (cleared with the tab, never sent to the server) -> Support.tsx setHistory re-renders SupportHistory
 /** Adds a generated draft at the top and returns the new list. */
 export function addSupportEntry(
   entry: Omit<SupportHistoryEntry, 'id' | 'createdAt'>,

@@ -44,6 +44,9 @@ export function parseRole(argv: string[]): 'admin' | 'analyst' {
   return role;
 }
 
+// [FLOW 5.4] MCP SERVER (stdio, for Claude Desktop). Files in order: backend scripts/mcpConfig.ts (setup) -> mcp-server/main.ts
+// -> mcp-server/server.ts (+ tools.ts allow-list, prompts.ts) -> agent/tools/* and services (same as FLOW 1). No HTTP, no JWT.
+// [FLOW 5.4.1] Setup step: `npm run mcp:config` prints the Claude Desktop JSON (node + tsx + main.ts path, SHOPPULSE_MCP_USER=admin/analyst email, LOG_DESTINATION=stderr) -> Claude Desktop spawns mcp-server/main.ts (FLOW 5.4.2)
 function main(): void {
   const role = parseRole(process.argv.slice(2));
   const email = role === 'admin' ? config.ADMIN_EMAIL : config.ANALYST_EMAIL;

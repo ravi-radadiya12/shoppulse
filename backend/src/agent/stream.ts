@@ -37,6 +37,10 @@ export function createSseWriter(res: Response, heartbeatMs = HEARTBEAT_MS): SseW
     clearInterval(timer);
   });
 
+  // [FLOW 1.9] Wire format: one frame per event, `event: <type>\ndata: <json>\n\n`. Event types
+  // [FLOW 1.9]   (shared/src/chat/events.ts): text, tool_start, tool_end, artifact, trace, error, done.
+  // [FLOW 1.9]   `: ping` comment frames every 15s keep proxies from closing an idle stream.
+  // [FLOW 1.9]   The browser reads this in lib/sse.ts (FLOW 1.10).
   return {
     emit(event) {
       write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);

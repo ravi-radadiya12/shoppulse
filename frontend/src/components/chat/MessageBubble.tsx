@@ -90,6 +90,17 @@ export function MessageBubble({
     }
   }
 
+  // [FLOW 1.12] Render the assistant bubble from state built by chatReducer (FLOW 1.11), top to
+  // [FLOW 1.12]   bottom in the order data arrives:
+  // [FLOW 1.12.1]   "Thinking..." chip until the first text or tool event.
+  // [FLOW 1.12.2]   tool chips (ToolStatus.tsx; labels from shared/src/chat/toolLabels.ts).
+  // [FLOW 1.12.3]   MarkdownText: react-markdown, raw HTML OFF, images dropped (model output is
+  // [FLOW 1.12.3]     never rendered as HTML).
+  // [FLOW 1.12.4]   ArtifactView -> ChartArtifact (recharts, FLOW 1) / TableArtifact /
+  // [FLOW 1.12.4]     SourcesArtifact (FLOW 2.x) / ReportArtifact (FLOW 3.x).
+  // [FLOW 1.12.5]   error box + Retry (re-sends lastUserText); copy and thumbs up/down ->
+  // [FLOW 1.12.5]     useChatStream.sendFeedback -> POST /api/chat/feedback (logs ids only).
+  // [FLOW 1.12.6]   The Trace panel (TracePanel.tsx) separately reads state.trace from FLOW 1.11.4.
   return (
     <div className="space-y-2" data-testid="assistant-message">
       {waiting ? (

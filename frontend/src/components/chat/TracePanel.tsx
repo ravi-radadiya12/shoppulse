@@ -13,6 +13,10 @@ const TIP_TOKENS =
 const TIP_COST = 'Estimated from token counts and the model price list. Not a bill.';
 const TIP_MODEL = 'The AI model that handled this step.';
 
+// [FLOW 1.12.6] Trace panel: renders state.trace, one TraceStep per `trace` SSE event emitted by
+// [FLOW 1.12.6]   loop.ts recordStep (FLOW 1.7.3.3): model, tokens in/out, duration, tools called
+// [FLOW 1.12.6]   with args and ok/error, and cost. Wording helpers live in shared/src/chat/
+// [FLOW 1.12.6]   traceExplain.ts. Cost totals come from agent/pricing.ts on the backend.
 export function TracePanel({ steps, totalCostUsd }: { steps: TraceStep[]; totalCostUsd: number }) {
   const running = steps.reduce((sum, s) => sum + (s.costUsd ?? 0), 0);
   const cost = Math.max(running, totalCostUsd);

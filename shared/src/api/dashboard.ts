@@ -7,6 +7,7 @@ const optionalRangeSchema = z.object({
   to: isoDateSchema.optional(),
 });
 
+// [FLOW 4.15.3] KPI contract: query (optional from/to, defaults applied in routes/dashboard.ts:rangeOf 4.12.2) and response (kpisResponseSchema below) used by Dashboard.tsx (4.9) and salesService.kpis (4.12.4)
 export const kpisQuerySchema = optionalRangeSchema;
 
 const kpiValue = z.object({

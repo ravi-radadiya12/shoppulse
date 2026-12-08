@@ -19,6 +19,7 @@ function fail(message: string): never {
   process.exit(1);
 }
 
+// [FLOW 5.4.3] Identity without login: the user is the email in SHOPPULSE_MCP_USER, looked up in the DB (no JWT, no password); its role drives masking and permissions exactly as in FLOW 1/4 -> back to main() (FLOW 5.4.4)
 async function resolveUser(): Promise<UserContext> {
   const email = config.SHOPPULSE_MCP_USER;
   if (!email) {
@@ -30,11 +31,13 @@ async function resolveUser(): Promise<UserContext> {
 }
 
 async function main(): Promise<void> {
+  // [FLOW 5.4.2] Entry point (spawned by Claude Desktop). Guard: refuse to start unless logs go to stderr, because stdout carries the MCP protocol -> resolveUser (FLOW 5.4.3)
   if (config.LOG_DESTINATION !== 'stderr') {
     fail('LOG_DESTINATION must be "stderr": stdout is reserved for the MCP protocol.');
   }
   const user = await resolveUser();
   const log = logger.child({ component: 'mcp' });
+  // [FLOW 5.4.4] Build the server for this user with the read-only pool (readonlyPool) -> mcp-server/server.ts:createMcpServer; then connect over stdio below (requests are served by FLOW 5.4.6)
   const server = createMcpServer({ user, db: readonlyPool, appDb: pool, log });
 
   let closing = false;

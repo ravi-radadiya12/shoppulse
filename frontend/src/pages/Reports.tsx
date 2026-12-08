@@ -60,6 +60,7 @@ const columns: Column<Report>[] = [
 export function Reports() {
   const { user } = useAuth();
   const role = user?.role ?? 'none';
+  // [FLOW 3.7.0] Reports page list: useQuery keyed by role fetches GET /api/reports, response parsed with shared reportsResponseSchema -> backend routes/reports.ts GET / (FLOW 3.7.1); each row's Download PDF button reuses lib/downloadFile.ts (FLOW 3.6)
   const { data, isPending, error } = useQuery({
     queryKey: ['reports', 'list', role],
     queryFn: () => apiFetch('/api/reports', { schema: reportsResponseSchema }),

@@ -29,6 +29,8 @@ export const DEFAULT_TITLES: Record<ReportType, string> = {
   order_list: 'Order list',
 };
 
+// [FLOW 3.3] renderReport (from services/reportService.ts:buildHtml, FLOW 3.2.1b): pure function, data + meta -> one self-contained HTML string; no DB, no network.
+// [FLOW 3.3.1] Pick the per-type template (salesSummary/inventoryStatus/returnsAnalysis/orderList.ts); they build tables/KPIs via layout.ts and charts via ../svgCharts.ts, escaping every dynamic value with ../escape.ts:esc -> HTML returns to buildHtml, then generate() calls htmlToPdf (FLOW 3.4)
 export function renderReport<T extends ReportType>(
   type: T,
   data: ReportDataByType[T],

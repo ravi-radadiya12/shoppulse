@@ -24,6 +24,7 @@ interface TotalsRow {
 
 /** Revenue, orders, units and return rate for one range, using the §6.4 definitions only. */
 export async function periodTotals(db: Queryable, range: DateRange): Promise<PeriodTotals> {
+  // [FLOW 4.12.4a] one SQL round trip per period with parameterized bounds ($1,$2; no string interpolation) via db/pool.ts:query on the pool from routes/index.ts (FLOW 4.12.4b)
   const [from, to] = toSqlBounds(range);
   const rows = await query<TotalsRow>(
     db,
@@ -40,6 +41,7 @@ export async function periodTotals(db: Queryable, range: DateRange): Promise<Per
          WHERE o.created_at >= $1 AND o.created_at < $2) AS returns`,
     [from, to],
   );
+  // [FLOW 4.12.4c] pg returns numerics as strings: num() converts to plain rupee numbers; aov/returnRate computed here -> back up to kpis() then res.json (FLOW 4.12.5)
   const row = rows[0];
   const revenue = num(row?.revenue);
   const orders = num(row?.orders);
@@ -82,7 +84,9 @@ export async function kpis(
   _user: UserContext,
   args: { range: DateRange },
 ): Promise<Kpis> {
+  // [FLOW 4.12.4] from routes/dashboard.ts; assertRange validates the dates (definitions.ts). _user is unused: KPIs are aggregate, nothing personal to mask
   const range = assertRange(args.range);
+  // [FLOW 4.12.4.1] current and the equal-length previous period are fetched in parallel (for changePct) -> periodTotals (FLOW 4.12.4a)
   const [current, previous] = await Promise.all([
     periodTotals(db, range),
     periodTotals(db, previousPeriod(range)),

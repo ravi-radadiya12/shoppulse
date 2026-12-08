@@ -7,6 +7,7 @@ export interface PageArgs {
   pageSize: number;
 }
 
+// [FLOW 4.11.6] shared pagination: validates page/pageSize (max from config/limits.ts) and returns LIMIT/OFFSET -> back to orderService:list (4.11.4); paginate() at the bottom builds the response envelope (4.11.6a)
 /** Validates page arguments and returns the SQL LIMIT/OFFSET values. */
 export function pageBounds({ page, pageSize }: PageArgs): { limit: number; offset: number } {
   if (!Number.isInteger(page) || page < 1) throw new ValidationError('page must be at least 1.');

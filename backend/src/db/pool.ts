@@ -8,6 +8,7 @@ export type Queryable = Pick<pg.Pool | pg.PoolClient, 'query'>;
 export const pool = new pg.Pool({ connectionString: config.DATABASE_URL });
 pool.on('error', (err) => logger.error({ err }, 'app pool idle client error'));
 
+// [FLOW 4.12.4b] thin helper every service uses: runs parameterized SQL on the shoppulse_app pool above and returns rows -> back to the service (e.g. salesService:periodTotals 4.12.4c, orderService:list 4.11.5)
 export async function query<T extends pg.QueryResultRow>(
   db: Queryable,
   text: string,

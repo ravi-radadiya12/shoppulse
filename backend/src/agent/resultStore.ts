@@ -21,6 +21,10 @@ export class ResultStore {
     private readonly ttlMs: number = LIMITS.resultTtlHours * 3_600_000,
   ) {}
 
+  // [FLOW 1.8.5.4] Called by data tools (e.g. getTopProducts). Stores the FULL rows and returns
+  // [FLOW 1.8.5.4]   an id like "r1". Later create_chart / create_table receive only that id and
+  // [FLOW 1.8.5.4]   read the rows back (agent/tools/shared.ts requireResult), so the model never
+  // [FLOW 1.8.5.4]   retypes numbers. Entries expire after LIMITS.resultTtlHours.
   save(tool: string, args: unknown, rows: Record<string, unknown>[]): string {
     this.prune();
     this.counter += 1;

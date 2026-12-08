@@ -28,6 +28,9 @@ export async function runOnce(
   let errorCode: string | undefined;
   const started = Date.now();
 
+  // [FLOW 1.7.0] Offline caller of the SAME agent loop as FLOW 1.7 (no HTTP, no SSE): evals call
+  // [FLOW 1.7.0]   runAgent with a collecting emitter, then evals/checks.ts scores tools used,
+  // [FLOW 1.7.0]   artifacts and text against backend/src/evals/expected.json.
   const outcome = await runAgent(
     deps,
     {
